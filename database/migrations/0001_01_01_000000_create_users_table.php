@@ -12,19 +12,16 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
-            $table->rememberToken();
+            $table->string('id_user', 20)->primary();
+            $table->string('username', 20)->unique();
+            $table->string('hash_password');
+            $table->string('salt', 64)->nullable(); // hanya untuk hash SHA-256 lama
+            $table->string('nama', 100);
+            $table->string('role', 20); // admin, kasir, supervisor, pemilik
+            $table->string('status', 10)->default('aktif');
+            $table->string('foto_url', 500)->nullable();
+            $table->boolean('wajib_ganti_password')->default(false);
             $table->timestamps();
-        });
-
-        Schema::create('password_reset_tokens', function (Blueprint $table) {
-            $table->string('email')->primary();
-            $table->string('token');
-            $table->timestamp('created_at')->nullable();
         });
 
         Schema::create('sessions', function (Blueprint $table) {
