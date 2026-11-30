@@ -19,4 +19,27 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->render(function (\Throwable $e, Request $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            if ($e instanceof \Illuminate\Auth\AuthenticationException) {
+                return response()->json(['message' => 'Sesi habis. Silakan masuk lagi.'], 401);
+            }
+
+            if ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpException) {
+                return response()->json(['message' => $e->getMessage() ?: 'Permintaan tidak valid.'], $e->getStatusCode());
+            }
+
+            if ($e instanceof \RuntimeException) {
+                // Error bisnis, misalnya "Username atau password salah."
+                return response()->json(['message' => $e->getMessage()], 422);
+            }
+
+            report($e);
+
+            return response()->json(['message' => 'Terjadi kesalahan di server. Coba lagi.'], 500);
+        });
     })->create();

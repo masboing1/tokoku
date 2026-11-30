@@ -7,54 +7,48 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    public function login(Request $request)
+    public function login(Request $request, string $username, string $password): array
     {
-        $data = $request->validate([
-            'username' => ['required', 'string'],
-            'password' => ['required', 'string'],
-        ]);
-
-        $user = User::where('username', strtolower(trim($data['username'])))
+        $user = User::where('username', strtolower(trim($username)))
             ->where('status', 'aktif')
             ->first();
 
-        if (! $user || ! $this->cocokkanPassword($user, $data['password'])) {
-            $this->catatLog(null, 'login_gagal', 'users', $data['username']);
-            throw ValidationException::withMessages([
-                'username' => ['Username atau password salah.'],
-            ]);
+        if (! $user || ! $this->cocokkanPassword($user, $password)) {
+            $this->catatLog(null, 'login_gagal', 'users', $username);
+            throw new \RuntimeException('Username atau password salah.');
         }
 
         Auth::login($user);
         $request->session()->regenerate();
         $this->catatLog($user->id_user, 'login', 'users', $user->username);
 
-        return response()->json(['user' => $this->profilUser($user)]);
+        return ['user' => $this->profilUser($user)];
     }
 
-    public function me(Request $request)
-    {
-        return response()->json(['user' => $this->profilUser($request->user())]);
-    }
-
-    public function logout(Request $request)
+    public function logout(Request $request): bool
     {
         $user = $request->user();
-        $this->catatLog($user->id_user, 'logout', 'users', $user->username);
+        if ($user) {
+            $this->catatLog($user->id_user, 'logout', 'users', $user->username);
+        }
 
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return response()->json(['ok' => true]);
+        return true;
     }
 
-    // Hash bcrypt untuk user baru. Hash SHA-256 lama dari Spreadsheet
-    // diverifikasi dulu, lalu langsung diubah ke bcrypt jika cocok.
+    public function getProfil(Request $request): array
+    {
+        return $this->profilUser($request->user());
+    }
+
+    // Hash bcrypt dicek lebih dulu. Hash SHA-256 lama dari Spreadsheet
+    // diverifikasi, lalu langsung diubah ke bcrypt jika cocok.
     private function cocokkanPassword(User $user, string $password): bool
     {
         if (str_starts_with($user->hash_password, '$2y$')) {
