@@ -47,8 +47,16 @@ h1,h2,h3,.total,.kpi .v,.brand,.kembali-nilai{font-family:'Red Hat Text',sans-se
 .inline{display:inline-flex;align-items:center;gap:6px}
 
 /* Shell */
-.app{display:flex;min-height:100vh}
-aside{width:240px;background:var(--sidebar);color:#CBD5E1;padding:20px 12px;display:flex;flex-direction:column;flex:none;overflow:hidden;transition:width 200ms cubic-bezier(.2,0,0,1),padding 200ms}
+.app{display:flex;min-height:100vh;align-items:flex-start}
+aside{width:240px;background:var(--sidebar);color:#CBD5E1;padding:20px 12px;display:flex;flex-direction:column;flex:none;overflow-x:hidden;overflow-y:auto;position:sticky;top:0;height:100vh;scrollbar-width:thin;transition:width 200ms cubic-bezier(.2,0,0,1),padding 200ms}
+@media (max-height:760px){
+  aside{padding:14px 12px}
+  .side-head{padding-bottom:12px}
+  .menu{gap:0}
+  .menu button{padding:8px 12px}
+  .me{margin-top:6px;padding:8px 6px}
+  .side-link{padding:6px 12px}
+}
 .side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 20px}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:18px;min-width:0}
 .brand-text{white-space:nowrap}
@@ -61,6 +69,8 @@ aside{width:240px;background:var(--sidebar);color:#CBD5E1;padding:20px 12px;disp
 .menu button{display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:8px;cursor:pointer;white-space:nowrap;transition:background-color 100ms ease-out}
 .menu button:hover{background:var(--sidebar-hover);color:#fff}
 .menu button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.grup-judul{padding:14px 12px 4px;font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--sidebar-muted);white-space:nowrap}
+.app.collapsed .grup-judul{font-size:0;padding:0;height:1px;background:var(--sidebar-hover);margin:8px 6px}
 .menu svg{width:18px;height:18px;flex:none}
 .me{display:flex;align-items:center;gap:10px;padding:12px 6px;border-top:1px solid var(--sidebar-hover);font-size:13px;margin-top:12px}
 .av{width:34px;height:34px;border-radius:50%;background:#334155;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex:none;cursor:pointer;overflow:hidden}
@@ -80,9 +90,9 @@ aside{width:240px;background:var(--sidebar);color:#CBD5E1;padding:20px 12px;disp
 .app.collapsed .me{justify-content:center;padding:12px 0}
 
 main{flex:1;min-width:0;display:flex;flex-direction:column}
-header.top{display:flex;align-items:center;gap:16px;min-height:72px;padding:12px 24px;background:var(--surface);border-bottom:1px solid var(--line)}
-header.top h1{font-size:20px;margin:0;font-weight:700}
-header.top small{color:var(--mute);font-size:13px}
+header.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;min-height:72px;padding:12px 24px;background:#0057C2;color:#fff;box-shadow:0 2px 8px rgba(11,25,44,.25)}
+header.top h1{font-size:20px;margin:0;font-weight:700;color:#fff}
+header.top small{color:rgba(255,255,255,.75);font-size:13px}
 .content{padding:24px;display:flex;flex-direction:column;gap:20px}
 
 /* Kartu & layout */
@@ -297,23 +307,26 @@ const IKON = {
 };
 const MENU = [
   { id: 'dashboard', label: 'Dashboard', ikon: 'dashboard', roles: ['admin','kasir','supervisor','pemilik'] },
-  { id: 'kasir', label: 'Kasir (POS)', ikon: 'kasir', roles: ['admin','kasir','supervisor'] },
-  { id: 'riwayat', label: 'Riwayat Transaksi', ikon: 'laporan', roles: ['admin','kasir','supervisor','pemilik'] },
-  { id: 'produk', label: 'Produk & Batch', ikon: 'produk', roles: ['admin','kasir','supervisor'] },
-  { id: 'kategori', label: 'Kategori', ikon: 'kategori', roles: ['admin','supervisor'] },
-  { id: 'pembelian', label: 'Pembelian', ikon: 'pembelian', roles: ['admin','supervisor'] },
-  { id: 'mutasi', label: 'Mutasi & Opname', ikon: 'mutasi', roles: ['admin','supervisor','pemilik'] },
+
+  { id: 'kasir', label: 'Kasir (POS)', ikon: 'kasir', grup: 'Penjualan', roles: ['admin','kasir','supervisor'] },
+  { id: 'riwayat', label: 'Riwayat Transaksi', ikon: 'laporan', grup: 'Penjualan', roles: ['admin','kasir','supervisor','pemilik'] },
+  { id: 'pelanggan', label: 'Pelanggan & Poin', ikon: 'pelanggan', grup: 'Penjualan', roles: ['admin','kasir','supervisor'] },
+
+  { id: 'produk', label: 'Produk & Batch', ikon: 'produk', grup: 'Barang', roles: ['admin','kasir','supervisor'] },
+  { id: 'pembelian', label: 'Pembelian', ikon: 'pembelian', grup: 'Barang', roles: ['admin','supervisor'] },
+  { id: 'supplier', label: 'Supplier', ikon: 'supplier', grup: 'Barang', roles: ['admin'] },
+
+  { id: 'mutasi', label: 'Mutasi & Opname', ikon: 'mutasi', grup: 'Stok', roles: ['admin','supervisor','pemilik'] },
+
   { id: 'promo', label: 'Promo & Diskon', ikon: 'promo', roles: ['admin'] },
-  { id: 'supplier', label: 'Supplier', ikon: 'supplier', roles: ['admin'] },
-  { id: 'pelanggan', label: 'Pelanggan & Poin', ikon: 'pelanggan', roles: ['admin','kasir','supervisor'] },
   { id: 'laporan', label: 'Laporan', ikon: 'laporan', roles: ['admin','supervisor','pemilik'] },
-  { id: 'users', label: 'Kelola User', ikon: 'users', roles: ['admin'] },
-  { id: 'pengaturan', label: 'Pengaturan', ikon: 'pengaturan', roles: ['admin'] }
+
+  { id: 'users', label: 'Kelola User', ikon: 'users', grup: 'Pengaturan', roles: ['admin'] },
+  { id: 'pengaturan', label: 'Pengaturan', ikon: 'pengaturan', grup: 'Pengaturan', roles: ['admin'] }
 ];
 const VIEW = { dashboard: halDashboard, kasir: halKasir, riwayat: halRiwayat, produk: halProduk, kategori: halKategori, pembelian: halPembelian, mutasi: halMutasi, promo: halPromo, supplier: halSupplier, pelanggan: halPelanggan, laporan: halLaporan, users: halUsers, pengaturan: halPengaturan };
 const JUDUL = { dashboard: 'Dashboard', kasir: 'Kasir (POS)', riwayat: 'Riwayat Transaksi', produk: 'Produk & Batch', kategori: 'Kategori', pembelian: 'Pembelian', mutasi: 'Mutasi & Opname', promo: 'Promo & Diskon', supplier: 'Supplier', pelanggan: 'Pelanggan & Poin', laporan: 'Laporan', users: 'Kelola User', pengaturan: 'Pengaturan' };
 
-/* ---------- server call ---------- */
 /* ---------- server call (Laravel) ---------- */
 function xsrf() {
   const m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
@@ -378,7 +391,18 @@ async function keluar() {
   try { await call('logout'); } catch (e) {}
   paksaKeluar();
 }
-
+// Menampilkan menu per grup. Judul grup hanya muncul jika ada minimal satu menu yang boleh dilihat peran ini.
+function renderMenu(boleh) {
+  let html = '', grupSekarang = '';
+  boleh.forEach(m => {
+    if (m.grup && m.grup !== grupSekarang) {
+      html += `<div class="grup-judul">${m.grup}</div>`;
+    }
+    grupSekarang = m.grup || '';
+    html += `<button data-id="${m.id}" title="${m.label}" onclick="go('${m.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IKON[m.ikon]}</svg><span class="lbl">${m.label}</span></button>`;
+  });
+  $('#menu').innerHTML = html;
+}
 async function mulai() {
   try {
     TOKO = await api('getPengaturan');
@@ -392,9 +416,7 @@ async function mulai() {
   $('#roleMe').textContent = ROLE[PROFIL.role] || PROFIL.role;
   terapkanAvatar();
   const boleh = MENU.filter(m => m.roles.includes(PROFIL.role));
-  $('#menu').innerHTML = boleh.map(m =>
-    `<button data-id="${m.id}" title="${m.label}" onclick="go('${m.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IKON[m.ikon]}</svg><span class="lbl">${m.label}</span></button>`
-  ).join('');
+  renderMenu(boleh);
   go(boleh[0].id);
 }
 
@@ -1048,11 +1070,30 @@ async function tutupShiftSimpan() {
 }
 
 /* ---------- produk ---------- */
+let PRODUK_TAB = 'produk';
+
 async function halProduk() {
+  const bisaKategori = ['admin', 'supervisor'].includes(ME.role);
+  if (PRODUK_TAB === 'kategori' && !bisaKategori) PRODUK_TAB = 'produk';
+  $('#view').innerHTML = `
+    <section class="card row-wrap" style="justify-content:space-between">
+      <div class="tabs">
+        <button class="btn sm ${PRODUK_TAB === 'produk' ? 'pri' : ''}" onclick="gantiTabProduk('produk')">Produk &amp; Batch</button>
+        ${bisaKategori ? `<button class="btn sm ${PRODUK_TAB === 'kategori' ? 'pri' : ''}" onclick="gantiTabProduk('kategori')">Kategori</button>` : ''}
+      </div>
+    </section>
+    <div id="isiProduk"></div>`;
+  if (PRODUK_TAB === 'kategori') return isiKategori();
+  return isiProduk();
+}
+
+function gantiTabProduk(t) { PRODUK_TAB = t; halProduk(); }
+
+async function isiProduk() {
   PRODUK = await api('listProduk');
   const bisaUbah = ['admin', 'supervisor'].includes(ME.role);
   $('#aksi').innerHTML = bisaUbah ? `<button class="btn pri" onclick="formProduk(null)">+ Tambah produk</button>` : '';
-  $('#view').innerHTML = `<div class="card">
+  $('#isiProduk').innerHTML = `<div class="card">
     <div id="tabsProduk" style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap"></div>
     <div style="overflow:auto"><table id="tblProduk"></table></div></div>`;
   gambarProduk();
@@ -1123,12 +1164,19 @@ async function simpanProdukUI(id) {
 
 /* ---------- kategori ---------- */
 let KATEGORI = [];
-async function halKategori() {
+
+async function isiKategori() {
   KATEGORI = await api('listKategori');
   const bisaUbah = ['admin', 'supervisor'].includes(ME.role);
   $('#aksi').innerHTML = bisaUbah ? `<button class="btn pri" onclick="formKategori(null)">+ Tambah kategori</button>` : '';
-  $('#view').innerHTML = `<div class="card"><div style="overflow:auto"><table id="tblKategori"></table></div></div>`;
+  $('#isiProduk').innerHTML = `<div class="card"><div style="overflow:auto"><table id="tblKategori"></table></div></div>`;
   gambarKategori();
+}
+
+// Dipanggil setelah simpan atau hapus kategori: tetap di tab Kategori
+function halKategori() {
+  PRODUK_TAB = 'kategori';
+  return halProduk();
 }
 
 function gambarKategori() {

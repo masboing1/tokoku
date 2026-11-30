@@ -16,6 +16,20 @@ class RpcController extends Controller
         'getIdentitasPublik' => [PengaturanController::class, 'getIdentitasPublik'],
         'getPengaturan' => [PengaturanController::class, 'getPengaturan'],
         'getDashboard' => [DashboardController::class, 'getDashboard'],
+        'listKategori' => [KategoriController::class, 'listKategori'],
+        'listProduk' => [ProdukController::class, 'listProduk'],
+        'listProdukKasir' => [ProdukController::class, 'listProdukKasir'],
+        'cariProduk' => [ProdukController::class, 'cariProduk'],
+        'simpanProduk' => [ProdukController::class, 'simpanProduk'],
+        'simpanKategori' => [KategoriController::class, 'simpanKategori'],
+        'hapusKategori' => [KategoriController::class, 'hapusKategori'],
+        'listSupplier' => [SupplierController::class, 'listSupplier'],
+        'simpanSupplier' => [SupplierController::class, 'simpanSupplier'],
+        'cariProdukBeli' => [PembelianController::class, 'cariProdukBeli'],
+        'listPembelian' => [PembelianController::class, 'listPembelian'],
+        'simpanDraftPembelian' => [PembelianController::class, 'simpanDraftPembelian'],
+        'getDraftPembelian' => [PembelianController::class, 'getDraftPembelian'],
+        'simpanPembelian' => [PembelianController::class, 'simpanPembelian'],
     ];
 
     // Fungsi yang boleh dipanggil tanpa login
