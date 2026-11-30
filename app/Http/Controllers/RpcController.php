@@ -49,6 +49,46 @@ class RpcController extends Controller
         'simpanDraftPembelian' => [PembelianController::class, 'simpanDraftPembelian'],
         'getDraftPembelian' => [PembelianController::class, 'getDraftPembelian'],
         'simpanPembelian' => [PembelianController::class, 'simpanPembelian'],
+
+        // Mutasi dan opname
+        'listMutasi' => [MutasiController::class, 'listMutasi'],
+        'listBatchAktif' => [MutasiController::class, 'listBatchAktif'],
+        'catatRusak' => [MutasiController::class, 'catatRusak'],
+        'catatReturKeluar' => [MutasiController::class, 'catatReturKeluar'],
+        'listOpname' => [OpnameController::class, 'listOpname'],
+        'mulaiOpname' => [OpnameController::class, 'mulaiOpname'],
+        'getOpname' => [OpnameController::class, 'getOpname'],
+        'simpanOpnameFisik' => [OpnameController::class, 'simpanOpnameFisik'],
+        'finalisasiOpname' => [OpnameController::class, 'finalisasiOpname'],
+        'setujuiOpname' => [OpnameController::class, 'setujuiOpname'],
+
+        // Pelanggan
+        'listPelanggan' => [PelangganController::class, 'listPelanggan'],
+        'simpanPelanggan' => [PelangganController::class, 'simpanPelanggan'],
+        'cariPelanggan' => [PelangganController::class, 'cariPelanggan'],
+
+        // Promo
+        'listPromo' => [PromoController::class, 'listPromo'],
+        'simpanPromo' => [PromoController::class, 'simpanPromo'],
+        'cekPromo' => [PromoController::class, 'cekPromo'],
+
+        // Kasir
+        'getShift' => [KasirController::class, 'getShift'],
+        'bukaShift' => [KasirController::class, 'bukaShift'],
+        'tutupShift' => [KasirController::class, 'tutupShift'],
+        'segarkanKeranjang' => [KasirController::class, 'segarkanKeranjang'],
+        'simpanTransaksi' => [KasirController::class, 'simpanTransaksi'],
+
+        // Riwayat dan void
+        'listRiwayat' => [RiwayatController::class, 'listRiwayat'],
+        'listUserTransaksi' => [RiwayatController::class, 'listUserTransaksi'],
+        'getDetailTransaksi' => [RiwayatController::class, 'getDetailTransaksi'],
+        'getRingkasanPenjualan' => [RiwayatController::class, 'getRingkasanPenjualan'],
+        'voidTransaksi' => [RiwayatController::class, 'voidTransaksi'],
+
+        // Laporan
+        'getLaporanBarang' => [LaporanController::class, 'getLaporanBarang'],
+        'getLabaRugi' => [LaporanController::class, 'getLabaRugi'],
     ];
 
     // Boleh dipanggil tanpa login
@@ -74,7 +114,8 @@ class RpcController extends Controller
         }
 
         [$kelas, $metode] = self::FUNGSI[$fn];
-        $args = (array) $request->input('args', []);
+        // Argumen null (dikirim browser sebagai undefined) diubah menjadi string kosong
+        $args = array_map(fn ($v) => $v ?? '', (array) $request->input('args', []));
 
         $hasil = app($kelas)->{$metode}($request, ...$args);
 

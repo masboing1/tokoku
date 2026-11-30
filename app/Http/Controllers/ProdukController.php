@@ -31,9 +31,9 @@ class ProdukController extends Controller
     }
 
     // Sama dengan cariProduk di Kode.gs: barcode persis selalu di urutan pertama
-    public function cariProduk(Request $request, string $q): array
+    public function cariProduk(Request $request, ?string $q): array
     {
-        $q = strtolower(trim($q));
+        $q = strtolower(trim((string) $q));
         if ($q === '') {
             return [];
         }

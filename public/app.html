@@ -337,8 +337,7 @@ const MENU = [
   { id: 'pembelian', label: 'Pembelian', ikon: 'pembelian', grup: 'Barang', roles: ['admin','supervisor'] },
   { id: 'supplier', label: 'Supplier', ikon: 'supplier', grup: 'Barang', roles: ['admin'] },
 
-  { id: 'mutasi', label: 'Mutasi & Opname', ikon: 'mutasi', grup: 'Stok', roles: ['admin','supervisor','pemilik'] },
-
+  { id: 'mutasi', label: 'Mutasi & Opname', ikon: 'mutasi', grup: 'Lain-lain', roles: ['admin','supervisor','pemilik'] },
   { id: 'promo', label: 'Promo & Diskon', ikon: 'promo', roles: ['admin'] },
   { id: 'laporan', label: 'Laporan', ikon: 'laporan', roles: ['admin','supervisor','pemilik'] },
 
@@ -1510,7 +1509,7 @@ async function lanjutDraft(noFaktur) {
 /* ---------- mutasi & opname ---------- */
 let MUT_TAB = 'mutasi', MUT_FILTER = '', OPN_AKTIF = null, OPN_DATA = null;
 const OPSI_FILTER = [['', 'Semua Jenis'], ['masuk', 'Masuk (Pembelian)'], ['keluar_jual', 'Keluar Jual'],
-  ['retur_masuk', 'Retur Masuk'], ['rusak_kedaluwarsa', 'Rusak / Kedaluwarsa'], ['penyesuaian', 'Penyesuaian Opname']];
+  ['retur_masuk', 'Retur Masuk'], ['retur_keluar', 'Retur ke Supplier'], ['rusak_kedaluwarsa', 'Rusak / Kedaluwarsa'], ['penyesuaian', 'Penyesuaian Opname']];
 const JENIS_PILL = { masuk: 'p-ok', keluar_jual: 'p-warn', retur_masuk: 'p-info', retur_keluar: 'p-warn', rusak_kedaluwarsa: 'p-bad', penyesuaian: 'p-warn' };
 const pillOpname = s => s === 'final' ? '<span class="pill p-ok">Final</span>'
   : s === 'menunggu_pemilik' ? '<span class="pill p-info">Menunggu Pemilik</span>'
@@ -1519,7 +1518,8 @@ const pillOpname = s => s === 'final' ? '<span class="pill p-ok">Final</span>'
 async function halMutasi() {
   const bisaCatat = ['admin', 'supervisor'].includes(ME.role);
   $('#aksi').innerHTML = bisaCatat
-    ? `<button class="btn" onclick="formRusak()">${svg(IKON_PERINGATAN)} Catat Rusak</button>
+    ? `<button class="btn" onclick="formRusak('rusak')">${svg(IKON_PERINGATAN)} Catat Rusak</button>
+       <button class="btn" onclick="formRusak('retur')">Retur ke Supplier</button>
        <button class="btn pri" onclick="formMulaiOpname()">${svg(IKON_OPNAME)} Mulai Opname</button>`
     : '';
   $('#view').innerHTML = `
@@ -1726,23 +1726,38 @@ async function mulaiOpnameUI() {
   } catch (e) { toast(e.message); }
 }
 
-async function formRusak() {
+async function formRusak(mode = 'rusak') {
+  const retur = mode === 'retur';
   try {
     PRODUK = await api('listProduk');
     const aktif = PRODUK.filter(p => p.status === 'aktif' && p.stok > 0);
-    openModal(`<h3 style="margin:0 0 14px">Catat barang rusak / kedaluwarsa</h3>
+    openModal(`<h3 style="margin:0 0 14px">${retur ? 'Retur barang ke supplier' : 'Catat barang rusak / kedaluwarsa'}</h3>
       <div style="display:grid;gap:12px">
         <label class="f">Produk<select id="crProduk" onchange="muatBatchRusak()"><option value="">Pilih produk</option>
           ${aktif.map(p => `<option value="${esc(p.id_produk)}" data-ada="${p.ada_kedaluwarsa ? 'ya' : 'tidak'}">${esc(p.nama)} (stok ${fmtQty(p.stok)} ${esc(p.satuan)})</option>`).join('')}
         </select></label>
         <div id="crBatchWrap"></div>
         <label class="f">Qty dikeluarkan<input id="crQty" inputmode="decimal"></label>
-        <label class="f">Alasan<input id="crAlasan" placeholder="Contoh: kedaluwarsa, kemasan rusak, pecah"></label>
+        <label class="f">${retur ? 'Keterangan retur' : 'Alasan'}<input id="crAlasan" placeholder="${retur ? 'Contoh: barang cacat, dikembalikan ke supplier' : 'Contoh: kedaluwarsa, kemasan rusak, pecah'}"></label>
       </div>
       <div class="row-end" style="margin-top:16px">
         <button class="btn" onclick="closeModal()">Batal</button>
-        <button class="btn pri" onclick="simpanRusakUI()">Simpan</button>
+        <button class="btn pri" onclick="simpanRusakUI('${mode}')">Simpan</button>
       </div>`);
+  } catch (e) { toast(e.message); }
+}
+
+async function simpanRusakUI(mode = 'rusak') {
+  const retur = mode === 'retur';
+  const sel = $('#crProduk');
+  const opt = sel.selectedOptions[0];
+  const batch = opt && opt.dataset.ada === 'ya' && $('#crBatch') ? $('#crBatch').value : '';
+  try {
+    await api(retur ? 'catatReturKeluar' : 'catatRusak', sel.value, batch, dec($('#crQty').value), $('#crAlasan').value.trim());
+    closeModal();
+    toast(retur ? 'Retur ke supplier tercatat.' : 'Barang rusak tercatat.');
+    MUT_TAB = 'rusak';
+    halMutasi();
   } catch (e) { toast(e.message); }
 }
 
@@ -2397,17 +2412,6 @@ function halPengaturan() {
           <span class="hint">Contoh: belanja Rp10.000 = 1 poin. Dengan nilai Rp100 per poin, 100 poin = potongan Rp10.000.</span>
         </div>
         <div class="set-foot"><button class="btn pri" onclick="simpanPoin()">Simpan poin</button></div>
-      </section>
-
-      <section class="set-card">
-        <div class="set-head">
-          <h3>Akun</h3>
-          <p>Ubah password akun yang sedang Anda gunakan.</p>
-        </div>
-        <div class="set-body">
-          <span class="hint">Anda perlu memasukkan password lama untuk konfirmasi. Password baru minimal 6 karakter.</span>
-        </div>
-        <div class="set-foot"><button class="btn" onclick="bukaGantiPassword(false)">Ganti password</button></div>
       </section>
 
     </div>`;
