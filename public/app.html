@@ -230,6 +230,178 @@ tbody tr:hover{background:var(--surface-low)}
 }
 @media (max-width:1024px){.kasir-grid,.grid2{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:1fr}}
 @media (max-width:900px){aside{display:none}header.top{padding:12px 16px}.content{padding:16px}}
+
+/* ---------- TOKOKU PREMIUM PROFESSIONAL: visual refresh ---------- */
+:root{
+  --bg:#F4F6FA;
+  --surface:#FFFFFF;
+  --surface-low:#F7F9FC;
+  --surface-high:#EAF0F6;
+  --ink:#172235;
+  --mute:#64748B;
+  --outline:#94A3B8;
+  --line:#E5EAF1;
+  --accent:#2457C5;
+  --accent-hover:#1947A8;
+  --accent-ink:#FFFFFF;
+  --accent-text:#214FAE;
+  --accent-soft:#EAF1FF;
+  --sidebar:#101D32;
+  --sidebar-hover:#1A2B46;
+  --sidebar-muted:#91A1B8;
+  --shadow:0 1px 2px rgba(16,29,50,.04),0 8px 24px rgba(16,29,50,.035);
+}
+html[data-theme=dark]{
+  --bg:#0D1421;
+  --surface:#141E2D;
+  --surface-low:#192638;
+  --surface-high:#223249;
+  --ink:#E7EDF7;
+  --mute:#A7B5C9;
+  --outline:#71839B;
+  --line:#2A3A50;
+  --accent:#78A2FF;
+  --accent-hover:#A7C1FF;
+  --accent-ink:#0B1730;
+  --accent-text:#A7C1FF;
+  --accent-soft:#20385F;
+  --sidebar:#091321;
+  --sidebar-hover:#14243A;
+  --sidebar-muted:#91A1B8;
+  --shadow:0 8px 24px rgba(0,0,0,.16);
+}
+body{font-size:14px;line-height:1.5;letter-spacing:.005em}
+button,input,select{font-family:inherit}
+button{ -webkit-tap-highlight-color:transparent }
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 38%,transparent);outline-offset:2px}
+.app{background:var(--bg)}
+aside{width:252px;padding:22px 14px;background:linear-gradient(180deg,var(--sidebar) 0%,#0D192B 100%);border-right:1px solid rgba(148,163,184,.10)}
+.side-head{padding:5px 8px 24px}
+.brand{font-size:19px;letter-spacing:-.035em}
+.logo{width:32px;height:32px;border-radius:10px;box-shadow:0 3px 10px rgba(36,87,197,.25)}
+.menu{gap:4px}
+.menu button{min-height:42px;padding:10px 13px;border-radius:10px;color:#C5D0DF;font-size:13.5px;transition:background .18s ease,color .18s ease,transform .18s ease}
+.menu button:hover{background:rgba(148,163,184,.12);transform:translateX(1px)}
+.menu button.on{background:linear-gradient(100deg,#285BC4,#1F4FAE);color:#fff;box-shadow:0 5px 14px rgba(15,64,155,.22)}
+.menu button.on svg{opacity:1}
+.grup-judul{padding:18px 13px 7px;font-size:10px;letter-spacing:.11em;color:#8192AA}
+.me{margin-top:18px;padding:14px 8px;border-top:1px solid rgba(148,163,184,.16)}
+.av{border:2px solid rgba(255,255,255,.16)}
+.side-link{min-height:38px;border-radius:9px;padding:9px 12px;transition:background .18s ease,color .18s ease}
+.side-link:hover{background:rgba(148,163,184,.12)}
+main{background:var(--bg)}
+header.top{min-height:76px;padding:14px 30px;background:var(--surface);color:var(--ink);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(16,29,50,.025)}
+header.top h1{color:var(--ink);font-size:21px;letter-spacing:-.035em}
+header.top small{color:var(--mute)}
+.content{padding:28px 30px 36px;gap:22px;max-width:1800px;width:100%;margin:0 auto}
+.card,.set-card{border-color:var(--line);border-radius:14px;box-shadow:var(--shadow);transition:border-color .18s ease,box-shadow .18s ease}
+.card{padding:18px}
+.card.flush{padding:0}
+.card-h{padding:15px 18px}
+.grid4,.grid3,.grid2,.kasir-grid{gap:18px}
+.kpi{position:relative;overflow:hidden}
+.kpi .l{font-size:12.5px;font-weight:600;letter-spacing:.015em;color:var(--mute)}
+.kpi .v{font-size:27px;letter-spacing:-.04em;color:var(--ink)}
+.btn{min-height:38px;padding:9px 14px;border-radius:9px;font-weight:600;transition:transform .16s ease,background .16s ease,border-color .16s ease,box-shadow .16s ease}
+.btn:hover{border-color:#CBD5E1;box-shadow:0 3px 9px rgba(16,29,50,.06)}
+.btn:active{transform:translateY(1px)}
+.btn.pri{box-shadow:0 3px 8px rgba(36,87,197,.16)}
+.btn.pri:hover{box-shadow:0 5px 14px rgba(36,87,197,.22)}
+.icon-btn{border-radius:10px}
+input,select{min-height:40px;border-radius:9px;border-color:var(--line);background:var(--surface);transition:border-color .16s ease,box-shadow .16s ease}
+input:focus,select:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+th,td{padding:12px 11px}
+th{background:var(--surface-low);font-size:11.5px;letter-spacing:.045em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+tbody tr{transition:background .14s ease}
+tbody tr:hover{background:var(--accent-soft)}
+table{font-size:13px}
+.table-wrap{border-radius:10px}
+.tabs{gap:7px}
+.tabs .btn{border-radius:9px}
+.pill,.chip{letter-spacing:.01em}
+.dropdown{border-radius:11px;box-shadow:0 12px 32px rgba(15,23,42,.14);padding:4px}
+.opsi{border-radius:7px;border-bottom:0}
+.modal{backdrop-filter:blur(5px);background:rgba(9,19,33,.48)}
+.modal .box{border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 70px rgba(9,19,33,.24);padding:24px}
+.toast{border-radius:11px;box-shadow:0 8px 28px rgba(15,23,42,.22)}
+.login{padding:20px;background:radial-gradient(ellipse at 15% 10%,rgba(36,87,197,.10),transparent 42%),var(--bg)}
+.login .card{border-radius:18px;border:1px solid var(--line);box-shadow:0 18px 55px rgba(16,29,50,.09);padding:32px}
+.login .btn{width:100%;min-height:44px}
+.set-head{padding:18px 20px}
+.set-body{padding:20px}
+.set-foot{padding:15px 20px}
+.kartu-produk{border-radius:12px;padding:12px;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.kartu-produk:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 7px 18px rgba(36,87,197,.09)}
+@media (max-width:1200px){
+  .content{padding:22px}
+  header.top{padding-inline:22px}
+}
+@media (max-width:900px){
+  aside{display:none}
+  header.top{min-height:68px;padding:12px 16px}
+  header.top h1{font-size:19px}
+  .content{padding:16px;gap:16px}
+  .grid4{gap:12px}
+  .card{padding:15px}
+  .card.flush{padding:0}
+}
+@media (max-width:600px){
+  .content{padding:12px;gap:13px}
+  header.top{padding:10px 13px;gap:10px}
+  header.top h1{font-size:17px}
+  header.top small{font-size:11px}
+  header.top #aksi{gap:5px!important;flex-wrap:wrap;justify-content:flex-end}
+  .grid4{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .grid3,.grid2,.kasir-grid,.set-grid{grid-template-columns:1fr}
+  .kpi .v{font-size:22px}
+  .card{border-radius:12px;padding:13px}
+  .card.flush{padding:0}
+  .card-h{padding:12px 13px}
+  .modal .box{padding:18px;width:min(600px,94vw)}
+  .login .card{padding:24px}
+  th,td{padding:10px 9px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+/* ---------- end premium refresh ---------- */
+
+/* ---------- dashboard premium ---------- */
+.dash-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 24px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(115deg,var(--surface) 0%,var(--accent-soft) 100%);box-shadow:var(--shadow)}
+.dash-eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-text)}
+.dash-title{margin:5px 0 4px;font-size:25px;letter-spacing:-.04em}
+.dash-date{color:var(--mute);font-size:13px}
+.dash-hero-mark{width:54px;height:54px;display:grid;place-items:center;flex:none;border-radius:16px;background:var(--surface);color:var(--accent-text);box-shadow:var(--shadow)}
+.dash-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.dash-kpi{padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.dash-kpi-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dash-kpi-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:var(--accent-soft);color:var(--accent-text)}
+.dash-kpi-icon.warn{background:var(--warn-bg);color:var(--warn)}
+.dash-kpi-icon.danger{background:var(--bad-bg);color:var(--bad)}
+.dash-kpi-label{font-size:12px;color:var(--mute);font-weight:600}
+.dash-kpi-value{font-family:'Red Hat Text',sans-serif;font-size:26px;font-weight:700;letter-spacing:-.04em;line-height:1.15;overflow-wrap:anywhere}
+.dash-kpi-note{font-size:11px;color:var(--mute)}
+.dash-section-title{font-size:15px;font-weight:700;letter-spacing:-.02em}
+.dash-panel{padding:20px}
+.dash-method{display:grid;grid-template-columns:minmax(75px,1fr) 2fr auto;align-items:center;gap:12px;margin-top:17px;font-size:12px}
+.dash-method-name{font-weight:600;text-transform:capitalize;overflow-wrap:anywhere}
+.dash-track{height:8px;background:var(--surface-high);border-radius:99px;overflow:hidden}
+.dash-fill{height:100%;min-width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),#69A1FF)}
+.dash-method-value{font-weight:600;text-align:right;white-space:nowrap}
+.dash-empty{display:grid;place-items:center;gap:7px;padding:28px 12px;color:var(--mute);text-align:center}
+.dash-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.dash-action{display:flex;align-items:center;gap:11px;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;transition:border-color .16s,background .16s,transform .16s}
+.dash-action:hover{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-1px)}
+.dash-action-icon{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:9px;background:var(--accent-soft);color:var(--accent-text)}
+.dash-action strong{display:block;font-size:12px}
+.dash-action small{display:block;margin-top:2px;color:var(--mute);font-size:10px}
+.dash-alerts{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+.dash-alert{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 13px;border-radius:10px;background:var(--surface-low);border:1px solid var(--line)}
+.dash-alert-label{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:600}
+.dash-alert-count{font-size:13px;font-weight:700}
+@media(max-width:1100px){.dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.dash-hero{padding:17px}.dash-title{font-size:21px}.dash-hero-mark{width:44px;height:44px}.dash-kpis{gap:10px}.dash-kpi{padding:14px;gap:11px}.dash-kpi-value{font-size:22px}.dash-panel{padding:15px}.dash-method{grid-template-columns:75px 1fr;gap:9px}.dash-method-value{grid-column:2;text-align:right;margin-top:-5px}.dash-actions{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -452,23 +624,102 @@ function go(id) {
 /* ---------- dashboard ---------- */
 async function halDashboard() {
   const d = await api('getDashboard');
-  const metode = Object.entries(d.metode || {});
+  const metode = Object.entries(d.metode || {}).sort((a, b) => Number(b[1]) - Number(a[1]));
+  const totalMetode = metode.reduce((sum, [, nilai]) => sum + Number(nilai || 0), 0);
+  const jam = new Date().getHours();
+  const sapaan = jam < 11 ? 'Selamat pagi' : jam < 15 ? 'Selamat siang' : jam < 19 ? 'Selamat sore' : 'Selamat malam';
+  const tanggal = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const rupiah = n => 'Rp' + fmt(n);
+  const aksi = [];
+  if (ME.role !== 'pemilik') aksi.push({id:'kasir',icon:IKON.kasir,title:'Buka kasir',desc:'Mulai transaksi penjualan'});
+  if (['admin','kasir','supervisor'].includes(ME.role)) aksi.push({id:'produk',icon:IKON.produk,title:'Kelola produk',desc:'Lihat produk dan stok'});
+  aksi.push({id:'riwayat',icon:IKON.laporan,title:'Riwayat transaksi',desc:'Periksa transaksi terbaru'});
+  if (['admin','supervisor','pemilik'].includes(ME.role)) aksi.push({id:'laporan',icon:IKON.laporan,title:'Lihat laporan',desc:'Analisis performa toko'});
+  const kartu = [
+    {label:'Penjualan hari ini',value:rupiah(d.penjualan_hari_ini),note:'Total transaksi selesai hari ini',icon:IKON.laporan,tone:''},
+    {label:'Jumlah transaksi',value:fmt(d.jumlah_transaksi),note:'Transaksi selesai hari ini',icon:IKON.kasir,tone:''},
+    {label:'Stok menipis',value:fmt(d.stok_menipis),note:'Produk di bawah stok minimum',icon:IKON.produk,tone:'warn'},
+    {label:'Batch kedaluwarsa',value:fmt(d.batch_kedaluwarsa),note:'Termasuk yang mendekati kedaluwarsa',icon:IKON_PERINGATAN,tone:'danger'}
+  ];
+  $('#sub').textContent = 'Ringkasan aktivitas dan kondisi operasional toko';
   $('#view').innerHTML = `
-    <div class="grid4">
-      ${kpi('Penjualan hari ini', 'Rp' + fmt(d.penjualan_hari_ini))}
-      ${kpi('Jumlah transaksi', fmt(d.jumlah_transaksi))}
-      ${kpi('Stok menipis', `<span style="color:#EA580C">${fmt(d.stok_menipis)}</span>`)}
-      ${kpi('Batch hampir kedaluwarsa', `<span class="bad">${fmt(d.batch_kedaluwarsa)}</span>`)}
-    </div>
-    <div class="grid2">
-      <div class="card"><b>Penjualan per metode hari ini</b>
-        ${metode.length ? metode.map(([k, v]) => `<div class="row" style="padding:6px 0"><span>${esc(k)}</span><span>Rp${fmt(v)}</span></div>`).join('') : '<p class="muted">Belum ada transaksi hari ini.</p>'}
+    <section class="dash-hero">
+      <div>
+        <div class="dash-eyebrow">Ringkasan operasional</div>
+        <h2 class="dash-title">${esc(sapaan)}, ${esc(ME.nama || 'Pengguna')}!</h2>
+        <div class="dash-date">${esc(tanggal)} <span aria-hidden="true">·</span> Berikut ringkasan toko hari ini.</div>
       </div>
-      <div class="card"><b>Mulai transaksi</b><p class="muted">Buka menu Kasir untuk melayani pembeli.</p>
-        ${ME.role === 'pemilik' ? '' : '<button class="btn pri" onclick="go(\'kasir\')">Buka kasir</button>'}
+      <div class="dash-hero-mark">${svg(IKON.dashboard,26)}</div>
+    </section>
+    <section class="dash-kpis" aria-label="Statistik utama">
+      ${kartu.map(k => `
+        <article class="card dash-kpi">
+          <div class="dash-kpi-top">
+            <span class="dash-kpi-label">${k.label}</span>
+            <span class="dash-kpi-icon ${k.tone}">${svg(k.icon,19)}</span>
+          </div>
+          <div>
+            <div class="dash-kpi-value">${k.value}</div>
+            <div class="dash-kpi-note">${k.note}</div>
+          </div>
+        </article>`).join('')}
+    </section>
+    <section class="grid2">
+      <article class="card dash-panel">
+        <div class="row">
+          <div>
+            <div class="dash-section-title">Penjualan berdasarkan metode</div>
+            <div class="small muted" style="margin-top:3px">Distribusi pembayaran hari ini</div>
+          </div>
+          <span class="chip chip-ok">Hari ini</span>
+        </div>
+        ${metode.length ? metode.map(([nama, nilai]) => {
+          const persen = totalMetode > 0 ? Math.round(Number(nilai || 0) / totalMetode * 100) : 0;
+          return `<div class="dash-method">
+            <span class="dash-method-name">${esc(nama)}</span>
+            <span class="dash-track" role="img" aria-label="${persen}%"><span class="dash-fill" style="display:block;width:${persen}%"></span></span>
+            <span class="dash-method-value">${rupiah(nilai)}</span>
+          </div>`;
+        }).join('') : `
+          <div class="dash-empty">
+            ${svg(IKON.laporan,25)}
+            <strong>Belum ada transaksi hari ini</strong>
+            <span class="small">Ringkasan metode pembayaran akan muncul setelah transaksi selesai.</span>
+          </div>`}
+      </article>
+      <article class="card dash-panel">
+        <div class="dash-section-title">Akses cepat</div>
+        <div class="small muted" style="margin-top:3px">Buka fitur yang sering digunakan</div>
+        <div class="dash-actions">
+          ${aksi.map(a => `
+            <button class="dash-action" onclick="go('${a.id}')">
+              <span class="dash-action-icon">${svg(a.icon,18)}</span>
+              <span><strong>${a.title}</strong><small>${a.desc}</small></span>
+            </button>`).join('')}
+        </div>
+      </article>
+    </section>
+    <section class="card dash-panel">
+      <div class="row">
+        <div>
+          <div class="dash-section-title">Perlu perhatian</div>
+          <div class="small muted" style="margin-top:3px">Pantau kondisi stok dan batch produk</div>
+        </div>
+        <span class="small muted">Status saat ini</span>
       </div>
-    </div>`;
+      <div class="dash-alerts">
+        <div class="dash-alert">
+          <span class="dash-alert-label"><span class="dash-kpi-icon warn" style="width:30px;height:30px">${svg(IKON.produk,15)}</span>Produk dengan stok menipis</span>
+          <span class="dash-alert-count">${fmt(d.stok_menipis)}</span>
+        </div>
+        <div class="dash-alert">
+          <span class="dash-alert-label"><span class="dash-kpi-icon danger" style="width:30px;height:30px">${svg(IKON_PERINGATAN,15)}</span>Batch mendekati / melewati kedaluwarsa</span>
+          <span class="dash-alert-count">${fmt(d.batch_kedaluwarsa)}</span>
+        </div>
+      </div>
+    </section>`;
 }
+
 
 /* ---------- kasir ---------- */
 const svg = (inner, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
