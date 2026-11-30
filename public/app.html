@@ -203,7 +203,24 @@ tbody tr:hover{background:var(--surface-low)}
 .kartu-produk:disabled{opacity:.5;cursor:not-allowed}
 .kp-nama{font-weight:600;font-size:13px;line-height:18px}
 .kp-harga{font-family:'Red Hat Text',sans-serif;font-weight:700;font-size:15px;color:var(--accent-text);margin-top:auto}
-
+/* Halaman Pengaturan */
+.set-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.set-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0}
+.set-head{padding:16px 20px;border-bottom:1px solid var(--line)}
+.set-head h3{margin:0;font-size:16px;font-weight:700}
+.set-head p{margin:4px 0 0;color:var(--mute);font-size:13px}
+.set-body{padding:20px;display:flex;flex-direction:column;gap:16px}
+.set-foot{padding:14px 20px;border-top:1px solid var(--line);background:var(--surface-low);display:flex;justify-content:flex-end;gap:8px;border-radius:0 0 12px 12px}
+.set-label{font-size:13px;color:var(--mute);font-weight:500}
+.hint{font-size:12px;color:var(--mute);line-height:1.5}
+.logo-box{display:flex;align-items:center;gap:16px;padding:12px;border:1px dashed var(--line);border-radius:8px;background:var(--surface-low)}
+.logo-box .pratinjau{width:64px;height:64px;border-radius:10px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;font-family:'Red Hat Text',sans-serif;font-weight:700;font-size:24px;color:var(--accent-text)}
+.logo-box .pratinjau img{width:100%;height:100%;object-fit:contain}
+.input-wrap{position:relative;display:block}
+.input-wrap input{padding-right:44px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;background:none;color:var(--mute);cursor:pointer;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.eye:hover{background:var(--surface-high);color:var(--ink)}
+@media (max-width:1024px){.set-grid{grid-template-columns:1fr}}
 @media print{
   body *{visibility:hidden}
   #modal,#modal *{visibility:visible}
@@ -242,6 +259,10 @@ tbody tr:hover{background:var(--surface-low)}
       <div class="me-text"><div id="namaMe" class="me-nama"></div><div id="roleMe" class="me-role"></div></div>
     </div>
     <div class="side-foot">
+      <button class="side-link" onclick="bukaGantiPassword(false)" title="Ganti password">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3L22 7l-3-3"/></svg>
+        <span class="lbl">Ganti password</span>
+        </button>
       <button class="side-link" onclick="toggleTema()" title="Ganti tema">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         <span class="lbl" id="lblTema">Mode gelap</span>
@@ -408,7 +429,7 @@ async function mulai() {
     TOKO = await api('getPengaturan');
     PROFIL = await api('getProfil');
   } catch (e) { paksaKeluar(); return; }
-  if (PROFIL.wajib_ganti) return paksaGantiPassword();
+  if (PROFIL.wajib_ganti) return bukaGantiPassword(true);
   $('#login').classList.add('hidden');
   $('#app').classList.remove('hidden');
   terapkanIdentitas(TOKO);
@@ -2297,41 +2318,99 @@ async function simpanFotoUserUI() {
 /* ---------- pengaturan ---------- */
 function halPengaturan() {
   LOGO_BARU = null;
-  const kartuAngka = (judul, isi) => `<div class="card" style="display:flex;flex-direction:column;gap:12px"><b>${judul}</b>${isi}</div>`;
-  $('#view').innerHTML = `<div class="grid2">
-    <div style="display:flex;flex-direction:column;gap:20px">
-        <div class="card" style="display:flex;flex-direction:column;gap:12px"><b>Identitas toko</b>
-        <label class="f">Nama toko<input id="namaInput" value="${esc(TOKO.nama_toko)}"></label>
-        <div class="col" style="gap:8px">
-          <span class="muted" style="font-size:13px;font-weight:500">Logo (PNG atau JPG, maksimal 500 KB)</span>
-          <div id="logoPratinjau" class="row-wrap">${TOKO.logo_url
-            ? `<img src="${esc(TOKO.logo_url)}" alt="" style="max-height:64px;border-radius:8px">`
-            : '<span class="muted small">Belum ada logo. Huruf awal nama toko dipakai.</span>'}</div>
-          <input type="file" accept="image/png,image/jpeg" onchange="pilihBerkas(this,'logo')">
+  const inisialToko = esc(TOKO.nama_toko.charAt(0).toUpperCase());
+
+  $('#view').innerHTML = `
+    <div class="set-grid">
+
+      <section class="set-card">
+        <div class="set-head">
+          <h3>Identitas toko</h3>
+          <p>Nama dan logo tampil di sidebar, halaman login, dan struk.</p>
         </div>
-        <div><button class="btn pri" onclick="simpanIdentitas()">Simpan identitas</button></div></div>
-      ${kartuAngka('Aturan transaksi', `
-        <label class="f">Diskon manual maksimal untuk kasir (%)<input id="aDiskon" inputmode="numeric" value="${TOKO.diskon_maks}"></label>
-        <label class="f">Peringatan kedaluwarsa (hari sebelum tanggal)<input id="aPeringatan" inputmode="numeric" value="${TOKO.peringatan_hari}"></label>`)}
-    </div>
-    <div style="display:flex;flex-direction:column;gap:20px">
-      <div class="card" style="display:flex;flex-direction:column;gap:12px"><b>Tampilan kasir</b>
-        <label class="f">Gaya layar kasir<select id="gayaKasir">
-          <option value="form" ${TOKO.gaya_kasir !== 'grid' ? 'selected' : ''}>Form (scan dan pencarian)</option>
-          <option value="grid" ${TOKO.gaya_kasir === 'grid' ? 'selected' : ''}>Grid (kartu produk, klik untuk tambah)</option>
-        </select></label>
-        <div><button class="btn pri" onclick="simpanGayaKasir()">Simpan tampilan kasir</button></div></div>
-      ${kartuAngka('Poin pelanggan', `
-        <label class="f">Belanja untuk 1 poin (Rp)<input id="aPoinRp" inputmode="numeric" value="${fmt(TOKO.poin_per_rupiah)}" oninput="rp(this)"></label>
-        <label class="f">Minimal poin untuk ditukar<input id="aPoinMin" inputmode="numeric" value="${fmt(TOKO.poin_minimal)}" oninput="rp(this)"></label>
-        <label class="f">Nilai 1 poin saat ditukar (Rp)<input id="aPoinNilai" inputmode="numeric" value="${fmt(TOKO.nilai_poin)}" oninput="rp(this)"></label>
-        <div class="muted" style="font-size:12px">Contoh: Rp10.000 belanja = 1 poin. 100 poin = potongan Rp10.000 bila nilai 1 poin Rp100.</div>`)}
-      <div style="display:flex;justify-content:flex-start"><button class="btn pri" onclick="simpanAturan()">Simpan aturan transaksi dan poin</button></div>
-      <div class="card" style="display:flex;flex-direction:column;gap:12px"><b>Ganti password</b>
-        <label class="f">Password baru (minimal 6 karakter)<input id="pwBaru" type="password"></label>
-        <div><button class="btn" onclick="gantiPasswordUI()">Ganti password</button></div></div>
-    </div>
-  </div>`;
+        <div class="set-body">
+          <label class="f">Nama toko<input id="namaInput" value="${esc(TOKO.nama_toko)}"></label>
+          <div class="col" style="gap:8px">
+            <span class="set-label">Logo</span>
+            <div class="logo-box">
+              <div class="pratinjau" id="logoPratinjau">${TOKO.logo_url ? `<img src="${esc(TOKO.logo_url)}" alt="">` : inisialToko}</div>
+              <div class="col" style="gap:6px;min-width:0;flex:1">
+                <input type="file" accept="image/png,image/jpeg" onchange="pilihBerkas(this,'logo')">
+                <span class="hint">PNG atau JPG, maksimal 500 KB. Tanpa logo, huruf awal nama toko dipakai.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="set-foot"><button class="btn pri" onclick="simpanIdentitas()">Simpan identitas</button></div>
+      </section>
+
+      <section class="set-card">
+        <div class="set-head">
+          <h3>Aturan transaksi</h3>
+          <p>Batas diskon manual kasir dan peringatan kedaluwarsa.</p>
+        </div>
+        <div class="set-body">
+          <label class="f">Diskon manual maksimal untuk kasir (%)
+            <input id="aDiskon" inputmode="numeric" value="${TOKO.diskon_maks}">
+          </label>
+          <span class="hint">Diskon di atas batas ini harus disetujui supervisor.</span>
+          <label class="f">Peringatan kedaluwarsa (hari sebelum tanggal)
+            <input id="aPeringatan" inputmode="numeric" value="${TOKO.peringatan_hari}">
+          </label>
+          <span class="hint">Kasir mendapat peringatan saat sisa umur batch sama dengan atau kurang dari angka ini.</span>
+        </div>
+        <div class="set-foot"><button class="btn pri" onclick="simpanAturan()">Simpan aturan</button></div>
+      </section>
+
+      <section class="set-card">
+        <div class="set-head">
+          <h3>Tampilan kasir</h3>
+          <p>Cara produk ditambahkan ke keranjang di layar kasir.</p>
+        </div>
+        <div class="set-body">
+          <label class="f">Gaya layar kasir
+            <select id="gayaKasir">
+              <option value="form" ${TOKO.gaya_kasir !== 'grid' ? 'selected' : ''}>Form (scan dan pencarian)</option>
+              <option value="grid" ${TOKO.gaya_kasir === 'grid' ? 'selected' : ''}>Grid (kartu produk, klik untuk tambah)</option>
+            </select>
+          </label>
+          <span class="hint">Form cocok untuk kasir yang memakai scanner barcode. Grid cocok untuk toko tanpa scanner.</span>
+        </div>
+        <div class="set-foot"><button class="btn pri" onclick="simpanGayaKasir()">Simpan tampilan</button></div>
+      </section>
+
+      <section class="set-card">
+        <div class="set-head">
+          <h3>Poin pelanggan</h3>
+          <p>Aturan perolehan dan penukaran poin saat transaksi.</p>
+        </div>
+        <div class="set-body">
+          <label class="f">Belanja untuk 1 poin (Rp)
+            <input id="aPoinRp" inputmode="numeric" value="${fmt(TOKO.poin_per_rupiah)}" oninput="rp(this)">
+          </label>
+          <label class="f">Minimal poin untuk ditukar
+            <input id="aPoinMin" inputmode="numeric" value="${fmt(TOKO.poin_minimal)}" oninput="rp(this)">
+          </label>
+          <label class="f">Nilai 1 poin saat ditukar (Rp)
+            <input id="aPoinNilai" inputmode="numeric" value="${fmt(TOKO.nilai_poin)}" oninput="rp(this)">
+          </label>
+          <span class="hint">Contoh: belanja Rp10.000 = 1 poin. Dengan nilai Rp100 per poin, 100 poin = potongan Rp10.000.</span>
+        </div>
+        <div class="set-foot"><button class="btn pri" onclick="simpanPoin()">Simpan poin</button></div>
+      </section>
+
+      <section class="set-card">
+        <div class="set-head">
+          <h3>Akun</h3>
+          <p>Ubah password akun yang sedang Anda gunakan.</p>
+        </div>
+        <div class="set-body">
+          <span class="hint">Anda perlu memasukkan password lama untuk konfirmasi. Password baru minimal 6 karakter.</span>
+        </div>
+        <div class="set-foot"><button class="btn" onclick="bukaGantiPassword(false)">Ganti password</button></div>
+      </section>
+
+    </div>`;
 }
 async function simpanGayaKasir() {
   try {
@@ -2345,37 +2424,84 @@ async function simpanAturan() {
   try {
     TOKO = await api('simpanPengaturan', {
       diskon_kasir_maks_persen: num($('#aDiskon').value),
-      peringatan_kedaluwarsa_hari: num($('#aPeringatan').value),
+      peringatan_kedaluwarsa_hari: num($('#aPeringatan').value)
+    });
+    toast('Aturan transaksi disimpan.');
+    halPengaturan();
+  } catch (e) { toast(e.message); }
+}
+
+async function simpanPoin() {
+  try {
+    TOKO = await api('simpanPengaturan', {
       poin_per_rupiah: num($('#aPoinRp').value),
       poin_minimal_tukar: num($('#aPoinMin').value),
       nilai_rupiah_per_poin: num($('#aPoinNilai').value)
     });
-    toast('Aturan transaksi dan poin disimpan.');
+    toast('Pengaturan poin disimpan.');
     halPengaturan();
   } catch (e) { toast(e.message); }
 }
-/* ---------- ganti password wajib (password sementara) ---------- */
-function paksaGantiPassword() {
-  openModal(`<h3 style="margin:0 0 6px">Ganti password</h3>
-    <p class="muted small" style="margin:0 0 14px">Password Anda masih password sementara. Buat password baru untuk melanjutkan.</p>
-    <div style="display:grid;gap:12px">
-      <label class="f">Password baru (minimal 6 karakter)<input id="pgBaru" type="password" autocomplete="new-password"></label>
-      <label class="f">Ulangi password baru<input id="pgUlang" type="password" autocomplete="new-password"></label>
+
+/* ---------- ganti password (modal) ---------- */
+const IKON_MATA = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+const IKON_MATA_TUTUP = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+
+// Dipakai dari sidebar (paksa = false), dan saat password masih sementara (paksa = true).
+function bukaGantiPassword(paksa) {
+  const kolom = (label, id, autocomplete) => `
+    <label class="f">${label}
+      <span class="input-wrap">
+        <input id="${id}" type="password" autocomplete="${autocomplete}">
+        <button type="button" class="eye" onclick="lihatSandi('${id}', this)" aria-label="Tampilkan password" title="Tampilkan password">${svg(IKON_MATA, 18)}</button>
+      </span>
+    </label>`;
+
+  openModal(`
+    <h3 style="margin:0 0 4px">${paksa ? 'Ganti password sementara' : 'Ganti password'}</h3>
+    <p class="muted small" style="margin:0 0 16px">${paksa
+      ? 'Password Anda masih password sementara. Masukkan password tersebut, lalu buat password baru untuk melanjutkan.'
+      : 'Masukkan password lama untuk konfirmasi, lalu buat password baru.'}</p>
+    <div style="display:grid;gap:14px" onkeydown="if(event.key==='Enter')simpanGantiPassword(${paksa})">
+      ${kolom(paksa ? 'Password sementara' : 'Password lama', 'gpLama', 'current-password')}
+      ${kolom('Password baru (minimal 6 karakter)', 'gpBaru', 'new-password')}
     </div>
-    <div class="row-end" style="margin-top:16px">
-      <button class="btn pri" onclick="simpanPasswordPaksa()">Simpan dan lanjut</button>
+    <div class="row-end" style="margin-top:18px">
+      ${paksa ? '' : '<button class="btn" onclick="closeModal()">Batal</button>'}
+      <button class="btn pri" onclick="simpanGantiPassword(${paksa})">Simpan password</button>
     </div>`);
+
+  $('#gpLama').focus();
 }
 
-async function simpanPasswordPaksa() {
-  const a = $('#pgBaru').value, b = $('#pgUlang').value;
-  if (a !== b) return toast('Ulangi password belum sama.');
+// Mengganti tipe input antara password dan teks, lalu mengganti ikon tombolnya
+function lihatSandi(id, tombol) {
+  const input = document.getElementById(id);
+  const tampil = input.type === 'password';
+  input.type = tampil ? 'text' : 'password';
+  const label = tampil ? 'Sembunyikan password' : 'Tampilkan password';
+  tombol.setAttribute('aria-label', label);
+  tombol.title = label;
+  tombol.innerHTML = svg(tampil ? IKON_MATA_TUTUP : IKON_MATA, 18);
+  input.focus();
+}
+
+async function simpanGantiPassword(paksa) {
+  const lama = $('#gpLama').value;
+  const baru = $('#gpBaru').value;
+
+  if (!lama) return toast(paksa ? 'Password sementara wajib diisi.' : 'Password lama wajib diisi.');
+  if (baru.length < 6) return toast('Password baru minimal 6 karakter.');
+  if (baru === lama) return toast('Password baru harus berbeda dari password lama.');
+
   try {
-    await api('gantiPassword', a);
+    await api('gantiPassword', lama, baru);
     closeModal();
-    mulai();
+    toast('Password berhasil diganti.');
+    if (paksa) mulai();
   } catch (e) { toast(e.message); }
 }
+
 function logoHtml(t) {
   return t.logo_url ? `<img src="${esc(t.logo_url)}" alt="">` : esc(t.nama_toko.charAt(0).toUpperCase());
 }
@@ -2454,13 +2580,6 @@ async function simpanFotoUI() {
   } catch (e) { toast(e.message); }
 }
 
-async function gantiPasswordUI() {
-  try {
-    await api('gantiPassword', $('#pwBaru').value);
-    $('#pwBaru').value = '';
-    toast('Password diganti.');
-  } catch (e) { toast(e.message); }
-}
 
 /* ---------- tampilan: sidebar & tema ---------- */
 function terapkanTampilan() {

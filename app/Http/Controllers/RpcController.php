@@ -8,21 +8,40 @@ use Illuminate\Support\Facades\Auth;
 
 class RpcController extends Controller
 {
-    // Nama fungsi dari Kode.gs -> [controller, method]
+    // Nama fungsi yang dipanggil Index.html -> [controller, method]
     private const FUNGSI = [
+        // Login dan profil
         'login' => [AuthController::class, 'login'],
         'logout' => [AuthController::class, 'logout'],
         'getProfil' => [AuthController::class, 'getProfil'],
+        'gantiPassword' => [ProfilController::class, 'gantiPassword'],
+        'uploadFotoProfil' => [ProfilController::class, 'uploadFotoProfil'],
+
+        // Pengaturan
         'getIdentitasPublik' => [PengaturanController::class, 'getIdentitasPublik'],
         'getPengaturan' => [PengaturanController::class, 'getPengaturan'],
+        'simpanPengaturan' => [PengaturanController::class, 'simpanPengaturan'],
+        'uploadLogo' => [PengaturanController::class, 'uploadLogo'],
+
+        // Kelola user
+        'listUsers' => [UserController::class, 'listUsers'],
+        'simpanUser' => [UserController::class, 'simpanUser'],
+        'resetPasswordUser' => [UserController::class, 'resetPasswordUser'],
+        'ubahStatusUser' => [UserController::class, 'ubahStatusUser'],
+
+        // Dashboard
         'getDashboard' => [DashboardController::class, 'getDashboard'],
-        'listKategori' => [KategoriController::class, 'listKategori'],
+
+        // Produk dan kategori
         'listProduk' => [ProdukController::class, 'listProduk'],
         'listProdukKasir' => [ProdukController::class, 'listProdukKasir'],
         'cariProduk' => [ProdukController::class, 'cariProduk'],
         'simpanProduk' => [ProdukController::class, 'simpanProduk'],
+        'listKategori' => [KategoriController::class, 'listKategori'],
         'simpanKategori' => [KategoriController::class, 'simpanKategori'],
         'hapusKategori' => [KategoriController::class, 'hapusKategori'],
+
+        // Supplier dan pembelian
         'listSupplier' => [SupplierController::class, 'listSupplier'],
         'simpanSupplier' => [SupplierController::class, 'simpanSupplier'],
         'cariProdukBeli' => [PembelianController::class, 'cariProdukBeli'],
@@ -32,8 +51,11 @@ class RpcController extends Controller
         'simpanPembelian' => [PembelianController::class, 'simpanPembelian'],
     ];
 
-    // Fungsi yang boleh dipanggil tanpa login
+    // Boleh dipanggil tanpa login
     private const PUBLIK = ['login', 'getIdentitasPublik'];
+
+    // Saat password masih sementara, hanya fungsi ini yang boleh dipanggil
+    private const SAAT_WAJIB_GANTI = ['logout', 'getProfil', 'getPengaturan', 'gantiPassword', 'getIdentitasPublik'];
 
     public function __invoke(Request $request, string $fn)
     {
@@ -41,8 +63,14 @@ class RpcController extends Controller
             abort(404, 'Fungsi tidak ditemukan.');
         }
 
-        if (! in_array($fn, self::PUBLIK, true) && ! Auth::check()) {
-            throw new AuthenticationException();
+        if (! in_array($fn, self::PUBLIK, true)) {
+            if (! Auth::check()) {
+                throw new AuthenticationException();
+            }
+
+            if (Auth::user()->wajib_ganti_password && ! in_array($fn, self::SAAT_WAJIB_GANTI, true)) {
+                throw new \RuntimeException('Ganti password sementara dulu sebelum melanjutkan.');
+            }
         }
 
         [$kelas, $metode] = self::FUNGSI[$fn];
