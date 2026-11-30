@@ -402,18 +402,384 @@ table{font-size:13px}
 @media(max-width:1100px){.dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.dash-hero{padding:17px}.dash-title{font-size:21px}.dash-hero-mark{width:44px;height:44px}.dash-kpis{gap:10px}.dash-kpi{padding:14px;gap:11px}.dash-kpi-value{font-size:22px}.dash-panel{padding:15px}.dash-method{grid-template-columns:75px 1fr;gap:9px}.dash-method-value{grid-column:2;text-align:right;margin-top:-5px}.dash-actions{grid-template-columns:1fr}}
 
+/* Login refresh - scoped khusus halaman login */
+#login.login {
+  min-height:100vh;
+  padding:24px;
+  background:var(--bg);
+  overflow:hidden;
+}
+
+.login-shell {
+  width:min(1060px,100%);
+  min-height:620px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:24px;
+  overflow:hidden;
+  box-shadow:0 24px 80px rgba(15,35,65,.12);
+  animation:loginAppear .65s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.login-visual {
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  padding:48px;
+  color:#fff;
+  background:linear-gradient(145deg,#071A35 0%,#0D3974 55%,#1269C7 100%);
+}
+
+.login-visual::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  opacity:.13;
+  background-image:radial-gradient(rgba(255,255,255,.8) .7px,transparent .7px);
+  background-size:22px 22px;
+}
+
+.login-orb {
+  position:absolute;
+  border-radius:50%;
+  pointer-events:none;
+  filter:blur(2px);
+}
+
+.login-orb-one {
+  width:340px;
+  height:340px;
+  right:-130px;
+  top:-100px;
+  background:rgba(76,160,255,.24);
+}
+
+.login-orb-two {
+  width:260px;
+  height:260px;
+  left:-130px;
+  bottom:-120px;
+  background:rgba(80,120,255,.2);
+}
+
+.login-visual-content {
+  position:relative;
+  z-index:1;
+  width:100%;
+  min-height:520px;
+  display:flex;
+  flex-direction:column;
+}
+
+.login-brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:19px;
+  font-weight:700;
+}
+
+.login-brand-mark {
+  width:38px;
+  height:38px;
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  background:#fff;
+  color:#0D3974;
+  font-size:20px;
+  font-weight:800;
+}
+
+.login-message {
+  margin:auto 0;
+  max-width:410px;
+  animation:loginSlide .8s .12s both;
+}
+
+.login-eyebrow {
+  display:inline-block;
+  margin-bottom:18px;
+  color:#B9D9FF;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:2px;
+}
+
+.login-message h1 {
+  margin:0;
+  font-size:clamp(30px,4vw,43px);
+  line-height:1.16;
+  letter-spacing:-1.2px;
+}
+
+.login-message p {
+  max-width:350px;
+  margin-top:18px;
+  color:rgba(255,255,255,.76);
+  font-size:15px;
+  line-height:1.8;
+}
+
+.login-visual-footer {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:rgba(255,255,255,.75);
+  font-size:12px;
+}
+
+.login-status-dot {
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#55E6A5;
+  box-shadow:0 0 12px #55E6A5;
+}
+
+.login-form-side {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:52px;
+}
+
+.login-form-content {
+  width:100%;
+  max-width:360px;
+}
+
+.login-store-brand {
+  margin-bottom:48px;
+  font-size:17px;
+}
+
+.login-heading {
+  margin-bottom:30px;
+}
+
+.login-heading h2 {
+  margin:0;
+  font-size:29px;
+  letter-spacing:-.7px;
+}
+
+.login-heading p {
+  margin:9px 0 0;
+  color:var(--mute);
+  line-height:1.6;
+}
+
+#login .f {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-bottom:18px;
+  font-weight:600;
+}
+
+#login input {
+  width:100%;
+  min-height:48px;
+  padding:12px 14px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--surface);
+  color:var(--ink);
+  font:inherit;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+
+#login input:focus {
+  border-color:var(--accent);
+  box-shadow:0 0 0 4px var(--accent-soft);
+}
+
+#login input::placeholder {
+  color:var(--outline);
+  font-weight:400;
+}
+
+#login .err {
+  min-height:20px;
+  margin:2px 0 8px;
+}
+
+#login .login-submit {
+  width:100%;
+  min-height:49px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  border-radius:10px;
+  font-weight:700;
+  transition:transform .2s,box-shadow .2s;
+}
+
+#login .login-submit:hover {
+  transform:translateY(-2px);
+  box-shadow:0 8px 22px rgba(14,110,239,.22);
+}
+
+.login-security {
+  margin-top:28px;
+  color:var(--mute);
+  font-size:12px;
+  text-align:center;
+}
+
+@keyframes loginAppear {
+  from {opacity:0;transform:translateY(16px)}
+  to {opacity:1;transform:translateY(0)}
+}
+
+@keyframes loginSlide {
+  from {opacity:0;transform:translateY(14px)}
+  to {opacity:1;transform:translateY(0)}
+}
+
+@media(max-width:760px) {
+  #login.login {padding:14px}
+  .login-shell {
+    min-height:auto;
+    grid-template-columns:1fr;
+    border-radius:18px;
+  }
+  .login-visual {
+    min-height:230px;
+    padding:26px;
+  }
+  .login-visual-content {min-height:175px}
+  .login-message {margin:28px 0}
+  .login-message h1 {font-size:27px}
+  .login-message p {font-size:13px;margin-top:10px}
+  .login-eyebrow {margin-bottom:10px}
+  .login-visual-footer {display:none}
+  .login-form-side {padding:30px 24px}
+  .login-store-brand {margin-bottom:30px}
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .login-shell,.login-message {
+    animation:none!important;
+  }
+}
+
+.login-password-wrap {
+  position:relative;
+  display:flex;
+  align-items:center;
+}
+
+#login .login-password-wrap input {
+  padding-right:48px;
+}
+
+.login-password-toggle {
+  position:absolute;
+  right:5px;
+  width:38px;
+  height:38px;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--mute);
+  cursor:pointer;
+}
+
+.login-password-toggle:hover {
+  background:var(--surface-low);
+  color:var(--accent);
+}
+
+.login-password-toggle svg {
+  width:20px;
+  height:20px;
+}
 </style>
 </head>
 <body>
 
 <div id="login" class="login hidden">
-  <div class="card">
-    <div class="brand" style="color:var(--ink);padding:0"><span class="logo" id="logoLogin">T</span><span id="namaLogin">Tokoku</span></div>
-    <div style="font-size:22px;font-weight:700;margin-top:8px">Masuk</div>
-    <label class="f">Username<input id="u" autocomplete="username"></label>
-    <label class="f">Password<input id="p" type="password" autocomplete="current-password"></label>
-    <div id="err" class="err"></div>
-    <button class="btn pri" onclick="masuk()">Masuk</button>
+  <div class="login-shell">
+    <section class="login-visual">
+      <div class="login-orb login-orb-one"></div>
+      <div class="login-orb login-orb-two"></div>
+      <div class="login-visual-content">
+        <div class="login-brand">
+          <span class="login-brand-mark">T</span>
+          <span>Tokoku</span>
+        </div>
+
+        <div class="login-message">
+          <span class="login-eyebrow">MANAJEMEN TOKO LEBIH MUDAH</span>
+          <h1>Kelola tokomu,<br>lebih mudah setiap hari.</h1>
+          <p>Satu tempat untuk mengelola produk, transaksi, stok, dan laporan tokomu.</p>
+        </div>
+
+        <div class="login-visual-footer">
+          <span class="login-status-dot"></span>
+          Sistem manajemen toko terpadu
+        </div>
+      </div>
+    </section>
+
+    <section class="login-form-side">
+      <div class="login-form-content">
+        <div class="brand login-store-brand">
+          <span class="logo" id="logoLogin">T</span>
+          <span id="namaLogin">Tokoku</span>
+        </div>
+
+        <div class="login-heading">
+          <h2>Selamat datang!</h2>
+          <p>Silakan masuk untuk melanjutkan ke akun tokomu.</p>
+        </div>
+
+        <label class="f">
+          Username
+          <input id="u" autocomplete="username" placeholder="Masukkan username">
+        </label>
+
+        <label class="f">
+          Password
+          <div class="login-password-wrap">
+            <input id="p" type="password"
+              autocomplete="current-password"
+              placeholder="Masukkan password">
+            <button type="button"
+              class="login-password-toggle"
+              onclick="togglePasswordLogin()"
+              aria-label="Tampilkan password"
+              title="Tampilkan password">
+              <svg id="passwordEyeIcon" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </label>
+
+        <div id="err" class="err"></div>
+        <button class="btn pri login-submit" onclick="masuk()">
+          Masuk ke Tokoku <span aria-hidden="true">→</span>
+        </button>
+
+        <div class="login-security">
+          <span>🔒</span> Akses aman untuk pengelolaan tokomu
+        </div>
+      </div>
+    </section>
   </div>
 </div>
 
@@ -2854,7 +3220,21 @@ function toggleTema() {
   localStorage.setItem('tokoku_tema', gelapSekarang ? 'terang' : 'gelap');
   terapkanTampilan();
 }
+function togglePasswordLogin() {
+  const input = $('#p');
+  const icon = $('#passwordEyeIcon');
+  const button = document.querySelector('.login-password-toggle');
 
+  const tampil = input.type === 'password';
+  input.type = tampil ? 'text' : 'password';
+
+  icon.innerHTML = tampil
+    ? '<path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 002.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0112 5c6.4 0 10 7 10 7a15.8 15.8 0 01-3 3.8"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1 0 2-.2 2.9-.5"/>'
+    : '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>';
+
+  button.setAttribute('aria-label', tampil ? 'Sembunyikan password' : 'Tampilkan password');
+  button.title = tampil ? 'Sembunyikan password' : 'Tampilkan password';
+}
 /* ---------- start ---------- */
 window.addEventListener('DOMContentLoaded', () => {
   terapkanTampilan();
