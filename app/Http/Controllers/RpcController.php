@@ -74,6 +74,7 @@ class RpcController extends Controller
 
         // Kasir
         'getShift' => [KasirController::class, 'getShift'],
+        'listRiwayatShift' => [KasirController::class, 'listRiwayatShift'],
         'bukaShift' => [KasirController::class, 'bukaShift'],
         'tutupShift' => [KasirController::class, 'tutupShift'],
         'segarkanKeranjang' => [KasirController::class, 'segarkanKeranjang'],

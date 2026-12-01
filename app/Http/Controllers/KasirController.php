@@ -30,6 +30,62 @@ class KasirController extends Controller
         ] : null;
     }
 
+    public function listRiwayatShift(Request $request, array $filter = []): array
+    {
+        $user = $this->wajibRole(['admin', 'kasir', 'supervisor', 'pemilik']);
+        $hariIni = now()->toDateString();
+        $dari = Waktu::valid($filter['dari'] ?? null) ?? now()->subDays(29)->toDateString();
+        $sampai = Waktu::valid($filter['sampai'] ?? null) ?? $hariIni;
+
+        if ($dari > $sampai) {
+            throw new \RuntimeException('Tanggal awal tidak boleh setelah tanggal akhir.');
+        }
+
+        $penjualanTunai = DB::table('transaksi as t')
+            ->join('shift as sf', 'sf.id_shift', '=', 't.id_shift')
+            ->select('t.id_shift')
+            ->selectRaw('SUM(t.total) as total_tunai')
+            ->where('t.status', 'selesai')
+            ->where('t.metode', 'Tunai')
+            ->whereNull('sf.waktu_tutup')
+            ->whereBetween('sf.waktu_buka', [$dari.' 00:00:00', $sampai.' 23:59:59'])
+            ->groupBy('t.id_shift');
+
+        $query = DB::table('shift as s')
+            ->leftJoin('users as u', 'u.id_user', '=', 's.id_user')
+            ->leftJoinSub($penjualanTunai, 'pt', 'pt.id_shift', '=', 's.id_shift')
+            ->whereBetween('s.waktu_buka', [$dari.' 00:00:00', $sampai.' 23:59:59']);
+
+        if ($user->role === 'kasir') {
+            $query->where('s.id_user', $user->id_user);
+        }
+
+        return $query->orderByDesc('s.waktu_buka')
+            ->limit(300)
+            ->get([
+                's.id_shift', 's.waktu_buka', 's.waktu_tutup', 's.uang_awal',
+                's.uang_seharusnya', 's.uang_fisik', 's.selisih', 'u.nama as kasir', 'pt.total_tunai',
+            ])
+            ->map(fn ($shift) => [
+                'id_shift' => (string) $shift->id_shift,
+                'kasir' => (string) ($shift->kasir ?? '-'),
+                'waktu_buka' => Carbon::parse($shift->waktu_buka)->format('Y-m-d H:i'),
+                'waktu_tutup' => $shift->waktu_tutup
+                    ? Carbon::parse($shift->waktu_tutup)->format('Y-m-d H:i')
+                    : null,
+                'uang_awal' => (int) $shift->uang_awal,
+                'uang_seharusnya' => $shift->uang_seharusnya !== null
+                    ? (int) $shift->uang_seharusnya
+                    : ($shift->waktu_tutup === null
+                        ? (int) $shift->uang_awal + (int) $shift->total_tunai
+                        : null),
+                'uang_fisik' => $shift->uang_fisik !== null ? (int) $shift->uang_fisik : null,
+                'selisih' => $shift->selisih !== null ? (int) $shift->selisih : null,
+            ])
+            ->values()
+            ->all();
+    }
+
     // Sama dengan bukaShift di Kode.gs
     public function bukaShift(Request $request, float $uangAwal): string
     {

@@ -930,11 +930,13 @@ const IKON = {
   mutasi: '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
   promo: '<path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
   users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  shift: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>',
 };
 const MENU = [
   { id: 'dashboard', label: 'Dashboard', ikon: 'dashboard', grup: '', roles: ['admin','kasir','supervisor','pemilik'] },
 
   { id: 'kasir', label: 'Kasir (POS)', ikon: 'kasir', grup: 'Transaksi', roles: ['admin','kasir','supervisor'] },
+  { id: 'riwayatShift', label: 'Riwayat Shift', ikon: 'shift', grup: 'Transaksi', roles: ['admin','kasir','supervisor','pemilik'] },
   { id: 'riwayat', label: 'Riwayat Transaksi', ikon: 'laporan', grup: 'Transaksi', roles: ['admin','kasir','supervisor','pemilik'] },
   { id: 'pembelian', label: 'Pembelian', ikon: 'pembelian', grup: 'Transaksi', roles: ['admin','supervisor'] },
   { id: 'mutasi', label: 'Mutasi & Opname', ikon: 'mutasi', grup: 'Transaksi', roles: ['admin','supervisor','pemilik'] },
@@ -949,8 +951,8 @@ const MENU = [
   { id: 'users', label: 'Kelola User', ikon: 'users', grup: 'Pengaturan', roles: ['admin'] },
   { id: 'pengaturan', label: 'Umum', ikon: 'pengaturan', grup: 'Pengaturan', roles: ['admin'] }
 ];
-const VIEW = { dashboard: halDashboard, kasir: halKasir, riwayat: halRiwayat, produk: halProduk, kategori: halKategori, pembelian: halPembelian, mutasi: halMutasi, promo: halPromo, supplier: halSupplier, pelanggan: halPelanggan, laporan: halLaporan, users: halUsers, pengaturan: halPengaturan };
-const JUDUL = { dashboard: 'Dashboard', kasir: 'Kasir (POS)', riwayat: 'Riwayat Transaksi', produk: 'Produk & Batch', kategori: 'Kategori', pembelian: 'Pembelian', mutasi: 'Mutasi & Opname', promo: 'Promo & Diskon', supplier: 'Supplier', pelanggan: 'Pelanggan & Poin', laporan: 'Laporan', users: 'Kelola User', pengaturan: 'Umum' };
+const VIEW = { dashboard: halDashboard, kasir: halKasir, riwayatShift: halRiwayatShift, riwayat: halRiwayat, produk: halProduk, kategori: halKategori, pembelian: halPembelian, mutasi: halMutasi, promo: halPromo, supplier: halSupplier, pelanggan: halPelanggan, laporan: halLaporan, users: halUsers, pengaturan: halPengaturan };
+const JUDUL = { dashboard: 'Dashboard', kasir: 'Kasir (POS)', riwayatShift: 'Riwayat Shift', riwayat: 'Riwayat Transaksi', produk: 'Produk & Batch', kategori: 'Kategori', pembelian: 'Pembelian', mutasi: 'Mutasi & Opname', promo: 'Promo & Diskon', supplier: 'Supplier', pelanggan: 'Pelanggan & Poin', laporan: 'Laporan', users: 'Kelola User', pengaturan: 'Umum' };
 
 /* ---------- server call (Laravel) ---------- */
 function xsrf() {
@@ -2631,6 +2633,68 @@ async function simpanRusakUI() {
     halMutasi();
   } catch (e) { toast(e.message); }
 }
+/* ---------- riwayat shift ---------- */
+async function halRiwayatShift() {
+  const sampai = hariIni();
+  const dari = new Date(Date.now() - 29 * 24 * 60 * 60 * 1000)
+    .toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
+
+  $('#sub').textContent = ME.role === 'kasir'
+    ? 'Riwayat shift Anda'
+    : 'Riwayat shift seluruh kasir';
+  $('#view').innerHTML = `
+    <section class="card row-wrap" style="gap:10px;align-items:flex-end;margin-bottom:14px">
+      <label class="f">Dari<input type="date" id="shiftDari" value="${dari}"></label>
+      <label class="f">Sampai<input type="date" id="shiftSampai" value="${sampai}"></label>
+      <button class="btn pri" onclick="muatRiwayatShift()">Tampilkan</button>
+      <span class="muted small">Maksimal 300 shift. Kasir hanya melihat shiftnya sendiri.</span>
+    </section>
+    <section class="card flush"><div class="table-wrap"><table id="tblRiwayatShift"></table></div></section>`;
+
+  await muatRiwayatShift();
+}
+
+async function muatRiwayatShift() {
+  let daftarShift;
+  try {
+    daftarShift = await api('listRiwayatShift', {
+      dari: $('#shiftDari').value,
+      sampai: $('#shiftSampai').value
+    });
+  } catch (e) {
+    toast(e.message);
+    return;
+  }
+
+  const rupiah = nilai => nilai === null ? '—' : `Rp${fmt(nilai)}`;
+  const statusShift = shift => {
+    if (!shift.waktu_tutup) return '<span class="pill p-info">Aktif</span>';
+    if (shift.uang_fisik === null) return '<span class="pill p-warn">Belum dihitung</span>';
+    return '<span class="pill p-ok">Ditutup</span>';
+  };
+
+  $('#tblRiwayatShift').innerHTML = `<thead><tr>
+      <th>Buka</th><th>Tutup</th><th>Kasir</th><th class="r">Modal awal</th>
+      <th class="r">Perkiraan</th><th class="r">Fisik</th><th class="r">Selisih</th><th>Status</th></tr></thead>
+    <tbody>${daftarShift.length ? daftarShift.map(shift => {
+      const selisih = shift.selisih === null
+        ? '—'
+        : `${shift.selisih > 0 ? '+' : shift.selisih < 0 ? '−' : ''}Rp${fmt(Math.abs(shift.selisih))}`;
+      const kelasSelisih = shift.selisih === null ? 'muted' : shift.selisih === 0 ? 'ok-text' : 'bad';
+
+      return `<tr>
+        <td class="small muted">${wktTampil(shift.waktu_buka)}</td>
+        <td class="small muted">${wktTampil(shift.waktu_tutup)}</td>
+        <td>${esc(shift.kasir)}</td>
+        <td class="r">${rupiah(shift.uang_awal)}</td>
+        <td class="r">${rupiah(shift.uang_seharusnya)}</td>
+        <td class="r">${rupiah(shift.uang_fisik)}</td>
+        <td class="r fw ${kelasSelisih}">${selisih}</td>
+        <td>${statusShift(shift)}</td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="8" class="muted">Tidak ada shift pada rentang tanggal ini.</td></tr>'}</tbody>`;
+}
+
 /* ---------- riwayat transaksi ---------- */
 let RIWAYAT = [];
 
