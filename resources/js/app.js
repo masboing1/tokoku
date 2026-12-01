@@ -19,6 +19,8 @@ import { halRiwayatShift } from './pages/shift-history.js';
 
 import { $, fmt, num, dec, esc, inisial, hariIni, tglTampil, wktTampil, kpi, fmtQty, rp } from './core/format.js';
 import { createRpcClient } from './core/api.js';
+import { registerActionDispatcher } from './core/action-dispatcher.js';
+import { runtime } from './core/runtime.js';
 import { createSession } from './core/session.js';
 import { createNavigation, toggleMenuGroup } from './core/navigation.js';
 import { toast, openModal, closeModal } from './core/ui.js';
@@ -524,8 +526,36 @@ const IKON_MATA_TUTUP = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8
 
 /* ---------- start ---------- */
 
-// HTML legacy handlers still resolve through window while pages move to modules.
-Object.assign(window, {
+function cariPelangganDebounced() {
+  clearTimeout(_cariPel);
+  _cariPel = setTimeout(cariPelangganList, 300);
+}
+
+function formProdukBaruDariPencarian() {
+  formProdukBaru($('#cariBeli').value.trim());
+}
+
+function setBeliQty(element, index) {
+  BELI[index].qty = element.value;
+  hitungBeli();
+}
+
+function setBeliHarga(element, index) {
+  rp(element);
+  BELI[index].harga_beli = element.value;
+  hitungBeli();
+}
+
+function setBeliTanggal(element, index) {
+  BELI[index].tanggal_kedaluwarsa = element.value;
+}
+
+function setFilterMutasiDariInput(element) {
+  MUT_FILTER = element.value;
+  renderIsiMutasi();
+}
+
+const ACTIONS = {
   bayarUI,
   bukaDetailTransaksi,
   bukaGantiPassword,
@@ -624,11 +654,19 @@ Object.assign(window, {
   tutupUserMenu,
   ubahQtyDelta,
   ubahStatusUI,
-  voidUI
-});
+  voidUI,
+  cariPelangganDebounced,
+  formProdukBaruDariPencarian,
+  setBeliQty,
+  setBeliHarga,
+  setBeliTanggal,
+  setFilterMutasiDariInput,
+  print: () => window.print()
+};
+registerActionDispatcher(ACTIONS);
 
-// Feature modules share app state through live bindings during this migration.
-Object.defineProperties(window, {
+// Feature modules receive app state through explicit runtime imports.
+Object.defineProperties(runtime, {
   '$': { get: () => $ },
   '_cariPel': { get: () => _cariPel, set: (value) => { _cariPel = value; } },
   'ambilFormFaktur': { get: () => ambilFormFaktur },

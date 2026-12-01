@@ -1,11 +1,13 @@
 import { $ } from './format.js';
 
+let toastTimeout;
+
 export function toast(message) {
     const element = $('#toast');
     element.textContent = message;
     element.style.display = 'block';
-    clearTimeout(window._t);
-    window._t = setTimeout(() => element.style.display = 'none', 3200);
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => element.style.display = 'none', 3200);
 }
 
 export function openModal(html) {

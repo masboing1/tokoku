@@ -1,4 +1,5 @@
+import { runtime } from '../core/runtime.js';
 export function halKategori() {
-  PRODUK_TAB = 'kategori';
-  return halProduk();
+  runtime.PRODUK_TAB = 'kategori';
+  return runtime.halProduk();
 }

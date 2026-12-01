@@ -1,3 +1,5 @@
+import { actionAttributes } from './action-dispatcher.js';
+
 export function createNavigation({ $, views, titles, icons, escapeHtml, closeMobileMenu }) {
     function renderMenu(allowedMenus) {
         const sections = [];
@@ -18,16 +20,16 @@ export function createNavigation({ $, views, titles, icons, escapeHtml, closeMob
         $('#menu').innerHTML = sections.map((section, index) => {
             if (section.menu) {
                 const menu = section.menu;
-                return `<button class="menu-item" data-id="${menu.id}" title="${escapeHtml(menu.label)}" onclick="go('${menu.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[menu.ikon]}</svg><span class="lbl">${escapeHtml(menu.label)}</span></button>`;
+                return `<button class="menu-item" data-id="${menu.id}" title="${escapeHtml(menu.label)}" ${actionAttributes('click', [['go', [menu.id]]])}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[menu.ikon]}</svg><span class="lbl">${escapeHtml(menu.label)}</span></button>`;
             }
 
             const isOpen = index === 1;
             const submenuId = `menu-submenu-${index}`;
             const groupIcon = icons[section.menus[0].ikon] || icons.dashboard;
-            const itemsHtml = section.menus.map((menu) => `<button class="menu-item" data-id="${menu.id}" title="${escapeHtml(menu.label)}" onclick="go('${menu.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[menu.ikon]}</svg><span class="lbl">${escapeHtml(menu.label)}</span></button>`).join('');
+            const itemsHtml = section.menus.map((menu) => `<button class="menu-item" data-id="${menu.id}" title="${escapeHtml(menu.label)}" ${actionAttributes('click', [['go', [menu.id]]])}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[menu.ikon]}</svg><span class="lbl">${escapeHtml(menu.label)}</span></button>`).join('');
 
             return `<section class="menu-group${isOpen ? ' open' : ''}">
-      <button class="menu-group-toggle" type="button" onclick="toggleMenuGroup(this)" aria-expanded="${isOpen}" aria-controls="${submenuId}" title="${escapeHtml(section.nama)}">
+      <button class="menu-group-toggle" type="button" ${actionAttributes('click', [['toggleMenuGroup', ['@element']]])} aria-expanded="${isOpen}" aria-controls="${submenuId}" title="${escapeHtml(section.nama)}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${groupIcon}</svg>
         <span class="group-title">${escapeHtml(section.nama)}</span>
         <svg class="group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
