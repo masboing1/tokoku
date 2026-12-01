@@ -24,3 +24,72 @@ export async function halPromo() {
       </table></div>
     </section>`;
 }
+
+
+export function formPromoById(id) { formPromo(PROMO_LIST.find(p => p.id_promo === id) || null); }
+
+export async function formPromo(p) {
+  p = p || {};
+  PROMO_EDIT = p;
+  const [produk, kategori] = await Promise.all([api('listProduk'), api('listKategori')]);
+  PROMO_OPSI = { produk: produk.filter(x => x.status === 'aktif'), kategori: kategori.filter(k => k.status === 'aktif') };
+  openModal(`<h3 style="margin:0 0 14px">${p.id_promo ? 'Ubah promo' : 'Promo baru'}</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <label class="f">Kode promo<input id="pKode" class="mono" value="${esc(p.kode || '')}" style="text-transform:uppercase"></label>
+      <label class="f">Nama promo<input id="pNama" value="${esc(p.nama || '')}"></label>
+      <label class="f">Jenis potongan<select id="pJenis"><option value="persen">Persen (%)</option><option value="nominal">Nominal (Rp)</option></select></label>
+      <label class="f">Nilai<input id="pNilai" inputmode="decimal" value="${p.nilai ? esc(String(p.nilai)) : ''}"></label>
+      <label class="f">Cakupan<select id="pCakupan" onchange="opsiTarget()"><option value="struk">Struk</option><option value="produk">Produk</option><option value="kategori">Kategori</option></select></label>
+      <label class="f">Sasaran<select id="pTarget"></select></label>
+      <label class="f">Minimal belanja (Rp)<input id="pMin" inputmode="numeric" oninput="rp(this)" value="${p.min_belanja ? fmt(p.min_belanja) : ''}"></label>
+      <label class="f">Status<select id="pStatus"><option value="aktif">Aktif</option><option value="nonaktif">Nonaktif</option></select></label>
+      <label class="f">Mulai<input id="pMulai" type="date" value="${p.mulai || hariIni()}"></label>
+      <label class="f">Selesai<input id="pSelesai" type="date" value="${p.selesai || ''}"></label>
+    </div>
+    <div class="muted small" style="margin-top:10px">Promo nonaktif tidak bisa dipakai kasir. Periode menentukan kapan promo aktif otomatis.</div>
+    <div class="row-end" style="margin-top:16px">
+      <button class="btn" onclick="closeModal()">Batal</button>
+      <button class="btn pri" onclick="simpanPromoUI('${esc(p.id_promo || '')}')">Simpan</button>
+    </div>`);
+  $('#pJenis').value = p.jenis || 'persen';
+  $('#pCakupan').value = p.cakupan || 'struk';
+  $('#pStatus').value = p.status || 'aktif';
+  opsiTarget();
+}
+
+export function opsiTarget() {
+  const cakupan = $('#pCakupan').value;
+  const sel = $('#pTarget');
+  sel.disabled = cakupan === 'struk';
+  if (cakupan === 'produk') {
+    sel.innerHTML = '<option value="">Pilih produk</option>' + PROMO_OPSI.produk.map(x => `<option value="${esc(x.id_produk)}">${esc(x.nama)}</option>`).join('');
+  } else if (cakupan === 'kategori') {
+    sel.innerHTML = '<option value="">Pilih kategori</option>' + PROMO_OPSI.kategori.map(x => `<option value="${esc(x.nama)}">${esc(x.nama)}</option>`).join('');
+  } else {
+    sel.innerHTML = '<option value="">(seluruh struk)</option>';
+  }
+  if (PROMO_EDIT && PROMO_EDIT.target && cakupan === PROMO_EDIT.cakupan) {
+    sel.value = cakupan === 'produk' ? PROMO_EDIT.target : PROMO_EDIT.target;
+  }
+}
+
+export async function simpanPromoUI(id) {
+  try {
+    await api('simpanPromo', {
+      id_promo: id,
+      kode: $('#pKode').value,
+      nama: $('#pNama').value,
+      jenis: $('#pJenis').value,
+      nilai: dec($('#pNilai').value),
+      cakupan: $('#pCakupan').value,
+      target: $('#pTarget').value,
+      min_belanja: num($('#pMin').value),
+      status: $('#pStatus').value,
+      mulai: $('#pMulai').value,
+      selesai: $('#pSelesai').value
+    });
+    closeModal();
+    toast('Promo disimpan.');
+    halPromo();
+  } catch (e) { toast(e.message); }
+}
