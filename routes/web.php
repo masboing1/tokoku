@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
 Route::get('/', function () {
-    return view('welcome');
+    return response()->file(public_path('app.html'));
 });
 
 Route::get('/api/csrf', fn () => response()->noContent());

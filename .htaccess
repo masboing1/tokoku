@@ -1,0 +1,16 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Never expose hidden project files such as .env or .git metadata.
+    RewriteRule (^|/)\. - [F,L]
+
+    # Keep the existing public URL available while routing project requests through Laravel.
+    RewriteRule ^public/ - [L]
+
+    RewriteRule ^index\.php$ - [L]
+    RewriteRule ^ index.php [L]
+</IfModule>
