@@ -29,7 +29,7 @@ import { toast, openModal, closeModal } from './core/ui.js';
 let SID = localStorage.getItem('tokoku_sid') || '';
 let ME = JSON.parse(localStorage.getItem('tokoku_me') || 'null');
 let PROFIL = null, LOGO_BARU = null, FOTO_BARU = null;
-let TOKO = null, CART = [], HASIL = [], KASIR_PELANGGAN = null, KASIR_HITUNG = {}, SHIFT = null;
+let TOKO = null;
 let PRODUK = [], FILTER_PRODUK = 'semua';
 let MULAI_PROMISE = null, LOGIN_SEDANG = false;
 
@@ -217,14 +217,11 @@ const IKON_CENTANG = '<circle cx="12" cy="12" r="10"/><polyline points="9 12 11 
 const IKON_PERINGATAN = '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>';
 const IKON_OPNAME = '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/>';
 
-let METODE = 'Tunai';
-let REQ_BAYAR = null, BAYAR_SEDANG = false;
-let PROMO = null, PROMO_EDIT = null, PROMO_OPSI = {}, PROMO_LIST = [];
+let PROMO_EDIT = null, PROMO_OPSI = {}, PROMO_LIST = [];
 const STEP_QTY = { kg: 0.5, liter: 0.5, gram: 100 };
 const stepQty = s => STEP_QTY[s] || 1;
 
 /* ---------- kombo: pencarian dengan panah, Enter, dan Esc ---------- */
-let PRODUK_GRID = [];
 
 
 
@@ -673,7 +670,6 @@ Object.defineProperties(runtime, {
   'api': { get: () => api },
   'avatarUser': { get: () => avatarUser },
   'bagianProdukKasir': { get: () => bagianProdukKasir },
-  'BAYAR_SEDANG': { get: () => BAYAR_SEDANG, set: (value) => { BAYAR_SEDANG = value; } },
   'bayarUI': { get: () => bayarUI },
   'BELI': { get: () => BELI, set: (value) => { BELI = value; } },
   'bukaDetailTransaksi': { get: () => bukaDetailTransaksi },
@@ -684,7 +680,6 @@ Object.defineProperties(runtime, {
   'cariBeli': { get: () => cariBeli },
   'cariPelangganList': { get: () => cariPelangganList },
   'cariPelangganUI': { get: () => cariPelangganUI },
-  'CART': { get: () => CART, set: (value) => { CART = value; } },
   'closeModal': { get: () => closeModal },
   'DAFTAR_USER': { get: () => DAFTAR_USER, set: (value) => { DAFTAR_USER = value; } },
   'daftarPelangganKasir': { get: () => daftarPelangganKasir },
@@ -741,7 +736,6 @@ Object.defineProperties(runtime, {
   'hapusItem': { get: () => hapusItem },
   'hapusKategoriUI': { get: () => hapusKategoriUI },
   'hariIni': { get: () => hariIni },
-  'HASIL': { get: () => HASIL, set: (value) => { HASIL = value; } },
   'HASIL_BELI': { get: () => HASIL_BELI, set: (value) => { HASIL_BELI = value; } },
   'hitungBeli': { get: () => hitungBeli },
   'hitungKasir': { get: () => hitungKasir },
@@ -762,8 +756,6 @@ Object.defineProperties(runtime, {
   'isiKategori': { get: () => isiKategori },
   'isiProduk': { get: () => isiProduk },
   'JENIS_PILL': { get: () => JENIS_PILL },
-  'KASIR_HITUNG': { get: () => KASIR_HITUNG, set: (value) => { KASIR_HITUNG = value; } },
-  'KASIR_PELANGGAN': { get: () => KASIR_PELANGGAN, set: (value) => { KASIR_PELANGGAN = value; } },
   'KATEGORI': { get: () => KATEGORI, set: (value) => { KATEGORI = value; } },
   'KATEGORI_BELI': { get: () => KATEGORI_BELI, set: (value) => { KATEGORI_BELI = value; } },
   'kembaliOpname': { get: () => kembaliOpname },
@@ -784,7 +776,6 @@ Object.defineProperties(runtime, {
   'logoHtml': { get: () => logoHtml },
   'masuk': { get: () => masuk },
   'ME': { get: () => ME, set: (value) => { ME = value; } },
-  'METODE': { get: () => METODE, set: (value) => { METODE = value; } },
   'modalBaru': { get: () => modalBaru },
   'muatBatchRusak': { get: () => muatBatchRusak },
   'muatRingkasan': { get: () => muatRingkasan },
@@ -809,10 +800,8 @@ Object.defineProperties(runtime, {
   'PILL_PROMO': { get: () => PILL_PROMO },
   'pillOpname': { get: () => pillOpname },
   'PRODUK': { get: () => PRODUK, set: (value) => { PRODUK = value; } },
-  'PRODUK_GRID': { get: () => PRODUK_GRID, set: (value) => { PRODUK_GRID = value; } },
   'PRODUK_TAB': { get: () => PRODUK_TAB, set: (value) => { PRODUK_TAB = value; } },
   'PROFIL': { get: () => PROFIL, set: (value) => { PROFIL = value; } },
-  'PROMO': { get: () => PROMO, set: (value) => { PROMO = value; } },
   'PROMO_EDIT': { get: () => PROMO_EDIT, set: (value) => { PROMO_EDIT = value; } },
   'PROMO_LIST': { get: () => PROMO_LIST, set: (value) => { PROMO_LIST = value; } },
   'PROMO_OPSI': { get: () => PROMO_OPSI, set: (value) => { PROMO_OPSI = value; } },
@@ -821,7 +810,6 @@ Object.defineProperties(runtime, {
   'renderKeranjang': { get: () => renderKeranjang },
   'renderPeringatan': { get: () => renderPeringatan },
   'renderQuick': { get: () => renderQuick },
-  'REQ_BAYAR': { get: () => REQ_BAYAR, set: (value) => { REQ_BAYAR = value; } },
   'resetKasir': { get: () => resetKasir },
   'resetPasswordSimpan': { get: () => resetPasswordSimpan },
   'resetPasswordUI': { get: () => resetPasswordUI },
@@ -835,7 +823,6 @@ Object.defineProperties(runtime, {
   'setFilterProduk': { get: () => setFilterProduk },
   'setMetode': { get: () => setMetode },
   'setujuiOpnameUI': { get: () => setujuiOpnameUI },
-  'SHIFT': { get: () => SHIFT, set: (value) => { SHIFT = value; } },
   'SID': { get: () => SID, set: (value) => { SID = value; } },
   'simpanAturan': { get: () => simpanAturan },
   'simpanBeliUI': { get: () => simpanBeliUI },

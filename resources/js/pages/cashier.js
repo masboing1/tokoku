@@ -1,13 +1,24 @@
 import { runtime } from '../core/runtime.js';
 import { actionAttributes } from '../core/action-dispatcher.js';
+
+let cart = [];
+let pelangganKasir = null;
+let hitungPembayaran = {};
+let shiftAktif = null;
+let metodePembayaran = 'Tunai';
+let permintaanPembayaran = null;
+let pembayaranSedang = false;
+let produkGrid = [];
+let promoTerpilih = null;
+
 export async function halKasir() {
   const [sh, dash, daftar] = await Promise.all([
     runtime.api('getShift'),
     runtime.api('getDashboard'),
     runtime.TOKO.gaya_kasir === 'grid' ? runtime.api('listProdukKasir') : Promise.resolve([])
   ]);
-  runtime.PRODUK_GRID = daftar;
-  runtime.SHIFT = sh;
+  produkGrid = daftar;
+  shiftAktif = sh;
   resetKasir();
 
   const notif = (dash.stok_menipis || 0) + (dash.batch_kedaluwarsa || 0);
@@ -17,7 +28,7 @@ export async function halKasir() {
     ${notif ? `<span class="badge-num">${notif}</span>` : ''}
   </div>`;
 
-  if (!runtime.SHIFT) {
+  if (!shiftAktif) {
     runtime.$('#view').innerHTML = `<section class="card" style="max-width:420px;display:flex;flex-direction:column;gap:12px">
       <b>Buka shift</b>
       <p class="muted" style="margin:0">Catat uang awal di laci sebelum mulai transaksi.</p>
@@ -31,7 +42,7 @@ export async function halKasir() {
     <section class="card shift-bar">
       <div class="row-wrap">
         <span class="chip chip-ok">Shift Aktif</span>
-        <p style="margin:0">Kasir: <b>${runtime.esc(runtime.ME.nama)}</b> • Buka: <b>${runtime.esc(String(runtime.SHIFT.waktu_buka).slice(11, 16))}</b> • Uang Awal: <b>Rp${runtime.fmt(runtime.SHIFT.uang_awal)}</b> • Perkiraan Tunai: <b>Rp${runtime.fmt(runtime.SHIFT.uang_seharusnya)}</b></p>
+        <p style="margin:0">Kasir: <b>${runtime.esc(runtime.ME.nama)}</b> • Buka: <b>${runtime.esc(String(shiftAktif.waktu_buka).slice(11, 16))}</b> • Uang Awal: <b>Rp${runtime.fmt(shiftAktif.uang_awal)}</b> • Perkiraan Tunai: <b>Rp${runtime.fmt(shiftAktif.uang_seharusnya)}</b></p>
       </div>
       <button class="btn" ${actionAttributes("click", [["tutupShiftUI",[]]])}>Tutup Shift</button>
     </section>
@@ -122,7 +133,7 @@ export async function halKasir() {
     render: p => `<div><b>${runtime.esc(p.nama)}</b><div class="muted small mono">${runtime.esc(p.no_hp)} · ${runtime.fmt(p.poin)} poin</div></div>`,
     kosong: q => `<div class="muted small" style="padding:10px 12px">Tidak ada pelanggan cocok dengan "${runtime.esc(q)}". <button class="link" ${actionAttributes("click", [["daftarPelangganKasir",[]]])}>+ Daftar baru</button></div>`,
     onInput: () => {
-      if (runtime.KASIR_PELANGGAN) { runtime.KASIR_PELANGGAN = null; runtime.$('#infoPelanggan').innerHTML = ''; hitungKasir(); }
+      if (pelangganKasir) { pelangganKasir = null; runtime.$('#infoPelanggan').innerHTML = ''; hitungKasir(); }
     },
     pilih: p => { runtime.$('#hp').value = p.no_hp; cariPelangganUI(); },
     enter: () => cariPelangganUI()
@@ -157,8 +168,8 @@ export function bagianProdukKasir() {
 export function gambarGridProduk() {
   const box = runtime.$('#gridProduk');
   if (!box) return;
-  if (!runtime.PRODUK_GRID.length) { box.innerHTML = '<p class="muted">Belum ada produk aktif.</p>'; return; }
-  box.innerHTML = runtime.PRODUK_GRID.map((p, i) => {
+  if (!produkGrid.length) { box.innerHTML = '<p class="muted">Belum ada produk aktif.</p>'; return; }
+  box.innerHTML = produkGrid.map((p, i) => {
     const habis = p.stok <= 0;
     const dekat = p.ada_kedaluwarsa && p.sisa_hari !== null && p.sisa_hari >= 0 && p.sisa_hari <= runtime.TOKO.peringatan_hari;
     const keterangan = habis
@@ -173,7 +184,7 @@ export function gambarGridProduk() {
 }
 
 export function klikGrid(i) {
-  tambahKeranjang(runtime.PRODUK_GRID[i]);
+  tambahKeranjang(produkGrid[i]);
 }
 
 export function tambahKeranjang(p) {
@@ -181,11 +192,11 @@ export function tambahKeranjang(p) {
     return runtime.toast(`${p.nama} sudah kedaluwarsa dan tidak bisa dijual.`);
   }
   if (p.stok <= 0) return runtime.toast(`Stok ${p.nama} habis.`);
-  const c = runtime.CART.find(x => x.id_produk === p.id_produk);
+  const c = cart.find(x => x.id_produk === p.id_produk);
   const baru = c ? Math.round((c.qty + runtime.stepQty(p.satuan)) * 1000) / 1000 : runtime.stepQty(p.satuan);
   if (baru > p.stok) return runtime.toast(`Stok ${p.nama} tidak cukup (sisa ${runtime.fmtQty(p.stok)} ${p.satuan}).`);
   if (c) c.qty = baru;
-  else runtime.CART.push({
+  else cart.push({
     id_produk: p.id_produk, nama: p.nama, barcode: p.barcode, satuan: p.satuan,
     harga_jual: p.harga_jual, stok: p.stok, sisa_hari: p.sisa_hari,
     ada_kedaluwarsa: p.ada_kedaluwarsa, qty: baru
@@ -194,24 +205,24 @@ export function tambahKeranjang(p) {
 }
 
 export function ubahQtyDelta(i, d) {
-  const c = runtime.CART[i];
+  const c = cart[i];
   const baru = Math.round((c.qty + d * runtime.stepQty(c.satuan)) * 1000) / 1000;
-  if (baru <= 0) { runtime.CART.splice(i, 1); return renderKeranjang(); }
+  if (baru <= 0) { cart.splice(i, 1); return renderKeranjang(); }
   if (baru > c.stok) return runtime.toast(`Stok ${c.nama} tidak cukup.`);
   c.qty = baru;
   renderKeranjang();
 }
 
-export function hapusItem(i) { runtime.CART.splice(i, 1); renderKeranjang(); }
+export function hapusItem(i) { cart.splice(i, 1); renderKeranjang(); }
 
-export function kosongkanKeranjang() { runtime.CART = []; renderKeranjang(); }
+export function kosongkanKeranjang() { cart = []; renderKeranjang(); }
 
 export function renderKeranjang() {
-  runtime.REQ_BAYAR = null;
-  runtime.PROMO = null;
+  permintaanPembayaran = null;
+  promoTerpilih = null;
   if (runtime.$('#infoPromo')) runtime.$('#infoPromo').innerHTML = '';
-  runtime.$('#jumlahItem').textContent = runtime.CART.length;
-  runtime.$('#keranjang').innerHTML = runtime.CART.length ? runtime.CART.map((c, i) => `<tr>
+  runtime.$('#jumlahItem').textContent = cart.length;
+  runtime.$('#keranjang').innerHTML = cart.length ? cart.map((c, i) => `<tr>
       <td>
         <div class="fw">${runtime.esc(c.nama)}</div>
         <div class="muted small mono">${runtime.esc(c.barcode)} · Rp${runtime.fmt(c.harga_jual)} / ${runtime.esc(c.satuan)}</div>
@@ -232,8 +243,8 @@ export function renderKeranjang() {
 }
 
 export function renderPeringatan() {
-  const sudah = runtime.CART.filter(c => c.ada_kedaluwarsa && c.sisa_hari !== null && c.sisa_hari < 0);
-  const dekat = runtime.CART.filter(c => c.ada_kedaluwarsa && c.sisa_hari !== null && c.sisa_hari >= 0 && c.sisa_hari <= runtime.TOKO.peringatan_hari);
+  const sudah = cart.filter(c => c.ada_kedaluwarsa && c.sisa_hari !== null && c.sisa_hari < 0);
+  const dekat = cart.filter(c => c.ada_kedaluwarsa && c.sisa_hari !== null && c.sisa_hari >= 0 && c.sisa_hari <= runtime.TOKO.peringatan_hari);
   runtime.$('#peringatan').innerHTML =
     sudah.map(c => `<div class="alert bad-alert">${runtime.esc(c.nama)} sudah kedaluwarsa dan tidak bisa dijual. Hapus dari keranjang.</div>`).join('') +
     dekat.map(c => `<div class="alert warn-alert"><b>Peringatan FEFO:</b>&nbsp;${runtime.esc(c.nama)} kedaluwarsa ${c.sisa_hari === 0 ? 'hari ini' : c.sisa_hari + ' hari lagi'}. Penjualan tetap diizinkan.</div>`).join('');
@@ -242,10 +253,10 @@ export function renderPeringatan() {
 export async function terapkanPromo() {
   const kode = runtime.$('#kodePromo').value.trim();
   if (!kode) return runtime.toast('Masukkan kode promo.');
-  if (!runtime.CART.length) return runtime.toast('Keranjang masih kosong.');
+  if (!cart.length) return runtime.toast('Keranjang masih kosong.');
   try {
-    const r = await runtime.api('cekPromo', kode, runtime.CART.map(c => ({ id_produk: c.id_produk, qty: c.qty })));
-    runtime.PROMO = r;
+    const r = await runtime.api('cekPromo', kode, cart.map(c => ({ id_produk: c.id_produk, qty: c.qty })));
+    promoTerpilih = r;
     runtime.$('#infoPromo').innerHTML = `<div class="infobox">
       <div class="row"><div><div class="fw mono">${runtime.esc(r.kode)}</div><div class="muted small">${runtime.esc(r.nama)}</div></div>
       <button class="link danger" ${actionAttributes("click", [["lepasPromo",[]]])}>Lepas</button></div>
@@ -255,14 +266,14 @@ export async function terapkanPromo() {
 }
 
 export function lepasPromo() {
-  runtime.PROMO = null;
+  promoTerpilih = null;
   runtime.$('#infoPromo').innerHTML = '';
   runtime.$('#kodePromo').value = '';
   hitungKasir();
 }
 
 export function setMetode(m) {
-  runtime.METODE = m;
+  metodePembayaran = m;
   document.querySelectorAll('#segMetode button').forEach(b => {
     const on = b.dataset.m === m;
     b.classList.toggle('on', on);
@@ -278,7 +289,7 @@ export function setBayar(v) {
 
 export function renderQuick(total) {
   const box = runtime.$('#quickBayar');
-  if (runtime.METODE !== 'Tunai' || total <= 0) { box.innerHTML = ''; return; }
+  if (metodePembayaran !== 'Tunai' || total <= 0) { box.innerHTML = ''; return; }
   const opsi = [...new Set([total, Math.ceil(total / 50000) * 50000, Math.ceil(total / 100000) * 100000])]
     .filter(v => v >= total).slice(0, 3);
   box.innerHTML = opsi.map((v, i) =>
@@ -286,34 +297,34 @@ export function renderQuick(total) {
 }
 
 export function hitungKasir() {
-  const sub = runtime.CART.reduce((a, c) => a + Math.round(c.qty * c.harga_jual), 0);
+  const sub = cart.reduce((a, c) => a + Math.round(c.qty * c.harga_jual), 0);
   const persen = runtime.dec(runtime.$('#diskon').value) || 0;
   const dsk = Math.round(sub * persen / 100);
-  const promo = runtime.PROMO ? runtime.PROMO.diskon : 0;
+  const promo = promoTerpilih ? promoTerpilih.diskon : 0;
   const tk = runtime.$('#tukar');
   let tukarPoin = 0, potongan = 0;
-  if (tk && tk.checked && runtime.KASIR_PELANGGAN && runtime.KASIR_PELANGGAN.bisa_tukar) {
-    tukarPoin = Math.floor(runtime.KASIR_PELANGGAN.poin / runtime.TOKO.poin_minimal) * runtime.TOKO.poin_minimal;
+  if (tk && tk.checked && pelangganKasir && pelangganKasir.bisa_tukar) {
+    tukarPoin = Math.floor(pelangganKasir.poin / runtime.TOKO.poin_minimal) * runtime.TOKO.poin_minimal;
     potongan = tukarPoin * runtime.TOKO.nilai_poin;
   }
   const total = Math.max(0, sub - dsk - promo - potongan);
 
   const bayarEl = runtime.$('#bayar');
-  if (runtime.METODE !== 'Tunai') { bayarEl.value = runtime.fmt(total); bayarEl.disabled = true; }
+  if (metodePembayaran !== 'Tunai') { bayarEl.value = runtime.fmt(total); bayarEl.disabled = true; }
   else bayarEl.disabled = false;
 
   const bayar = runtime.num(bayarEl.value);
   const dapat = runtime.$('#hp') && runtime.$('#hp').value.trim() ? Math.floor(total / (runtime.TOKO.poin_per_rupiah || 10000)) : 0;
-  runtime.KASIR_HITUNG = { tukarPoin, total };
+  hitungPembayaran = { tukarPoin, total };
 
   runtime.$('#rSub').textContent = 'Rp' + runtime.fmt(sub);
   runtime.$('#rPromo').textContent = promo ? '−Rp' + runtime.fmt(promo) : 'Rp0';
   runtime.$('#rPoin').textContent = potongan ? '−Rp' + runtime.fmt(potongan) : 'Rp0';
   runtime.$('#rTotal').textContent = 'Rp' + runtime.fmt(total);
-  if (runtime.METODE === 'Tunai' && bayarEl.value && bayar < total) {
+  if (metodePembayaran === 'Tunai' && bayarEl.value && bayar < total) {
     runtime.$('#rKembali').textContent = 'Kurang Rp' + runtime.fmt(total - bayar);
   } else {
-    runtime.$('#rKembali').textContent = 'Rp' + runtime.fmt(runtime.METODE === 'Tunai' ? Math.max(0, bayar - total) : 0);
+    runtime.$('#rKembali').textContent = 'Rp' + runtime.fmt(metodePembayaran === 'Tunai' ? Math.max(0, bayar - total) : 0);
   }
   runtime.$('#rPoinDapat').textContent = dapat ? `Dapat ${runtime.fmt(dapat)} poin` : '';
   renderQuick(total);
@@ -321,7 +332,7 @@ export function hitungKasir() {
 
 export async function cariPelangganUI() {
   const hp = runtime.$('#hp').value.trim();
-  runtime.KASIR_PELANGGAN = null;
+  pelangganKasir = null;
   const info = runtime.$('#infoPelanggan');
   if (!hp) { info.innerHTML = ''; return hitungKasir(); }
   if (!/\d/.test(hp)) {
@@ -333,7 +344,7 @@ export async function cariPelangganUI() {
     if (!p) {
       info.innerHTML = '<div class="infobox muted">Nomor belum terdaftar. Pelanggan baru dibuat saat transaksi disimpan.</div>';
     } else {
-      runtime.KASIR_PELANGGAN = p;
+      pelangganKasir = p;
       info.innerHTML = `<div class="infobox">
         <div>
           <div class="fw">${runtime.esc(p.nama)}</div>
@@ -372,65 +383,65 @@ export async function simpanPelangganKasir() {
 }
 
 export function resetKasir() {
-  runtime.CART = [];
-  runtime.PROMO = null;
-  runtime.KASIR_PELANGGAN = null;
-  runtime.KASIR_HITUNG = {};
-  runtime.REQ_BAYAR = null;
-  runtime.METODE = 'Tunai';
+  cart = [];
+  promoTerpilih = null;
+  pelangganKasir = null;
+  hitungPembayaran = {};
+  permintaanPembayaran = null;
+  metodePembayaran = 'Tunai';
 }
 
 export async function bayarUI() {
-  if (runtime.BAYAR_SEDANG) return;
-  if (!runtime.CART.length) return runtime.toast('Keranjang masih kosong.');
+  if (pembayaranSedang) return;
+  if (!cart.length) return runtime.toast('Keranjang masih kosong.');
 
   const tombol = runtime.$('#btnBayar');
   const htmlAwal = tombol.innerHTML;
-  runtime.BAYAR_SEDANG = true;
+  pembayaranSedang = true;
   tombol.disabled = true;
   tombol.textContent = 'Memproses…';
 
   try {
     // Cek harga dan stok terbaru sebelum pembayaran
-    const terbaru = await runtime.api('segarkanKeranjang', runtime.CART.map(c => c.id_produk));
+    const terbaru = await runtime.api('segarkanKeranjang', cart.map(c => c.id_produk));
     if (sinkronKeranjang(terbaru)) {
       renderKeranjang();
       return runtime.toast('Harga atau stok berubah. Periksa keranjang lalu bayar lagi.');
     }
 
     // Percobaan ulang memakai id yang sama, sehingga tidak membuat transaksi ganda
-    runtime.REQ_BAYAR = runtime.REQ_BAYAR || (Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+    permintaanPembayaran = permintaanPembayaran || (Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
     const tk = runtime.$('#tukar');
-    const tukar = tk && tk.checked && runtime.KASIR_PELANGGAN && runtime.KASIR_PELANGGAN.bisa_tukar ? runtime.KASIR_HITUNG.tukarPoin : 0;
-    const metodeDipakai = runtime.METODE;
+    const tukar = tk && tk.checked && pelangganKasir && pelangganKasir.bisa_tukar ? hitungPembayaran.tukarPoin : 0;
+    const metodeDipakai = metodePembayaran;
 
     // Salinan rincian untuk struk, diambil sebelum keranjang dikosongkan
-    const subtotal = runtime.CART.reduce((a, c) => a + Math.round(c.qty * c.harga_jual), 0);
+    const subtotal = cart.reduce((a, c) => a + Math.round(c.qty * c.harga_jual), 0);
     const rincian = {
-      items: runtime.CART.map(c => ({
+      items: cart.map(c => ({
         nama: c.nama, satuan: c.satuan, qty: c.qty,
         harga: c.harga_jual, subtotal: Math.round(c.qty * c.harga_jual)
       })),
       subtotal: subtotal,
       diskonKasir: Math.round(subtotal * runtime.dec(runtime.$('#diskon').value) / 100),
-      diskonPromo: runtime.PROMO ? runtime.PROMO.diskon : 0,
-      kodePromo: runtime.PROMO ? runtime.PROMO.kode : '',
+      diskonPromo: promoTerpilih ? promoTerpilih.diskon : 0,
+      kodePromo: promoTerpilih ? promoTerpilih.kode : '',
       poinDipakai: tukar,
       potonganPoin: tukar * runtime.TOKO.nilai_poin,
-      pelanggan: runtime.KASIR_PELANGGAN ? runtime.KASIR_PELANGGAN.nama : ''
+      pelanggan: pelangganKasir ? pelangganKasir.nama : ''
     };
 
     const r = await runtime.api('simpanTransaksi', {
-      req_id: runtime.REQ_BAYAR,
-      items: runtime.CART.map(c => ({ id_produk: c.id_produk, qty: c.qty })),
+      req_id: permintaanPembayaran,
+      items: cart.map(c => ({ id_produk: c.id_produk, qty: c.qty })),
       hp: runtime.$('#hp').value.trim(),
       metode: metodeDipakai,
       bayar: runtime.num(runtime.$('#bayar').value),
       diskon_persen: runtime.dec(runtime.$('#diskon').value),
       tukar_poin: tukar,
-      kode_promo: runtime.PROMO ? runtime.PROMO.kode : ''
+      kode_promo: promoTerpilih ? promoTerpilih.kode : ''
     });
-    runtime.REQ_BAYAR = null;
+    permintaanPembayaran = null;
     resetKasir();
     tampilkanStruk(r, metodeDipakai, rincian);
 
@@ -443,7 +454,7 @@ export async function bayarUI() {
   } catch (e) {
     runtime.toast(e.message);
   } finally {
-    runtime.BAYAR_SEDANG = false;
+    pembayaranSedang = false;
     tombol.disabled = false;
     tombol.innerHTML = htmlAwal;
   }
@@ -451,7 +462,7 @@ export async function bayarUI() {
 
 export function sinkronKeranjang(terbaru) {
   let berubah = false;
-  runtime.CART = runtime.CART.filter(c => {
+  cart = cart.filter(c => {
     const p = terbaru.find(x => x.id_produk === c.id_produk);
     const kedaluwarsa = p && p.ada_kedaluwarsa && p.sisa_hari !== null && p.sisa_hari < 0;
     if (!p || !p.ada || p.status !== 'aktif' || p.stok <= 0 || kedaluwarsa) {
@@ -511,7 +522,7 @@ export function tutupShiftUI() {
   runtime.openModal(`<h3 style="margin:0 0 12px">Tutup shift</h3>
     <div class="card" style="padding:12px;margin-bottom:12px">
       <div class="muted small">Saldo perkiraan menurut sistem</div>
-      <div class="fw mono">Rp${runtime.fmt(runtime.SHIFT.uang_seharusnya)}</div>
+      <div class="fw mono">Rp${runtime.fmt(shiftAktif.uang_seharusnya)}</div>
       <div class="muted small">Modal awal + transaksi tunai yang selesai.</div>
     </div>
     <label class="check"><input id="hitungFisik" type="checkbox" ${actionAttributes("change", [["toggleUangFisik",[]]])}> Saya menghitung uang fisik di laci sekarang</label>
