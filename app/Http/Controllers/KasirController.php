@@ -26,6 +26,7 @@ class KasirController extends Controller
             'id_shift' => $sh->id_shift,
             'waktu_buka' => Carbon::parse($sh->waktu_buka)->format('Y-m-d H:i'),
             'uang_awal' => (int) $sh->uang_awal,
+            'uang_seharusnya' => $this->hitungUangSeharusnya($sh),
         ] : null;
     }
 
@@ -56,11 +57,11 @@ class KasirController extends Controller
     }
 
     // Sama dengan tutupShift di Kode.gs
-    public function tutupShift(Request $request, float $uangFisik): array
+    public function tutupShift(Request $request, float $uangFisik, bool $hitungFisik): array
     {
         $s = $this->userLogin();
 
-        return DB::transaction(function () use ($s, $uangFisik) {
+        return DB::transaction(function () use ($s, $uangFisik, $hitungFisik) {
             $sh = DB::table('shift')
                 ->where('id_user', $s->id_user)
                 ->whereNull('waktu_tutup')
@@ -70,24 +71,35 @@ class KasirController extends Controller
                 throw new \RuntimeException('Tidak ada shift yang aktif.');
             }
 
-            $tunai = (int) DB::table('transaksi')
-                ->where('id_shift', $sh->id_shift)
-                ->where('status', 'selesai')
-                ->where('metode', 'Tunai')
-                ->sum('total');
-
-            $seharusnya = (int) $sh->uang_awal + $tunai;
-            $fisik = (int) round($uangFisik);
+            $seharusnya = $this->hitungUangSeharusnya($sh);
+            $fisik = $hitungFisik ? (int) round($uangFisik) : null;
+            $selisih = $fisik !== null ? $fisik - $seharusnya : null;
 
             DB::table('shift')->where('id_shift', $sh->id_shift)->update([
                 'waktu_tutup' => now(),
                 'uang_fisik' => $fisik,
                 'uang_seharusnya' => $seharusnya,
-                'selisih' => $fisik - $seharusnya,
+                'selisih' => $selisih,
             ]);
 
-            return ['seharusnya' => $seharusnya, 'fisik' => $fisik, 'selisih' => $fisik - $seharusnya];
+            return [
+                'seharusnya' => $seharusnya,
+                'fisik' => $fisik,
+                'selisih' => $selisih,
+                'sudah_dihitung' => $hitungFisik,
+            ];
         });
+    }
+
+    private function hitungUangSeharusnya(object $shift): int
+    {
+        $tunai = (int) DB::table('transaksi')
+            ->where('id_shift', $shift->id_shift)
+            ->where('status', 'selesai')
+            ->where('metode', 'Tunai')
+            ->sum('total');
+
+        return (int) $shift->uang_awal + $tunai;
     }
 
     // Sama dengan segarkanKeranjang di Kode.gs. Dibaca ulang sebelum bayar.
@@ -102,6 +114,7 @@ class KasirController extends Controller
 
             if (! $p) {
                 $hasil[] = ['id_produk' => $id, 'ada' => false];
+
                 continue;
             }
 

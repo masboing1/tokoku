@@ -308,6 +308,22 @@ table{font-size:13px}
 .set-foot{padding:15px 20px}
 .kartu-produk{border-radius:12px;padding:12px;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
 .kartu-produk:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 7px 18px rgba(36,87,197,.09)}
+@media (min-width:1025px){
+  .kasir-checkout{gap:7px;padding:12px}
+}
+.kasir-checkout{display:flex;flex-direction:column;gap:9px}
+.checkout-head{min-height:30px}
+.checkout-summary{display:flex;flex-direction:column;gap:3px}
+.checkout-summary .row{min-height:22px}
+.checkout-summary .total-row{padding-top:6px}
+.checkout-payment-label{margin-top:2px}
+.kasir-checkout .btn{min-height:34px;padding:6px 10px}
+.kasir-checkout input,.kasir-checkout select{min-height:36px;padding:7px 10px}
+.kasir-checkout .bayar{height:38px;font-size:17px}
+.kasir-checkout .seg button{padding:5px 0}
+.kasir-checkout .kembali{padding:8px 10px}
+.kasir-checkout .kembali-nilai{font-size:18px}
+.kasir-checkout .big-btn{width:100%;min-height:40px}
 @media (max-width:1200px){
   .content{padding:22px}
   header.top{padding-inline:22px}
@@ -931,10 +947,10 @@ const MENU = [
   { id: 'laporan', label: 'Laporan', ikon: 'laporan', grup: '', roles: ['admin','supervisor','pemilik'] },
 
   { id: 'users', label: 'Kelola User', ikon: 'users', grup: 'Pengaturan', roles: ['admin'] },
-  { id: 'pengaturan', label: 'Pengaturan', ikon: 'pengaturan', grup: 'Pengaturan', roles: ['admin'] }
+  { id: 'pengaturan', label: 'Umum', ikon: 'pengaturan', grup: 'Pengaturan', roles: ['admin'] }
 ];
 const VIEW = { dashboard: halDashboard, kasir: halKasir, riwayat: halRiwayat, produk: halProduk, kategori: halKategori, pembelian: halPembelian, mutasi: halMutasi, promo: halPromo, supplier: halSupplier, pelanggan: halPelanggan, laporan: halLaporan, users: halUsers, pengaturan: halPengaturan };
-const JUDUL = { dashboard: 'Dashboard', kasir: 'Kasir (POS)', riwayat: 'Riwayat Transaksi', produk: 'Produk & Batch', kategori: 'Kategori', pembelian: 'Pembelian', mutasi: 'Mutasi & Opname', promo: 'Promo & Diskon', supplier: 'Supplier', pelanggan: 'Pelanggan & Poin', laporan: 'Laporan', users: 'Kelola User', pengaturan: 'Pengaturan' };
+const JUDUL = { dashboard: 'Dashboard', kasir: 'Kasir (POS)', riwayat: 'Riwayat Transaksi', produk: 'Produk & Batch', kategori: 'Kategori', pembelian: 'Pembelian', mutasi: 'Mutasi & Opname', promo: 'Promo & Diskon', supplier: 'Supplier', pelanggan: 'Pelanggan & Poin', laporan: 'Laporan', users: 'Kelola User', pengaturan: 'Umum' };
 
 /* ---------- server call (Laravel) ---------- */
 function xsrf() {
@@ -1402,7 +1418,7 @@ async function halKasir() {
     <section class="card shift-bar">
       <div class="row-wrap">
         <span class="chip chip-ok">Shift Aktif</span>
-        <p style="margin:0">Kasir: <b>${esc(ME.nama)}</b> • Buka: <b>${esc(String(SHIFT.waktu_buka).slice(11, 16))}</b> • Uang Awal: <b>Rp${fmt(SHIFT.uang_awal)}</b></p>
+        <p style="margin:0">Kasir: <b>${esc(ME.nama)}</b> • Buka: <b>${esc(String(SHIFT.waktu_buka).slice(11, 16))}</b> • Uang Awal: <b>Rp${fmt(SHIFT.uang_awal)}</b> • Perkiraan Tunai: <b>Rp${fmt(SHIFT.uang_seharusnya)}</b></p>
       </div>
       <button class="btn" onclick="tutupShiftUI()">Tutup Shift</button>
     </section>
@@ -1428,9 +1444,9 @@ async function halKasir() {
       </div>
 
       <div class="col">
-        <section class="card col" style="gap:12px">
-          <div class="row">
-            <b>Pelanggan &amp; Poin</b>
+        <section class="card kasir-checkout">
+          <div class="row checkout-head">
+            <b>Pelanggan &amp; Pembayaran</b>
             <button class="link" onclick="daftarPelangganKasir()">+ Daftar Baru</button>
           </div>
           <div class="scan-row">
@@ -1441,25 +1457,23 @@ async function halKasir() {
             <button class="btn" onclick="cariPelangganUI()">Cari</button>
           </div>
           <div id="infoPelanggan"></div>
-        </section>
-
-        <section class="card col" style="gap:12px">
-          <b>Ringkasan Pembayaran</b>
-          <div class="scan-row">
+          <div class="scan-row checkout-promo">
             <input id="kodePromo" class="mono" placeholder="Kode promo (opsional)" style="text-transform:uppercase">
             <button class="btn" onclick="terapkanPromo()">Terapkan</button>
           </div>
           <div id="infoPromo"></div>
-          <div class="row"><span class="muted">Subtotal</span><b id="rSub">Rp0</b></div>
-          <div class="row"><span class="muted">Diskon Promo</span><span class="ok-text" id="rPromo">Rp0</span></div>
-          <div class="row"><span class="muted">Tukar Poin</span><span class="ok-text" id="rPoin">Rp0</span></div>
-          <div class="row">
-            <span class="muted">Diskon Kasir (maks ${TOKO.diskon_maks}%)</span>
-            <span class="inline"><input id="diskon" class="pct mono" inputmode="numeric" value="0" oninput="hitungKasir()">%</span>
+          <div class="checkout-summary">
+            <div class="row"><span class="muted">Subtotal</span><b id="rSub">Rp0</b></div>
+            <div class="row"><span class="muted">Diskon Promo</span><span class="ok-text" id="rPromo">Rp0</span></div>
+            <div class="row"><span class="muted">Tukar Poin</span><span class="ok-text" id="rPoin">Rp0</span></div>
+            <div class="row">
+              <span class="muted">Diskon Kasir (maks ${TOKO.diskon_maks}%)</span>
+              <span class="inline"><input id="diskon" class="pct mono" inputmode="numeric" value="0" oninput="hitungKasir()">%</span>
+            </div>
+            <div class="row total-row"><b>Total Bayar</b><span class="total" id="rTotal">Rp0</span></div>
           </div>
-          <div class="row total-row"><b>Total Bayar</b><span class="total" id="rTotal">Rp0</span></div>
 
-          <span class="muted small">Metode Pembayaran</span>
+          <span class="muted small checkout-payment-label">Metode Pembayaran</span>
           <div class="seg" id="segMetode">
             ${['Tunai', 'QRIS', 'Transfer'].map(m => `<button type="button" data-m="${m}" onclick="setMetode('${m}')">${m}</button>`).join('')}
           </div>
@@ -1884,18 +1898,37 @@ async function bukaShiftUI() {
 
 function tutupShiftUI() {
   openModal(`<h3 style="margin:0 0 12px">Tutup shift</h3>
-    <label class="f">Uang fisik di laci (Rp)<input id="uangFisik" class="mono" inputmode="numeric" oninput="rp(this)"></label>
+    <div class="card" style="padding:12px;margin-bottom:12px">
+      <div class="muted small">Saldo perkiraan menurut sistem</div>
+      <div class="fw mono">Rp${fmt(SHIFT.uang_seharusnya)}</div>
+      <div class="muted small">Modal awal + transaksi tunai yang selesai.</div>
+    </div>
+    <label class="check"><input id="hitungFisik" type="checkbox" onchange="toggleUangFisik()"> Saya menghitung uang fisik di laci sekarang</label>
+    <label class="f hidden" id="labelUangFisik">Hasil hitung uang fisik (Rp)<input id="uangFisik" class="mono" inputmode="numeric" oninput="rp(this)"></label>
     <div class="row-end" style="margin-top:14px">
       <button class="btn" onclick="closeModal()">Batal</button>
       <button class="btn pri" onclick="tutupShiftSimpan()">Tutup shift</button>
     </div>`);
 }
 
+function toggleUangFisik() {
+  const dihitung = $('#hitungFisik').checked;
+  $('#labelUangFisik').classList.toggle('hidden', !dihitung);
+  if (dihitung) $('#uangFisik').focus();
+}
+
 async function tutupShiftSimpan() {
   try {
-    const r = await api('tutupShift', num($('#uangFisik').value));
+    const hitungFisik = $('#hitungFisik').checked;
+    if (hitungFisik && !$('#uangFisik').value.trim()) {
+      return toast('Masukkan hasil hitung uang fisik, atau kosongkan pilihan hitung fisik.');
+    }
+    const uangFisik = hitungFisik ? num($('#uangFisik').value) : 0;
+    const r = await api('tutupShift', uangFisik, hitungFisik);
     closeModal();
-    toast(`Shift ditutup. Selisih Rp${fmt(r.selisih)}`);
+    toast(r.sudah_dihitung
+      ? `Shift ditutup. Selisih Rp${fmt(r.selisih)}`
+      : 'Shift ditutup. Saldo fisik belum diverifikasi.');
     halKasir();
   } catch (e) { toast(e.message); }
 }

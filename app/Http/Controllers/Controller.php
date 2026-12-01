@@ -17,7 +17,7 @@ abstract class Controller
     {
         $user = auth()->user();
         if (! $user) {
-            throw new AuthenticationException();
+            throw new AuthenticationException;
         }
 
         return $user;
@@ -69,8 +69,10 @@ abstract class Controller
         }
 
         $path = $folder.'/'.$prefix.'-'.Str::lower(Str::random(8)).'.'.$ext;
-        Storage::disk('public')->put($path, $bytes);
+        if (! Storage::disk('public')->put($path, $bytes)) {
+            throw new \RuntimeException('Gambar gagal disimpan. Periksa izin folder storage/app/public.');
+        }
 
-        return asset('storage/'.$path);
+        return url('storage/'.$path);
     }
 }
