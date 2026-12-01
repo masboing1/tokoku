@@ -1,3 +1,18 @@
+import { halKasir } from './pages/cashier.js';
+import { halDashboard } from './pages/dashboard.js';
+import { halProduk } from './pages/products.js';
+import { halKategori } from './pages/categories.js';
+import { halPembelian } from './pages/purchases.js';
+import { halMutasi } from './pages/inventory.js';
+import { halRiwayatShift } from './pages/shift-history.js';
+import { halRiwayat } from './pages/sales-history.js';
+import { halRingkasanPemilik } from './pages/owner-summary.js';
+import { halPromo } from './pages/promotions.js';
+import { halSupplier } from './pages/suppliers.js';
+import { halPelanggan } from './pages/customers.js';
+import { halLaporan } from './pages/reports.js';
+import { halUsers } from './pages/users.js';
+import { halPengaturan } from './pages/settings.js';
 
 import { $, fmt, num, dec, esc, inisial, hariIni, tglTampil, wktTampil, kpi, fmtQty, rp } from './core/format.js';
 import { createRpcClient } from './core/api.js';
@@ -182,103 +197,7 @@ async function transisiWelcomeKeSidebar() {
 }
 
 /* ---------- dashboard ---------- */
-async function halDashboard() {
-  const d = await api('getDashboard');
-  const metode = Object.entries(d.metode || {}).sort((a, b) => Number(b[1]) - Number(a[1]));
-  const totalMetode = metode.reduce((sum, [, nilai]) => sum + Number(nilai || 0), 0);
-  const jam = new Date().getHours();
-  const sapaan = jam < 11 ? 'Selamat pagi' : jam < 15 ? 'Selamat siang' : jam < 19 ? 'Selamat sore' : 'Selamat malam';
-  const tanggal = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  const rupiah = n => 'Rp' + fmt(n);
-  const aksi = [];
-  if (ME.role !== 'pemilik') aksi.push({id:'kasir',icon:IKON.kasir,title:'Buka kasir',desc:'Mulai transaksi penjualan'});
-  if (['admin','kasir','supervisor'].includes(ME.role)) aksi.push({id:'produk',icon:IKON.produk,title:'Kelola produk',desc:'Lihat produk dan stok'});
-  aksi.push({id:'riwayat',icon:IKON.laporan,title:'Riwayat transaksi',desc:'Periksa transaksi terbaru'});
-  if (['admin','supervisor','pemilik'].includes(ME.role)) aksi.push({id:'laporan',icon:IKON.laporan,title:'Lihat laporan',desc:'Analisis performa toko'});
-  const kartu = [
-    {label:'Penjualan hari ini',value:rupiah(d.penjualan_hari_ini),note:'Total transaksi selesai hari ini',icon:IKON.laporan,tone:''},
-    {label:'Jumlah transaksi',value:fmt(d.jumlah_transaksi),note:'Transaksi selesai hari ini',icon:IKON.kasir,tone:''},
-    {label:'Stok menipis',value:fmt(d.stok_menipis),note:'Produk di bawah stok minimum',icon:IKON.produk,tone:'warn'},
-    {label:'Batch kedaluwarsa',value:fmt(d.batch_kedaluwarsa),note:'Termasuk yang mendekati kedaluwarsa',icon:IKON_PERINGATAN,tone:'danger'}
-  ];
-  $('#sub').textContent = 'Ringkasan aktivitas dan kondisi operasional toko';
-  $('#view').innerHTML = `
-    <section class="dash-hero">
-      <div>
-        <div class="dash-eyebrow">Ringkasan operasional</div>
-        <h2 class="dash-title">${esc(sapaan)}, ${esc(ME.nama || 'Pengguna')}!</h2>
-        <div class="dash-date">${esc(tanggal)} <span aria-hidden="true">·</span> Berikut ringkasan toko hari ini.</div>
-      </div>
-      <div class="dash-hero-mark">${svg(IKON.dashboard,26)}</div>
-    </section>
-    <section class="dash-kpis" aria-label="Statistik utama">
-      ${kartu.map(k => `
-        <article class="card dash-kpi">
-          <div class="dash-kpi-top">
-            <span class="dash-kpi-label">${k.label}</span>
-            <span class="dash-kpi-icon ${k.tone}">${svg(k.icon,19)}</span>
-          </div>
-          <div>
-            <div class="dash-kpi-value">${k.value}</div>
-            <div class="dash-kpi-note">${k.note}</div>
-          </div>
-        </article>`).join('')}
-    </section>
-    <section class="grid2">
-      <article class="card dash-panel">
-        <div class="row">
-          <div>
-            <div class="dash-section-title">Penjualan berdasarkan metode</div>
-            <div class="small muted" style="margin-top:3px">Distribusi pembayaran hari ini</div>
-          </div>
-          <span class="chip chip-ok">Hari ini</span>
-        </div>
-        ${metode.length ? metode.map(([nama, nilai]) => {
-          const persen = totalMetode > 0 ? Math.round(Number(nilai || 0) / totalMetode * 100) : 0;
-          return `<div class="dash-method">
-            <span class="dash-method-name">${esc(nama)}</span>
-            <span class="dash-track" role="img" aria-label="${persen}%"><span class="dash-fill" style="display:block;width:${persen}%"></span></span>
-            <span class="dash-method-value">${rupiah(nilai)}</span>
-          </div>`;
-        }).join('') : `
-          <div class="dash-empty">
-            ${svg(IKON.laporan,25)}
-            <strong>Belum ada transaksi hari ini</strong>
-            <span class="small">Ringkasan metode pembayaran akan muncul setelah transaksi selesai.</span>
-          </div>`}
-      </article>
-      <article class="card dash-panel">
-        <div class="dash-section-title">Akses cepat</div>
-        <div class="small muted" style="margin-top:3px">Buka fitur yang sering digunakan</div>
-        <div class="dash-actions">
-          ${aksi.map(a => `
-            <button class="dash-action" onclick="go('${a.id}')">
-              <span class="dash-action-icon">${svg(a.icon,18)}</span>
-              <span><strong>${a.title}</strong><small>${a.desc}</small></span>
-            </button>`).join('')}
-        </div>
-      </article>
-    </section>
-    <section class="card dash-panel">
-      <div class="row">
-        <div>
-          <div class="dash-section-title">Perlu perhatian</div>
-          <div class="small muted" style="margin-top:3px">Pantau kondisi stok dan batch produk</div>
-        </div>
-        <span class="small muted">Status saat ini</span>
-      </div>
-      <div class="dash-alerts">
-        <div class="dash-alert">
-          <span class="dash-alert-label"><span class="dash-kpi-icon warn" style="width:30px;height:30px">${svg(IKON.produk,15)}</span>Produk dengan stok menipis</span>
-          <span class="dash-alert-count">${fmt(d.stok_menipis)}</span>
-        </div>
-        <div class="dash-alert">
-          <span class="dash-alert-label"><span class="dash-kpi-icon danger" style="width:30px;height:30px">${svg(IKON_PERINGATAN,15)}</span>Batch mendekati / melewati kedaluwarsa</span>
-          <span class="dash-alert-count">${fmt(d.batch_kedaluwarsa)}</span>
-        </div>
-      </div>
-    </section>`;
-}
+
 
 
 /* ---------- kasir ---------- */
@@ -371,139 +290,7 @@ function pasangKombo(inp, box, o) {
 
 let PRODUK_GRID = [];
 
-async function halKasir() {
-  const [sh, dash, daftar] = await Promise.all([
-    api('getShift'),
-    api('getDashboard'),
-    TOKO.gaya_kasir === 'grid' ? api('listProdukKasir') : Promise.resolve([])
-  ]);
-  PRODUK_GRID = daftar;
-  SHIFT = sh;
-  resetKasir();
 
-  const notif = (dash.stok_menipis || 0) + (dash.batch_kedaluwarsa || 0);
-  $('#sub').textContent = 'Transaksi penjualan, scan barcode, poin pelanggan, dan shift kasir';
-  $('#aksi').innerHTML = `<div class="notif">
-    <button class="icon-btn" aria-label="Notifikasi ${notif} peringatan" title="Peringatan stok dan kedaluwarsa" onclick="go('dashboard')">${svg(IKON_LONCENG)}</button>
-    ${notif ? `<span class="badge-num">${notif}</span>` : ''}
-  </div>`;
-
-  if (!SHIFT) {
-    $('#view').innerHTML = `<section class="card" style="max-width:420px;display:flex;flex-direction:column;gap:12px">
-      <b>Buka shift</b>
-      <p class="muted" style="margin:0">Catat uang awal di laci sebelum mulai transaksi.</p>
-      <label class="f">Uang awal (Rp)<input id="uangAwal" class="mono" inputmode="numeric" value="0" oninput="rp(this)"></label>
-      <div><button class="btn pri" onclick="bukaShiftUI()">Buka shift</button></div>
-    </section>`;
-    return;
-  }
-
-  $('#view').innerHTML = `
-    <section class="card shift-bar">
-      <div class="row-wrap">
-        <span class="chip chip-ok">Shift Aktif</span>
-        <p style="margin:0">Kasir: <b>${esc(ME.nama)}</b> • Buka: <b>${esc(String(SHIFT.waktu_buka).slice(11, 16))}</b> • Uang Awal: <b>Rp${fmt(SHIFT.uang_awal)}</b> • Perkiraan Tunai: <b>Rp${fmt(SHIFT.uang_seharusnya)}</b></p>
-      </div>
-      <button class="btn" onclick="tutupShiftUI()">Tutup Shift</button>
-    </section>
-
-    <div class="kasir-grid">
-      <div class="col">
-        ${bagianProdukKasir()}
-
-        <section class="card flush">
-          <div class="card-h">
-            <b>Keranjang Belanja (<span id="jumlahItem">0</span> item)</b>
-            <button class="link danger" onclick="kosongkanKeranjang()">Kosongkan</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr>
-                <th>Produk</th><th>Qty</th><th class="r">Subtotal</th><th></th>
-              </tr></thead>
-              <tbody id="keranjang"></tbody>
-            </table>
-          </div>
-        </section>
-      </div>
-
-      <div class="col">
-        <section class="card kasir-checkout">
-          <div class="row checkout-head">
-            <b>Pelanggan &amp; Pembayaran</b>
-            <button class="link" onclick="daftarPelangganKasir()">+ Daftar Baru</button>
-          </div>
-          <div class="scan-row">
-            <div class="kombo">
-              <input id="hp" class="mono" inputmode="tel" autocomplete="off" placeholder="Cari nomor HP atau nama">
-              <div id="dropHp" class="dropdown" hidden></div>
-            </div>
-            <button class="btn" onclick="cariPelangganUI()">Cari</button>
-          </div>
-          <div id="infoPelanggan"></div>
-          <div class="scan-row checkout-promo">
-            <input id="kodePromo" class="mono" placeholder="Kode promo (opsional)" style="text-transform:uppercase">
-            <button class="btn" onclick="terapkanPromo()">Terapkan</button>
-          </div>
-          <div id="infoPromo"></div>
-          <div class="checkout-summary">
-            <div class="row"><span class="muted">Subtotal</span><b id="rSub">Rp0</b></div>
-            <div class="row"><span class="muted">Diskon Promo</span><span class="ok-text" id="rPromo">Rp0</span></div>
-            <div class="row"><span class="muted">Tukar Poin</span><span class="ok-text" id="rPoin">Rp0</span></div>
-            <div class="row">
-              <span class="muted">Diskon Kasir (maks ${TOKO.diskon_maks}%)</span>
-              <span class="inline"><input id="diskon" class="pct mono" inputmode="numeric" value="0" oninput="hitungKasir()">%</span>
-            </div>
-            <div class="row total-row"><b>Total Bayar</b><span class="total" id="rTotal">Rp0</span></div>
-          </div>
-
-          <span class="muted small checkout-payment-label">Metode Pembayaran</span>
-          <div class="seg" id="segMetode">
-            ${['Tunai', 'QRIS', 'Transfer'].map(m => `<button type="button" data-m="${m}" onclick="setMetode('${m}')">${m}</button>`).join('')}
-          </div>
-
-          <label class="f">Uang Diterima<input id="bayar" class="bayar mono" inputmode="numeric" placeholder="0" oninput="rp(this);hitungKasir()"></label>
-          <div class="quick" id="quickBayar"></div>
-
-          <div class="kembali">
-            <div>
-              <div class="fw">Kembalian</div>
-              <div class="small" id="rPoinDapat"></div>
-            </div>
-            <span class="kembali-nilai" id="rKembali">Rp0</span>
-          </div>
-
-          <button id="btnBayar" class="btn pri big-btn" onclick="bayarUI()">${svg(IKON_STRUK)} Simpan &amp; Cetak Struk</button>
-        </section>
-      </div>
-    </div>`;
-
-  if ($('#scan')) {
-    pasangKombo($('#scan'), $('#hasilCari'), {
-      cari: q => api('cariProduk', q),
-      render: p => `<div class="row"><span>${esc(p.nama)}<div class="muted small"><span class="mono">${esc(p.barcode)}</span> · stok ${fmtQty(p.stok)} ${esc(p.satuan)}</div></span><b>Rp${fmt(p.harga_jual)}</b></div>`,
-      kosong: q => `<div class="muted small" style="padding:10px 12px">Produk "${esc(q)}" tidak ditemukan. Coba sebagian nama atau kode TK-.</div>`,
-      exact: (list, q) => list.find(p => String(p.barcode) === q),
-      pilih: p => { tambahKeranjang(p); $('#scan').value = ''; $('#scan').focus(); }
-    });
-  }
-
-  pasangKombo($('#hp'), $('#dropHp'), {
-    cari: q => api('listPelanggan', q).then(l => l.slice(0, 8)),
-    render: p => `<div><b>${esc(p.nama)}</b><div class="muted small mono">${esc(p.no_hp)} · ${fmt(p.poin)} poin</div></div>`,
-    kosong: q => `<div class="muted small" style="padding:10px 12px">Tidak ada pelanggan cocok dengan "${esc(q)}". <button class="link" onclick="daftarPelangganKasir()">+ Daftar baru</button></div>`,
-    onInput: () => {
-      if (KASIR_PELANGGAN) { KASIR_PELANGGAN = null; $('#infoPelanggan').innerHTML = ''; hitungKasir(); }
-    },
-    pilih: p => { $('#hp').value = p.no_hp; cariPelangganUI(); },
-    enter: () => cariPelangganUI()
-  });
-
-  if ($('#scan')) $('#scan').focus();
-  renderKeranjang();
-  if (TOKO.gaya_kasir === 'grid') gambarGridProduk();
-  setMetode('Tunai');
-}
 
 // Gaya Form: scan dan pencarian seperti biasa
 // Gaya Grid: hanya kartu produk, klik untuk menambah ke keranjang
@@ -920,20 +707,7 @@ async function tutupShiftSimpan() {
 /* ---------- produk ---------- */
 let PRODUK_TAB = 'produk';
 
-async function halProduk() {
-  const bisaKategori = ['admin', 'supervisor'].includes(ME.role);
-  if (PRODUK_TAB === 'kategori' && !bisaKategori) PRODUK_TAB = 'produk';
-  $('#view').innerHTML = `
-    <section class="card row-wrap" style="justify-content:space-between">
-      <div class="tabs">
-        <button class="btn sm ${PRODUK_TAB === 'produk' ? 'pri' : ''}" onclick="gantiTabProduk('produk')">Produk &amp; Batch</button>
-        ${bisaKategori ? `<button class="btn sm ${PRODUK_TAB === 'kategori' ? 'pri' : ''}" onclick="gantiTabProduk('kategori')">Kategori</button>` : ''}
-      </div>
-    </section>
-    <div id="isiProduk"></div>`;
-  if (PRODUK_TAB === 'kategori') return isiKategori();
-  return isiProduk();
-}
+
 
 function gantiTabProduk(t) { PRODUK_TAB = t; halProduk(); }
 
@@ -1022,10 +796,7 @@ async function isiKategori() {
 }
 
 // Dipanggil setelah simpan atau hapus kategori: tetap di tab Kategori
-function halKategori() {
-  PRODUK_TAB = 'kategori';
-  return halProduk();
-}
+
 
 function gambarKategori() {
   const bisaUbah = ['admin', 'supervisor'].includes(ME.role);
@@ -1092,69 +863,7 @@ async function hapusKategoriUI(id) {
 const SATUAN = ['pcs','kg','gram','liter','pack'];
 let BELI = [], HASIL_BELI = [], KATEGORI_BELI = [], SUPPLIER_BELI = [];
 
-async function halPembelian() {
-  [SUPPLIER_BELI, KATEGORI_BELI] = await Promise.all([
-    api('listSupplier').then(l => l.filter(s => s.status === 'aktif')),
-    api('listKategori').then(l => l.filter(k => k.status === 'aktif').map(k => k.nama))
-  ]);
-  BELI = [];
-  $('#view').innerHTML = `
-    <section class="card col" style="gap:16px">
-      <div class="row-wrap" style="justify-content:space-between">
-        <div class="row-wrap">
-          <h2 style="margin:0;font-size:20px">Faktur Pembelian Baru</h2>
-          <span class="pill p-warn">Draft</span>
-        </div>
-        <span class="muted small">Harga modal dihitung rata-rata tertimbang saat finalisasi</span>
-      </div>
-      <div class="grid3">
-        <label class="f">Nomor Faktur<input id="noFaktur" class="mono"></label>
-        <label class="f">Supplier<select id="idSupplier"><option value="">Pilih supplier</option>
-          ${SUPPLIER_BELI.map(s => `<option value="${esc(s.id_supplier)}">${esc(s.nama)}</option>`).join('')}</select></label>
-        <label class="f">Tanggal Masuk<input id="tglFaktur" type="date" value="${hariIni()}"></label>
-      </div>
-    </section>
 
-    <section class="card row-wrap" style="justify-content:space-between;align-items:flex-start">
-      <div style="flex:1;min-width:260px">
-        <div class="scan-input">${svg(IKON_SCAN, 20)}<input id="cariBeli" autocomplete="off" placeholder="Scan barcode atau ketik nama produk untuk ditambahkan ke faktur..."></div>
-        <div id="hasilBeli" class="gap-top"></div>
-      </div>
-      <button class="btn" onclick="formProdukBaru('')">${svg(IKON_TAMBAH)} Tambah Produk Baru</button>
-    </section>
-
-    <section class="card flush">
-      <div class="table-wrap">
-        <table>
-          <thead><tr>
-            <th>Produk</th><th>Kode</th><th class="r">Qty Masuk</th><th class="r">Harga Beli</th>
-            <th>Kedaluwarsa</th><th class="r">Modal Baru</th><th class="r">Subtotal</th><th></th>
-          </tr></thead>
-          <tbody id="baris"></tbody>
-        </table>
-      </div>
-      <div class="row" style="padding:16px;border-top:1px solid var(--line);background:var(--surface-low);flex-wrap:wrap;gap:12px">
-        <div>
-          <div class="muted small" id="ringkasBeli">Total Faktur (0 unit masuk • 0 item)</div>
-          <div class="total" id="totalBeli">Rp0</div>
-        </div>
-        <div class="row-end">
-          <button class="btn" onclick="simpanDraftUI()">Simpan Draft</button>
-          <button class="btn pri" onclick="simpanBeliUI()">${svg(IKON_CENTANG)} Finalisasi Faktur</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="card flush">
-      <div class="card-h"><b>Faktur Pembelian Terbaru</b></div>
-      <div id="riwayatBeli"></div>
-    </section>`;
-
-  $('#cariBeli').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); cariBeli(); } });
-  gambarBaris();
-  muatRiwayatBeli();
-  $('#cariBeli').focus();
-}
 
 async function muatRiwayatBeli() {
   try {
@@ -1343,33 +1052,7 @@ const pillOpname = s => s === 'final' ? '<span class="pill p-ok">Final</span>'
   : s === 'menunggu_pemilik' ? '<span class="pill p-info">Menunggu Pemilik</span>'
   : '<span class="pill p-warn">Draft</span>';
 
-async function halMutasi() {
-  const bisaCatat = ['admin', 'supervisor'].includes(ME.role);
-  $('#aksi').innerHTML = bisaCatat
-    ? `<button class="btn" onclick="formRusak('rusak')">${svg(IKON_PERINGATAN)} Catat Rusak</button>
-       <button class="btn" onclick="formRusak('retur')">Retur ke Supplier</button>
-       <button class="btn pri" onclick="formMulaiOpname()">${svg(IKON_OPNAME)} Mulai Opname</button>`
-    : '';
-  $('#view').innerHTML = `
-    <section class="card row-wrap" style="justify-content:space-between">
-      <div class="tabs" role="tablist">
-        ${[['mutasi', 'Riwayat Mutasi'], ['opname', 'Stok Opname'], ['rusak', 'Rusak & Kedaluwarsa']]
-          .map(([k, l]) => `<button class="btn sm ${MUT_TAB === k ? 'pri' : ''}" role="tab" aria-selected="${MUT_TAB === k}" onclick="gantiTabMutasi('${k}')">${l}</button>`).join('')}
-      </div>
-    </section>
-    <div id="bannerOpname"></div>
-    <div id="isiMutasi"></div>`;
 
-  const ops = await api('listOpname');
-  const menunggu = ops.find(o => o.status === 'menunggu_pemilik');
-  $('#bannerOpname').innerHTML = menunggu
-    ? `<div class="alert warn-alert" style="align-items:center">
-         <div style="flex:1"><b>Opname ${esc(menunggu.id_opname)}</b> (${esc(menunggu.kategori || 'semua kategori')}) memiliki selisih di atas batas dan menunggu persetujuan Pemilik.</div>
-         <button class="link" onclick="bukaOpname('${esc(menunggu.id_opname)}')">Tinjau Opname</button>
-       </div>`
-    : '';
-  await renderIsiMutasi();
-}
 
 async function gantiTabMutasi(t) {
   MUT_TAB = t; OPN_AKTIF = null;
@@ -1604,25 +1287,7 @@ async function muatBatchRusak() {
 }
 
 /* ---------- riwayat shift ---------- */
-async function halRiwayatShift() {
-  const sampai = hariIni();
-  const dari = new Date(Date.now() - 29 * 24 * 60 * 60 * 1000)
-    .toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
 
-  $('#sub').textContent = ME.role === 'kasir'
-    ? 'Riwayat shift Anda'
-    : 'Riwayat shift seluruh kasir';
-  $('#view').innerHTML = `
-    <section class="card row-wrap" style="gap:10px;align-items:flex-end;margin-bottom:14px">
-      <label class="f">Dari<input type="date" id="shiftDari" value="${dari}"></label>
-      <label class="f">Sampai<input type="date" id="shiftSampai" value="${sampai}"></label>
-      <button class="btn pri" onclick="muatRiwayatShift()">Tampilkan</button>
-      <span class="muted small">Maksimal 300 shift. Kasir hanya melihat shiftnya sendiri.</span>
-    </section>
-    <section class="card flush"><div class="table-wrap"><table id="tblRiwayatShift"></table></div></section>`;
-
-  await muatRiwayatShift();
-}
 
 async function muatRiwayatShift() {
   let daftarShift;
@@ -1668,29 +1333,7 @@ async function muatRiwayatShift() {
 /* ---------- riwayat transaksi ---------- */
 let RIWAYAT = [];
 
-async function halRiwayat() {
-  if (ME.role === 'pemilik') return halRingkasanPemilik();
 
-  const kasirSaja = ME.role === 'kasir';
-  const kasirOpsi = kasirSaja ? [] : await api('listUserTransaksi');
-  const hari = hariIni();
-
-  $('#sub').textContent = kasirSaja ? 'Transaksi Anda hari ini' : 'Semua transaksi penjualan';
-  $('#view').innerHTML = `
-    <section class="card col" style="gap:12px">
-      <div class="row-wrap">
-        <label class="f">Dari<input type="date" id="rDari" value="${hari}" ${kasirSaja ? 'disabled' : ''}></label>
-        <label class="f">Sampai<input type="date" id="rSampai" value="${hari}" ${kasirSaja ? 'disabled' : ''}></label>
-        ${kasirSaja ? '' : `<label class="f">Kasir<select id="rKasir"><option value="">Semua kasir</option>${kasirOpsi.map(u => `<option value="${esc(u.id_user)}">${esc(u.nama)}</option>`).join('')}</select></label>`}
-        <label class="f">Metode<select id="rMetode"><option value="">Semua</option><option>Tunai</option><option>QRIS</option><option>Transfer</option></select></label>
-        <label class="f">Status<select id="rStatus"><option value="">Semua</option><option value="selesai">Selesai</option><option value="void">Void</option></select></label>
-        <button class="btn pri" onclick="muatRiwayat()">Tampilkan</button>
-      </div>
-      ${kasirSaja ? '<div class="muted small">Anda hanya melihat transaksi Anda sendiri hari ini.</div>' : ''}
-    </section>
-    <section class="card flush"><div class="table-wrap"><table id="tblRiwayat"></table></div></section>`;
-  muatRiwayat();
-}
 
 async function muatRiwayat() {
   const f = {
@@ -1772,18 +1415,7 @@ async function voidUI(no) {
   } catch (e) { toast(e.message); }
 }
 
-async function halRingkasanPemilik() {
-  const hari = hariIni();
-  $('#sub').textContent = 'Ringkasan agregat penjualan';
-  $('#view').innerHTML = `
-    <section class="card row-wrap">
-      <label class="f">Dari<input type="date" id="rDari" value="${hari.slice(0, 8)}01"></label>
-      <label class="f">Sampai<input type="date" id="rSampai" value="${hari}"></label>
-      <button class="btn pri" onclick="muatRingkasan()">Tampilkan</button>
-    </section>
-    <div id="isiRingkasan"></div>`;
-  muatRingkasan();
-}
+
 
 async function muatRingkasan() {
   try {
@@ -1806,32 +1438,7 @@ async function muatRingkasan() {
 const PILL_PROMO = { aktif: 'p-ok', terjadwal: 'p-info', berakhir: 'p-mute', nonaktif: 'p-warn' };
 const LABEL_PROMO = { aktif: 'Aktif', terjadwal: 'Terjadwal', berakhir: 'Berakhir', nonaktif: 'Nonaktif' };
 
-async function halPromo() {
-  PROMO_LIST = await api('listPromo');
-  $('#aksi').innerHTML = `<button class="btn pri" onclick="formPromo(null)">${svg(IKON_TAMBAH)} Buat Promo</button>`;
-  $('#view').innerHTML = `
-    <section class="card row-wrap" style="justify-content:space-between">
-      <div class="row-wrap">
-        <span style="color:var(--accent-text)">${svg('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>', 20)}</span>
-        <span>Batas diskon manual kasir: <b>${TOKO.diskon_maks}%</b> (di atas batas wajib persetujuan supervisor). Promo berlaku otomatis lewat kode di kasir.</span>
-      </div>
-    </section>
-    <section class="card flush">
-      <div class="table-wrap"><table>
-        <thead><tr><th>Kode</th><th>Nama Promo</th><th>Potongan</th><th>Cakupan</th><th class="r">Min. Belanja</th><th>Periode</th><th>Status</th><th></th></tr></thead>
-        <tbody>${PROMO_LIST.length ? PROMO_LIST.map(p => `<tr>
-          <td class="mono" style="color:var(--accent-text)">${esc(p.kode)}</td>
-          <td class="fw">${esc(p.nama)}</td>
-          <td>${p.jenis === 'persen' ? fmtQty(p.nilai) + '%' : 'Rp' + fmt(p.nilai)}</td>
-          <td>${p.cakupan === 'struk' ? 'Struk' : (p.cakupan === 'produk' ? 'Produk: ' : 'Kategori: ') + esc(p.target_nama)}</td>
-          <td class="r">Rp${fmt(p.min_belanja)}</td>
-          <td class="small">${tglTampil(p.mulai)} – ${tglTampil(p.selesai)}</td>
-          <td><span class="pill ${PILL_PROMO[p.status_tampil]}">${LABEL_PROMO[p.status_tampil]}</span></td>
-          <td class="r"><button class="btn sm" onclick="formPromoById('${esc(p.id_promo)}')">Ubah</button></td>
-        </tr>`).join('') : '<tr><td colspan="8" class="muted">Belum ada promo.</td></tr>'}</tbody>
-      </table></div>
-    </section>`;
-}
+
 
 function formPromoById(id) { formPromo(PROMO_LIST.find(p => p.id_promo === id) || null); }
 
@@ -1903,19 +1510,7 @@ async function simpanPromoUI(id) {
 
 /* ---------- supplier ---------- */
 let SUPPLIER = [];
-async function halSupplier() {
-  SUPPLIER = await api('listSupplier');
-  $('#aksi').innerHTML = `<button class="btn pri" onclick="formSupplier(null)">+ Tambah supplier</button>`;
-  $('#view').innerHTML = `<div class="card" style="overflow:auto"><table>
-    <thead><tr><th>Nama</th><th>Kontak</th><th>Alamat</th><th>Status</th><th></th></tr></thead>
-    <tbody>${SUPPLIER.length ? SUPPLIER.map(s => `<tr>
-      <td><b>${esc(s.nama)}</b></td>
-      <td class="mono muted">${esc(s.kontak) || '-'}</td>
-      <td class="muted">${esc(s.alamat) || '-'}</td>
-      <td><span class="pill ${s.status === 'aktif' ? 'p-ok' : 'p-mute'}">${esc(s.status)}</span></td>
-      <td class="r"><button class="btn sm" onclick="formSupplierById('${s.id_supplier}')">Ubah</button></td></tr>`).join('')
-      : '<tr><td colspan="5" class="muted">Belum ada supplier.</td></tr>'}</tbody></table></div>`;
-}
+
 
 function formSupplierById(id) { formSupplier(SUPPLIER.find(s => s.id_supplier === id) || null); }
 
@@ -1946,13 +1541,7 @@ async function simpanSupplierUI(id) {
 
 /* ---------- pelanggan ---------- */
 let PELANGGAN = [], _cariPel;
-async function halPelanggan() {
-  $('#aksi').innerHTML = `<button class="btn pri" onclick="formPelanggan(null)">+ Tambah pelanggan</button>`;
-  $('#view').innerHTML = `<div class="card">
-    <input id="cariPel" placeholder="Cari nama atau nomor HP" style="max-width:360px;margin-bottom:12px" oninput="clearTimeout(_cariPel);_cariPel=setTimeout(cariPelangganList,300)">
-    <div style="overflow:auto"><table id="tblPel"></table></div></div>`;
-  await cariPelangganList();
-}
+
 
 async function cariPelangganList() {
   PELANGGAN = await api('listPelanggan', $('#cariPel').value.trim());
@@ -1993,13 +1582,7 @@ async function simpanPelangganUI(id) {
 }
 
 /* ---------- laporan ---------- */
-async function halLaporan() {
-  $('#view').innerHTML = `
-    <div style="display:flex;gap:6px"><button class="btn sm pri" id="tabStok" onclick="tabLaporan('stok')">Stok</button>
-      <button class="btn sm" id="tabLaba" onclick="tabLaporan('laba')">Laba rugi</button></div>
-    <div id="isiLaporan"></div>`;
-  tabLaporan('stok');
-}
+
 
 async function tabLaporan(t) {
   $('#tabStok').classList.toggle('pri', t === 'stok');
@@ -2060,12 +1643,7 @@ async function tampilkanLaba(dari, sampai) {
 let DAFTAR_USER = [], FOTO_USER_ID = null;
 const ROLE_OPSI = ['admin', 'kasir', 'supervisor', 'pemilik'];
 
-async function halUsers() {
-  DAFTAR_USER = await api('listUsers');
-  $('#aksi').innerHTML = `<button class="btn pri" onclick="formUser(null)">+ Tambah user</button>`;
-  $('#view').innerHTML = `<div class="card flush"><div class="table-wrap"><table id="tblUser"></table></div></div>`;
-  gambarUser();
-}
+
 
 function avatarUser(u) {
   return u.foto_url
@@ -2209,91 +1787,7 @@ async function simpanFotoUserUI() {
 }
 
 /* ---------- pengaturan ---------- */
-function halPengaturan() {
-  LOGO_BARU = null;
-  const inisialToko = esc(TOKO.nama_toko.charAt(0).toUpperCase());
 
-  $('#view').innerHTML = `
-    <div class="set-grid">
-
-      <section class="set-card">
-        <div class="set-head">
-          <h3>Identitas toko</h3>
-          <p>Nama dan logo tampil di sidebar, halaman login, dan struk.</p>
-        </div>
-        <div class="set-body">
-          <label class="f">Nama toko<input id="namaInput" value="${esc(TOKO.nama_toko)}"></label>
-          <div class="col" style="gap:8px">
-            <span class="set-label">Logo</span>
-            <div class="logo-box">
-              <div class="pratinjau" id="logoPratinjau">${TOKO.logo_url ? `<img src="${esc(TOKO.logo_url)}" alt="">` : inisialToko}</div>
-              <div class="col" style="gap:6px;min-width:0;flex:1">
-                <input type="file" accept="image/png,image/jpeg" onchange="pilihBerkas(this,'logo')">
-                <span class="hint">PNG atau JPG, maksimal 500 KB. Tanpa logo, huruf awal nama toko dipakai.</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="set-foot"><button class="btn pri" onclick="simpanIdentitas()">Simpan identitas</button></div>
-      </section>
-
-      <section class="set-card">
-        <div class="set-head">
-          <h3>Aturan transaksi</h3>
-          <p>Batas diskon manual kasir dan peringatan kedaluwarsa.</p>
-        </div>
-        <div class="set-body">
-          <label class="f">Diskon manual maksimal untuk kasir (%)
-            <input id="aDiskon" inputmode="numeric" value="${TOKO.diskon_maks}">
-          </label>
-          <span class="hint">Diskon di atas batas ini harus disetujui supervisor.</span>
-          <label class="f">Peringatan kedaluwarsa (hari sebelum tanggal)
-            <input id="aPeringatan" inputmode="numeric" value="${TOKO.peringatan_hari}">
-          </label>
-          <span class="hint">Kasir mendapat peringatan saat sisa umur batch sama dengan atau kurang dari angka ini.</span>
-        </div>
-        <div class="set-foot"><button class="btn pri" onclick="simpanAturan()">Simpan aturan</button></div>
-      </section>
-
-      <section class="set-card">
-        <div class="set-head">
-          <h3>Tampilan kasir</h3>
-          <p>Cara produk ditambahkan ke keranjang di layar kasir.</p>
-        </div>
-        <div class="set-body">
-          <label class="f">Gaya layar kasir
-            <select id="gayaKasir">
-              <option value="form" ${TOKO.gaya_kasir !== 'grid' ? 'selected' : ''}>Form (scan dan pencarian)</option>
-              <option value="grid" ${TOKO.gaya_kasir === 'grid' ? 'selected' : ''}>Grid (kartu produk, klik untuk tambah)</option>
-            </select>
-          </label>
-          <span class="hint">Form cocok untuk kasir yang memakai scanner barcode. Grid cocok untuk toko tanpa scanner.</span>
-        </div>
-        <div class="set-foot"><button class="btn pri" onclick="simpanGayaKasir()">Simpan tampilan</button></div>
-      </section>
-
-      <section class="set-card">
-        <div class="set-head">
-          <h3>Poin pelanggan</h3>
-          <p>Aturan perolehan dan penukaran poin saat transaksi.</p>
-        </div>
-        <div class="set-body">
-          <label class="f">Belanja untuk 1 poin (Rp)
-            <input id="aPoinRp" inputmode="numeric" value="${fmt(TOKO.poin_per_rupiah)}" oninput="rp(this)">
-          </label>
-          <label class="f">Minimal poin untuk ditukar
-            <input id="aPoinMin" inputmode="numeric" value="${fmt(TOKO.poin_minimal)}" oninput="rp(this)">
-          </label>
-          <label class="f">Nilai 1 poin saat ditukar (Rp)
-            <input id="aPoinNilai" inputmode="numeric" value="${fmt(TOKO.nilai_poin)}" oninput="rp(this)">
-          </label>
-          <span class="hint">Contoh: belanja Rp10.000 = 1 poin. Dengan nilai Rp100 per poin, 100 poin = potongan Rp10.000.</span>
-        </div>
-        <div class="set-foot"><button class="btn pri" onclick="simpanPoin()">Simpan poin</button></div>
-      </section>
-
-    </div>`;
-}
 async function simpanGayaKasir() {
   try {
     TOKO = await api('simpanPengaturan', { gaya_kasir: $('#gayaKasir').value });
@@ -2638,6 +2132,136 @@ Object.assign(window, {
   ubahStatusUI,
   voidUI
 });
+
+// Page modules read and update the legacy shared state through these live bindings.
+Object.defineProperties(window, {
+  '$': { get: () => $ },
+  '_cariPel': { get: () => _cariPel, set: (value) => { _cariPel = value; } },
+  'api': { get: () => api },
+  'bagianProdukKasir': { get: () => bagianProdukKasir },
+  'BAYAR_SEDANG': { get: () => BAYAR_SEDANG, set: (value) => { BAYAR_SEDANG = value; } },
+  'bayarUI': { get: () => bayarUI },
+  'BELI': { get: () => BELI, set: (value) => { BELI = value; } },
+  'bukaOpname': { get: () => bukaOpname },
+  'bukaShiftUI': { get: () => bukaShiftUI },
+  'cariBeli': { get: () => cariBeli },
+  'cariPelangganList': { get: () => cariPelangganList },
+  'cariPelangganUI': { get: () => cariPelangganUI },
+  'CART': { get: () => CART, set: (value) => { CART = value; } },
+  'DAFTAR_USER': { get: () => DAFTAR_USER, set: (value) => { DAFTAR_USER = value; } },
+  'daftarPelangganKasir': { get: () => daftarPelangganKasir },
+  'esc': { get: () => esc },
+  'FILTER_PRODUK': { get: () => FILTER_PRODUK, set: (value) => { FILTER_PRODUK = value; } },
+  'fmt': { get: () => fmt },
+  'fmtQty': { get: () => fmtQty },
+  'formMulaiOpname': { get: () => formMulaiOpname },
+  'formPelanggan': { get: () => formPelanggan },
+  'formProdukBaru': { get: () => formProdukBaru },
+  'formPromo': { get: () => formPromo },
+  'formPromoById': { get: () => formPromoById },
+  'formRusak': { get: () => formRusak },
+  'formSupplier': { get: () => formSupplier },
+  'formSupplierById': { get: () => formSupplierById },
+  'formUser': { get: () => formUser },
+  'FOTO_BARU': { get: () => FOTO_BARU, set: (value) => { FOTO_BARU = value; } },
+  'FOTO_USER_ID': { get: () => FOTO_USER_ID, set: (value) => { FOTO_USER_ID = value; } },
+  'gambarBaris': { get: () => gambarBaris },
+  'gambarGridProduk': { get: () => gambarGridProduk },
+  'gambarUser': { get: () => gambarUser },
+  'gantiTabMutasi': { get: () => gantiTabMutasi },
+  'gantiTabProduk': { get: () => gantiTabProduk },
+  'go': { get: () => go },
+  'halDashboard': { get: () => halDashboard },
+  'halKasir': { get: () => halKasir },
+  'halKategori': { get: () => halKategori },
+  'halLaporan': { get: () => halLaporan },
+  'halMutasi': { get: () => halMutasi },
+  'halPelanggan': { get: () => halPelanggan },
+  'halPembelian': { get: () => halPembelian },
+  'halPengaturan': { get: () => halPengaturan },
+  'halProduk': { get: () => halProduk },
+  'halPromo': { get: () => halPromo },
+  'halRingkasanPemilik': { get: () => halRingkasanPemilik },
+  'halRiwayat': { get: () => halRiwayat },
+  'halRiwayatShift': { get: () => halRiwayatShift },
+  'halSupplier': { get: () => halSupplier },
+  'halUsers': { get: () => halUsers },
+  'hariIni': { get: () => hariIni },
+  'HASIL': { get: () => HASIL, set: (value) => { HASIL = value; } },
+  'HASIL_BELI': { get: () => HASIL_BELI, set: (value) => { HASIL_BELI = value; } },
+  'hitungKasir': { get: () => hitungKasir },
+  'IKON': { get: () => IKON },
+  'IKON_CENTANG': { get: () => IKON_CENTANG },
+  'IKON_LONCENG': { get: () => IKON_LONCENG },
+  'IKON_OPNAME': { get: () => IKON_OPNAME },
+  'IKON_PERINGATAN': { get: () => IKON_PERINGATAN },
+  'IKON_SCAN': { get: () => IKON_SCAN },
+  'IKON_STRUK': { get: () => IKON_STRUK },
+  'IKON_TAMBAH': { get: () => IKON_TAMBAH },
+  'isiKategori': { get: () => isiKategori },
+  'isiProduk': { get: () => isiProduk },
+  'KASIR_HITUNG': { get: () => KASIR_HITUNG, set: (value) => { KASIR_HITUNG = value; } },
+  'KASIR_PELANGGAN': { get: () => KASIR_PELANGGAN, set: (value) => { KASIR_PELANGGAN = value; } },
+  'KATEGORI': { get: () => KATEGORI, set: (value) => { KATEGORI = value; } },
+  'KATEGORI_BELI': { get: () => KATEGORI_BELI, set: (value) => { KATEGORI_BELI = value; } },
+  'kosongkanKeranjang': { get: () => kosongkanKeranjang },
+  'kpi': { get: () => kpi },
+  'LABEL_PROMO': { get: () => LABEL_PROMO },
+  'LOGIN_SEDANG': { get: () => LOGIN_SEDANG, set: (value) => { LOGIN_SEDANG = value; } },
+  'LOGO_BARU': { get: () => LOGO_BARU, set: (value) => { LOGO_BARU = value; } },
+  'masuk': { get: () => masuk },
+  'ME': { get: () => ME, set: (value) => { ME = value; } },
+  'METODE': { get: () => METODE, set: (value) => { METODE = value; } },
+  'muatRingkasan': { get: () => muatRingkasan },
+  'muatRiwayat': { get: () => muatRiwayat },
+  'muatRiwayatBeli': { get: () => muatRiwayatBeli },
+  'muatRiwayatShift': { get: () => muatRiwayatShift },
+  'mulai': { get: () => mulai },
+  'MULAI_PROMISE': { get: () => MULAI_PROMISE, set: (value) => { MULAI_PROMISE = value; } },
+  'MUT_FILTER': { get: () => MUT_FILTER, set: (value) => { MUT_FILTER = value; } },
+  'MUT_TAB': { get: () => MUT_TAB, set: (value) => { MUT_TAB = value; } },
+  'num': { get: () => num },
+  'OPN_AKTIF': { get: () => OPN_AKTIF, set: (value) => { OPN_AKTIF = value; } },
+  'OPN_DATA': { get: () => OPN_DATA, set: (value) => { OPN_DATA = value; } },
+  'pasangKombo': { get: () => pasangKombo },
+  'PELANGGAN': { get: () => PELANGGAN, set: (value) => { PELANGGAN = value; } },
+  'pilihBerkas': { get: () => pilihBerkas },
+  'PILL_PROMO': { get: () => PILL_PROMO },
+  'PRODUK': { get: () => PRODUK, set: (value) => { PRODUK = value; } },
+  'PRODUK_GRID': { get: () => PRODUK_GRID, set: (value) => { PRODUK_GRID = value; } },
+  'PRODUK_TAB': { get: () => PRODUK_TAB, set: (value) => { PRODUK_TAB = value; } },
+  'PROFIL': { get: () => PROFIL, set: (value) => { PROFIL = value; } },
+  'PROMO': { get: () => PROMO, set: (value) => { PROMO = value; } },
+  'PROMO_EDIT': { get: () => PROMO_EDIT, set: (value) => { PROMO_EDIT = value; } },
+  'PROMO_LIST': { get: () => PROMO_LIST, set: (value) => { PROMO_LIST = value; } },
+  'PROMO_OPSI': { get: () => PROMO_OPSI, set: (value) => { PROMO_OPSI = value; } },
+  'renderIsiMutasi': { get: () => renderIsiMutasi },
+  'renderKeranjang': { get: () => renderKeranjang },
+  'REQ_BAYAR': { get: () => REQ_BAYAR, set: (value) => { REQ_BAYAR = value; } },
+  'resetKasir': { get: () => resetKasir },
+  'RIWAYAT': { get: () => RIWAYAT, set: (value) => { RIWAYAT = value; } },
+  'rp': { get: () => rp },
+  'sessionActions': { get: () => sessionActions, set: (value) => { sessionActions = value; } },
+  'setMetode': { get: () => setMetode },
+  'SHIFT': { get: () => SHIFT, set: (value) => { SHIFT = value; } },
+  'SID': { get: () => SID, set: (value) => { SID = value; } },
+  'simpanAturan': { get: () => simpanAturan },
+  'simpanBeliUI': { get: () => simpanBeliUI },
+  'simpanDraftUI': { get: () => simpanDraftUI },
+  'simpanGayaKasir': { get: () => simpanGayaKasir },
+  'simpanIdentitas': { get: () => simpanIdentitas },
+  'simpanPoin': { get: () => simpanPoin },
+  'SUPPLIER': { get: () => SUPPLIER, set: (value) => { SUPPLIER = value; } },
+  'SUPPLIER_BELI': { get: () => SUPPLIER_BELI, set: (value) => { SUPPLIER_BELI = value; } },
+  'svg': { get: () => svg },
+  'tabLaporan': { get: () => tabLaporan },
+  'tambahKeranjang': { get: () => tambahKeranjang },
+  'terapkanPromo': { get: () => terapkanPromo },
+  'tglTampil': { get: () => tglTampil },
+  'TOKO': { get: () => TOKO, set: (value) => { TOKO = value; } },
+  'tutupShiftUI': { get: () => tutupShiftUI }
+});
+
 
 window.addEventListener('DOMContentLoaded', () => {
   terapkanTampilan();

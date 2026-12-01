@@ -54,7 +54,7 @@ export function createNavigation({ $, views, titles, icons, escapeHtml, closeMob
         $('#sub').textContent = '';
         $('#aksi').innerHTML = '';
         $('#view').innerHTML = '<p class="muted">Memuat…</p>';
-        const render = views[id]().catch((error) => {
+        const render = Promise.resolve().then(() => views[id]()).catch((error) => {
             $('#view').innerHTML = `<div class="card bad">${escapeHtml(error.message)}</div>`;
         });
 
