@@ -54,43 +54,19 @@ aside{width:240px;background:var(--sidebar);color:#CBD5E1;padding:20px 12px;disp
   .side-head{padding-bottom:12px}
   .menu{gap:0}
   .menu button{padding:8px 12px}
-  .me{margin-top:6px;padding:8px 6px}
-  .side-link{padding:6px 12px}
 }
 .side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 20px}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:18px;min-width:0}
 .brand-text{white-space:nowrap}
 .logo{width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:none;overflow:hidden}
 .logo img{width:100%;height:100%;object-fit:cover}
-.side-toggle{position:relative;width:36px;height:36px;border:1px solid rgba(148,163,184,.2);border-radius:11px;background:linear-gradient(145deg,rgba(148,163,184,.14),rgba(148,163,184,.06));color:#CBD5E1;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;box-shadow:0 3px 10px rgba(0,0,0,.14);transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease}
-.side-toggle:hover{color:#fff;background:rgba(148,163,184,.22);border-color:rgba(191,219,254,.38);box-shadow:0 5px 14px rgba(0,0,0,.2);transform:translateY(-1px)}
-.side-toggle:active{transform:translateY(0) scale(.96)}
-.side-toggle:focus-visible{outline:2px solid #93C5FD;outline-offset:3px}
-.side-toggle svg{transition:transform 240ms cubic-bezier(.2,0,0,1)}
 .menu{display:flex;flex-direction:column;gap:2px;margin-bottom:auto}
 .menu button{display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:8px;cursor:pointer;white-space:nowrap;transition:background-color 100ms ease-out}
 .menu button:hover{background:var(--sidebar-hover);color:#fff}
 .menu button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
-.grup-judul{padding:14px 12px 4px;font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--sidebar-muted);white-space:nowrap}
-.app.collapsed .grup-judul{font-size:0;padding:0;height:1px;background:var(--sidebar-hover);margin:8px 6px}
 .menu svg{width:18px;height:18px;flex:none}
-.me{display:flex;align-items:center;gap:10px;padding:12px 6px;border-top:1px solid var(--sidebar-hover);font-size:13px;margin-top:12px}
 .av{width:34px;height:34px;border-radius:50%;background:#334155;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex:none;cursor:pointer;overflow:hidden}
 .av img{width:100%;height:100%;object-fit:cover}
-.me-text{min-width:0}
-.me-nama{color:#fff;font-weight:600;white-space:nowrap}
-.me-role{color:var(--sidebar-muted);white-space:nowrap}
-.side-foot{display:flex;flex-direction:column;gap:2px}
-.side-link{display:flex;align-items:center;gap:10px;padding:8px 12px;border:0;background:none;color:var(--sidebar-muted);font:inherit;font-size:13px;border-radius:8px;cursor:pointer;white-space:nowrap}
-.side-link:hover{background:var(--sidebar-hover);color:#fff}
-.side-link svg{width:18px;height:18px;flex:none}
-.app.collapsed aside{width:72px;padding:20px 10px}
-.app.collapsed .side-head{flex-direction:column;padding-bottom:16px}
-.app.collapsed .side-toggle svg{transform:rotate(180deg)}
-.app.collapsed .brand-text,.app.collapsed .lbl,.app.collapsed .me-text{display:none}
-.app.collapsed .menu button,.app.collapsed .side-link{justify-content:center;padding:10px}
-.app.collapsed .me{justify-content:center;padding:12px 0}
-
 main{flex:1;min-width:0;display:flex;flex-direction:column}
 header.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;min-height:72px;padding:12px 24px;background:#0057C2;color:#fff;box-shadow:0 2px 8px rgba(11,25,44,.25)}
 header.top h1{font-size:20px;margin:0;font-weight:700;color:#fff}
@@ -277,6 +253,8 @@ button,input,select{font-family:inherit}
 button{ -webkit-tap-highlight-color:transparent }
 :focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 38%,transparent);outline-offset:2px}
 .app{background:var(--bg)}
+.mobile-nav-toggle{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);cursor:pointer}
+.mobile-nav-toggle:hover{background:var(--surface-low);border-color:var(--accent)}
 aside{width:252px;padding:22px 14px;background:linear-gradient(180deg,var(--sidebar) 0%,#0D192B 100%);border-right:1px solid rgba(148,163,184,.10)}
 .side-head{padding:5px 8px 24px}
 .brand{font-size:19px;letter-spacing:-.035em}
@@ -286,11 +264,7 @@ aside{width:252px;padding:22px 14px;background:linear-gradient(180deg,var(--side
 .menu button:hover{background:rgba(148,163,184,.12);transform:translateX(1px)}
 .menu button.on{background:linear-gradient(100deg,#285BC4,#1F4FAE);color:#fff;box-shadow:0 5px 14px rgba(15,64,155,.22)}
 .menu button.on svg{opacity:1}
-.grup-judul{padding:18px 13px 7px;font-size:10px;letter-spacing:.11em;color:#8192AA}
-.me{margin-top:18px;padding:14px 8px;border-top:1px solid rgba(148,163,184,.16)}
 .av{border:2px solid rgba(255,255,255,.16)}
-.side-link{min-height:38px;border-radius:9px;padding:9px 12px;transition:background .18s ease,color .18s ease}
-.side-link:hover{background:rgba(148,163,184,.12)}
 main{background:var(--bg)}
 header.top{min-height:76px;padding:14px 30px;background:var(--surface);color:var(--ink);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(16,29,50,.025)}
 header.top h1{color:var(--ink);font-size:21px;letter-spacing:-.035em}
@@ -341,15 +315,8 @@ table{font-size:13px}
 @media (max-width:900px){
   #app aside#sidebar{display:flex;position:fixed;top:0;left:0;z-index:7;width:min(280px,calc(100vw - 56px));height:100vh;height:100dvh;padding:22px 14px;transform:translateX(-105%);transition:transform 200ms cubic-bezier(.2,0,0,1)}
   #app.mobile-nav-open aside#sidebar{transform:translateX(0)}
-  #app.mobile-nav-open.collapsed aside#sidebar{width:min(280px,calc(100vw - 56px));padding:22px 14px}
-  #app.mobile-nav-open.collapsed .side-head{flex-direction:row;padding:5px 8px 24px}
-  #app.mobile-nav-open.collapsed .brand-text,#app.mobile-nav-open.collapsed .lbl,#app.mobile-nav-open.collapsed .me-text{display:initial}
-  #app.mobile-nav-open.collapsed .grup-judul{font-size:10px;padding:18px 13px 7px;height:auto;background:none;margin:0;letter-spacing:.11em}
-  #app.mobile-nav-open.collapsed .menu button,#app.mobile-nav-open.collapsed .side-link{justify-content:flex-start;padding:10px 13px}
-  #app.mobile-nav-open.collapsed .me{justify-content:flex-start;padding:14px 8px}
   .mobile-nav-overlay{position:fixed;inset:0;z-index:6;display:block;width:100%;height:100%;padding:0;border:0;background:rgba(9,19,33,.48);cursor:pointer}
   .mobile-nav-overlay[hidden]{display:none}
-  .mobile-nav-toggle{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);cursor:pointer}
   header.top{min-height:68px;padding:12px 16px}
   header.top h1{font-size:19px}
   .content{padding:16px;gap:16px}
@@ -357,7 +324,7 @@ table{font-size:13px}
   .card{padding:15px}
   .card.flush{padding:0}
 }
-@media (min-width:901px){.mobile-nav-toggle,.mobile-nav-overlay{display:none}}
+@media (min-width:901px){#app.sidebar-hidden aside#sidebar{display:none}.mobile-nav-overlay{display:none}}
 @media (max-width:600px){
   .content{padding:12px;gap:13px}
   header.top{padding:10px 13px;gap:10px}
@@ -742,6 +709,41 @@ table{font-size:13px}
   width:20px;
   height:20px;
 }
+
+/* Navigasi grup dan menu akun di navbar */
+.menu-group{display:flex;flex-direction:column;gap:3px}
+.menu-group-toggle{width:100%;justify-content:space-between;color:#9EADC1!important;font-size:10px!important;font-weight:700!important;letter-spacing:.11em;text-transform:uppercase;margin-top:8px}
+.menu-group-toggle:hover{color:#fff!important}
+.menu-group-toggle .group-title{flex:1}
+.menu-group-toggle .group-chevron{width:14px;height:14px;transition:transform .18s ease}
+.menu-group.open .group-chevron{transform:rotate(180deg)}
+.menu-submenu{display:none;flex-direction:column;gap:3px;padding-left:8px}
+.menu-group.open .menu-submenu{display:flex}
+.menu-submenu button{min-height:38px!important;padding:8px 12px 8px 16px!important;font-size:13px!important}
+.user-menu{position:relative;flex:none}
+.user-trigger{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px 4px 5px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;text-align:left}
+.user-trigger:hover,.user-menu.open .user-trigger{border-color:var(--accent);background:var(--surface-low)}
+.user-trigger .av{width:36px;height:36px;border:2px solid var(--accent-soft);background:var(--accent);color:var(--accent-ink)}
+.user-trigger-text{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.user-trigger-text strong{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.user-trigger-text small{color:var(--mute);font-size:11px}
+.user-trigger-chevron{width:15px;height:15px;color:var(--mute);transition:transform .18s ease}
+.user-menu.open .user-trigger-chevron{transform:rotate(180deg)}
+.user-dropdown{position:absolute;top:calc(100% + 9px);right:0;z-index:10;width:220px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:13px;box-shadow:0 14px 36px rgba(9,19,33,.18)}
+.user-dropdown[hidden]{display:none}
+.user-dropdown button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:9px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.user-dropdown button:hover{background:var(--surface-low)}
+.user-dropdown button svg{width:17px;height:17px;flex:none;color:var(--mute)}
+.user-dropdown .user-dropdown-divider{height:1px;margin:5px 4px;background:var(--line)}
+.user-dropdown button.user-logout{color:var(--bad)}
+.user-dropdown button.user-logout svg{color:var(--bad)}
+@media(max-width:600px){
+  .user-trigger{min-height:40px;padding:3px 7px 3px 3px;gap:6px}
+  .user-trigger .av{width:32px;height:32px}
+  .user-trigger-text{display:none}
+  .user-trigger-chevron{width:13px;height:13px}
+  .user-dropdown{width:210px}
+}
 </style>
 </head>
 <body>
@@ -826,38 +828,43 @@ table{font-size:13px}
   <aside id="sidebar">
     <div class="side-head">
       <div class="brand"><span class="logo" id="logoToko">T</span><span class="brand-text" id="namaToko">Tokoku</span></div>
-      <button class="side-toggle" onclick="toggleSidebar()" aria-controls="sidebar" aria-expanded="true" aria-label="Ciutkan sidebar" title="Ciutkan sidebar">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-      </button>
     </div>
     <nav class="menu" id="menu"></nav>
-    <div class="me">
-        <span class="av" id="avatar" onclick="bukaProfil()" title="Ubah foto profil" role="button" aria-label="Ubah foto profil"></span>
-      <div class="me-text"><div id="namaMe" class="me-nama"></div><div id="roleMe" class="me-role"></div></div>
-    </div>
-    <div class="side-foot">
-      <button class="side-link" onclick="bukaGantiPassword(false)" title="Ganti password">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3L22 7l-3-3"/></svg>
-        <span class="lbl">Ganti password</span>
-        </button>
-      <button class="side-link" onclick="toggleTema()" title="Ganti tema">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        <span class="lbl" id="lblTema">Mode gelap</span>
-      </button>
-      <button class="side-link" onclick="keluar()" title="Keluar">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        <span class="lbl">Keluar</span>
-      </button>
-    </div>
   </aside>
   <button class="mobile-nav-overlay" type="button" aria-label="Tutup menu navigasi" onclick="tutupMenuMobile()" hidden></button>
   <main>
     <header class="top">
-      <button class="mobile-nav-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" onclick="toggleMenuMobile()">
+      <button class="mobile-nav-toggle" type="button" aria-controls="sidebar" aria-label="Tutup menu navigasi" aria-expanded="true" onclick="toggleMenuMobile()">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
       </button>
       <div style="flex:1;min-width:0"><h1 id="judul"></h1><small id="sub"></small></div>
       <div id="aksi" style="display:flex;gap:8px;align-items:center"></div>
+      <div class="user-menu" id="userMenu">
+        <button class="user-trigger" type="button" onclick="toggleUserMenu()" aria-haspopup="true" aria-expanded="false" aria-controls="userDropdown" aria-label="Menu akun">
+          <span class="av" id="avatar" aria-hidden="true"></span>
+          <span class="user-trigger-text"><strong id="namaMe"></strong><small id="roleMe"></small></span>
+          <svg class="user-trigger-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="user-dropdown" id="userDropdown" hidden>
+          <button type="button" onclick="bukaProfil();tutupUserMenu()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>
+            <span>Foto profil</span>
+          </button>
+          <button type="button" onclick="bukaGantiPassword(false);tutupUserMenu()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3L22 7l-3-3"/></svg>
+            <span>Ganti password</span>
+          </button>
+          <button type="button" onclick="toggleTema()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            <span id="lblTema">Mode gelap</span>
+          </button>
+          <div class="user-dropdown-divider"></div>
+          <button class="user-logout" type="button" onclick="tutupUserMenu();keluar()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Keluar</span>
+          </button>
+        </div>
+      </div>
     </header>
     <div class="content" id="view"></div>
   </main>
@@ -909,7 +916,7 @@ const IKON = {
   users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
 };
 const MENU = [
-  { id: 'dashboard', label: 'Dashboard', ikon: 'dashboard', grup: 'Utama', roles: ['admin','kasir','supervisor','pemilik'] },
+  { id: 'dashboard', label: 'Dashboard', ikon: 'dashboard', grup: '', roles: ['admin','kasir','supervisor','pemilik'] },
 
   { id: 'kasir', label: 'Kasir (POS)', ikon: 'kasir', grup: 'Transaksi', roles: ['admin','kasir','supervisor'] },
   { id: 'riwayat', label: 'Riwayat Transaksi', ikon: 'laporan', grup: 'Transaksi', roles: ['admin','kasir','supervisor','pemilik'] },
@@ -921,7 +928,7 @@ const MENU = [
   { id: 'supplier', label: 'Supplier', ikon: 'supplier', grup: 'Master Data', roles: ['admin'] },
   { id: 'promo', label: 'Promo & Diskon', ikon: 'promo', grup: 'Master Data', roles: ['admin'] },
 
-  { id: 'laporan', label: 'Laporan', ikon: 'laporan', grup: 'Laporan', roles: ['admin','supervisor','pemilik'] },
+  { id: 'laporan', label: 'Laporan', ikon: 'laporan', grup: '', roles: ['admin','supervisor','pemilik'] },
 
   { id: 'users', label: 'Kelola User', ikon: 'users', grup: 'Pengaturan', roles: ['admin'] },
   { id: 'pengaturan', label: 'Pengaturan', ikon: 'pengaturan', grup: 'Pengaturan', roles: ['admin'] }
@@ -1003,17 +1010,49 @@ async function keluar() {
   try { await call('logout'); } catch (e) {}
   paksaKeluar();
 }
-// Menampilkan menu per grup. Judul grup hanya muncul jika ada minimal satu menu yang boleh dilihat peran ini.
+// Menampilkan setiap kategori sebagai grup yang dapat dibuka.
 function renderMenu(boleh) {
-  let html = '', grupSekarang = '';
-  boleh.forEach(m => {
-    if (m.grup && m.grup !== grupSekarang) {
-      html += `<div class="grup-judul">${m.grup}</div>`;
+  const daftar = [];
+  boleh.forEach(menu => {
+    if (!menu.grup) {
+      daftar.push({ menu });
+      return;
     }
-    grupSekarang = m.grup || '';
-    html += `<button data-id="${m.id}" title="${m.label}" onclick="go('${m.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IKON[m.ikon]}</svg><span class="lbl">${m.label}</span></button>`;
+
+    let grup = daftar[daftar.length - 1];
+    if (!grup || grup.nama !== menu.grup) {
+      grup = { nama: menu.grup, menus: [] };
+      daftar.push(grup);
+    }
+    grup.menus.push(menu);
   });
-  $('#menu').innerHTML = html;
+
+  $('#menu').innerHTML = daftar.map((bagian, index) => {
+    if (bagian.menu) {
+      const m = bagian.menu;
+      return `<button class="menu-item" data-id="${m.id}" title="${esc(m.label)}" onclick="go('${m.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IKON[m.ikon]}</svg><span class="lbl">${esc(m.label)}</span></button>`;
+    }
+
+    const terbuka = index === 1;
+    const submenuId = `menu-submenu-${index}`;
+    const ikonGrup = IKON[bagian.menus[0].ikon] || IKON.dashboard;
+    const itemHtml = bagian.menus.map(m => `<button class="menu-item" data-id="${m.id}" title="${esc(m.label)}" onclick="go('${m.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IKON[m.ikon]}</svg><span class="lbl">${esc(m.label)}</span></button>`).join('');
+
+    return `<section class="menu-group${terbuka ? ' open' : ''}">
+      <button class="menu-group-toggle" type="button" onclick="toggleMenuGroup(this)" aria-expanded="${terbuka}" aria-controls="${submenuId}" title="${esc(bagian.nama)}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ikonGrup}</svg>
+        <span class="group-title">${esc(bagian.nama)}</span>
+        <svg class="group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="menu-submenu" id="${submenuId}">${itemHtml}</div>
+    </section>`;
+  }).join('');
+}
+
+function toggleMenuGroup(tombol) {
+  const grup = tombol.closest('.menu-group');
+  const terbuka = grup.classList.toggle('open');
+  tombol.setAttribute('aria-expanded', String(terbuka));
 }
 function mulai(opsi = {}) {
   if (MULAI_PROMISE) return MULAI_PROMISE;
@@ -1075,7 +1114,15 @@ function mulai(opsi = {}) {
 
 function go(id, tungguRender = false) {
   tutupMenuMobile();
-  document.querySelectorAll('.menu button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  document.querySelectorAll('.menu-item').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  const itemAktif = document.querySelector(`.menu-item[data-id="${id}"]`);
+  if (itemAktif) {
+    const grup = itemAktif.closest('.menu-group');
+    if (grup) {
+      grup.classList.add('open');
+      grup.querySelector('.menu-group-toggle').setAttribute('aria-expanded', 'true');
+    }
+  }
   $('#judul').textContent = JUDUL[id];
   $('#sub').textContent = '';
   $('#aksi').innerHTML = '';
@@ -3288,6 +3335,19 @@ function terapkanAvatar() {
     : esc(inisial(PROFIL.nama));
 }
 
+function toggleUserMenu() {
+  const menu = $('#userMenu');
+  const terbuka = menu.classList.toggle('open');
+  $('#userDropdown').hidden = !terbuka;
+  $('.user-trigger').setAttribute('aria-expanded', String(terbuka));
+}
+
+function tutupUserMenu() {
+  $('#userMenu').classList.remove('open');
+  $('#userDropdown').hidden = true;
+  $('.user-trigger').setAttribute('aria-expanded', 'false');
+}
+
 // Dipakai untuk logo (di halaman Pengaturan) dan foto profil (di modal profil)
 function pilihBerkas(el, jenis) {
   const f = el.files[0];
@@ -3354,38 +3414,37 @@ function terapkanTampilan() {
   const gelap = localStorage.getItem('tokoku_tema') === 'gelap';
   document.documentElement.dataset.theme = gelap ? 'dark' : 'light';
   $('#lblTema').textContent = gelap ? 'Mode terang' : 'Mode gelap';
-  const lipat = localStorage.getItem('tokoku_sidebar') === 'lipat';
-  $('#app').classList.toggle('collapsed', lipat);
-  sinkronkanTombolSidebar(lipat);
 }
 
-function sinkronkanTombolSidebar(lipat) {
-  const tombol = $('.side-toggle');
+function sinkronkanTombolMenu(buka) {
+  const tombol = $('.mobile-nav-toggle');
   if (!tombol) return;
-  const label = lipat ? 'Perluas sidebar' : 'Ciutkan sidebar';
-  tombol.setAttribute('aria-expanded', String(!lipat));
+  const label = buka ? 'Tutup menu navigasi' : 'Buka menu navigasi';
+  tombol.setAttribute('aria-expanded', String(buka));
   tombol.setAttribute('aria-label', label);
   tombol.title = label;
 }
 
-function toggleSidebar() {
-  const lipat = $('#app').classList.toggle('collapsed');
-  localStorage.setItem('tokoku_sidebar', lipat ? 'lipat' : 'buka');
-  sinkronkanTombolSidebar(lipat);
-}
-
 function toggleMenuMobile() {
-  const buka = $('#app').classList.toggle('mobile-nav-open');
-  $('.mobile-nav-overlay').hidden = !buka;
-  $('.mobile-nav-toggle').setAttribute('aria-expanded', String(buka));
-  $('.mobile-nav-toggle').setAttribute('aria-label', buka ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+  const app = $('#app');
+  if (window.matchMedia('(max-width:900px)').matches) {
+    const buka = app.classList.toggle('mobile-nav-open');
+    $('.mobile-nav-overlay').hidden = !buka;
+    sinkronkanTombolMenu(buka);
+    return;
+  }
+
+  const tersembunyi = app.classList.toggle('sidebar-hidden');
+  sinkronkanTombolMenu(!tersembunyi);
 }
 
 function tutupMenuMobile() {
   $('#app').classList.remove('mobile-nav-open');
   $('.mobile-nav-overlay').hidden = true;
-  $('.mobile-nav-toggle').setAttribute('aria-expanded', 'false');
-  $('.mobile-nav-toggle').setAttribute('aria-label', 'Buka menu navigasi');
+  const sidebarTampil = window.matchMedia('(max-width:900px)').matches
+    ? false
+    : !$('#app').classList.contains('sidebar-hidden');
+  sinkronkanTombolMenu(sidebarTampil);
 }
 
 function toggleTema() {
@@ -3411,7 +3470,29 @@ function togglePasswordLogin() {
 /* ---------- start ---------- */
 window.addEventListener('DOMContentLoaded', () => {
   terapkanTampilan();
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') tutupMenuMobile(); });
+  sinkronkanTombolMenu(!window.matchMedia('(max-width:900px)').matches);
+  window.addEventListener('resize', () => {
+    const modeMobile = window.matchMedia('(max-width:900px)').matches;
+    if (modeMobile) {
+      $('#app').classList.remove('sidebar-hidden');
+      $('#app').classList.remove('mobile-nav-open');
+      $('.mobile-nav-overlay').hidden = true;
+      sinkronkanTombolMenu(false);
+    } else {
+      $('#app').classList.remove('mobile-nav-open');
+      $('.mobile-nav-overlay').hidden = true;
+      sinkronkanTombolMenu(!$('#app').classList.contains('sidebar-hidden'));
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      tutupMenuMobile();
+      tutupUserMenu();
+    }
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#userMenu')) tutupUserMenu();
+  });
   call('getIdentitasPublik').then(terapkanIdentitas).catch(() => {});
   $('#p').addEventListener('keydown', e => { if (e.key === 'Enter') masuk(); });
   $('#u').addEventListener('keydown', e => { if (e.key === 'Enter') $('#p').focus(); });
