@@ -62,9 +62,11 @@ aside{width:240px;background:var(--sidebar);color:#CBD5E1;padding:20px 12px;disp
 .brand-text{white-space:nowrap}
 .logo{width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:none;overflow:hidden}
 .logo img{width:100%;height:100%;object-fit:cover}
-.side-toggle{width:28px;height:28px;border-radius:8px;border:0;background:var(--sidebar-hover);color:var(--sidebar-muted);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
-.side-toggle:hover{color:#fff}
-.side-toggle svg{transition:transform 200ms}
+.side-toggle{position:relative;width:36px;height:36px;border:1px solid rgba(148,163,184,.2);border-radius:11px;background:linear-gradient(145deg,rgba(148,163,184,.14),rgba(148,163,184,.06));color:#CBD5E1;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;box-shadow:0 3px 10px rgba(0,0,0,.14);transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease}
+.side-toggle:hover{color:#fff;background:rgba(148,163,184,.22);border-color:rgba(191,219,254,.38);box-shadow:0 5px 14px rgba(0,0,0,.2);transform:translateY(-1px)}
+.side-toggle:active{transform:translateY(0) scale(.96)}
+.side-toggle:focus-visible{outline:2px solid #93C5FD;outline-offset:3px}
+.side-toggle svg{transition:transform 240ms cubic-bezier(.2,0,0,1)}
 .menu{display:flex;flex-direction:column;gap:2px;margin-bottom:auto}
 .menu button{display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:8px;cursor:pointer;white-space:nowrap;transition:background-color 100ms ease-out}
 .menu button:hover{background:var(--sidebar-hover);color:#fff}
@@ -681,6 +683,32 @@ table{font-size:13px}
   }
 }
 
+/* Transisi welcome -> aplikasi, hanya aktif saat startup login di desktop. */
+#app.auth-enter-pending {
+  opacity:0;
+  pointer-events:none;
+}
+
+.auth-welcome-flight {
+  position:fixed!important;
+  z-index:20;
+  margin:0!important;
+  box-sizing:border-box;
+  pointer-events:none!important;
+  transform-origin:top left;
+  overflow:hidden;
+  will-change:left,top,width,height,border-radius;
+}
+
+.auth-welcome-flight .login-visual-content {
+  will-change:opacity,transform;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  #app.auth-enter-pending {opacity:1;pointer-events:auto}
+  .auth-welcome-flight {display:none!important}
+}
+
 .login-password-wrap {
   position:relative;
   display:flex;
@@ -798,7 +826,7 @@ table{font-size:13px}
   <aside id="sidebar">
     <div class="side-head">
       <div class="brand"><span class="logo" id="logoToko">T</span><span class="brand-text" id="namaToko">Tokoku</span></div>
-      <button class="side-toggle" onclick="toggleSidebar()" aria-label="Lipat atau buka sidebar" title="Lipat atau buka sidebar">
+      <button class="side-toggle" onclick="toggleSidebar()" aria-controls="sidebar" aria-expanded="true" aria-label="Ciutkan sidebar" title="Ciutkan sidebar">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
       </button>
     </div>
@@ -863,6 +891,7 @@ let ME = JSON.parse(localStorage.getItem('tokoku_me') || 'null');
 let PROFIL = null, LOGO_BARU = null, FOTO_BARU = null;
 let TOKO = null, CART = [], HASIL = [], KASIR_PELANGGAN = null, KASIR_HITUNG = {}, SHIFT = null;
 let PRODUK = [], FILTER_PRODUK = 'semua';
+let MULAI_PROMISE = null, LOGIN_SEDANG = false;
 
 const ROLE = { admin: 'Admin', kasir: 'Kasir', supervisor: 'Supervisor', pemilik: 'Pemilik' };
 const IKON = {
@@ -880,19 +909,19 @@ const IKON = {
   users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
 };
 const MENU = [
-  { id: 'dashboard', label: 'Dashboard', ikon: 'dashboard', roles: ['admin','kasir','supervisor','pemilik'] },
+  { id: 'dashboard', label: 'Dashboard', ikon: 'dashboard', grup: 'Utama', roles: ['admin','kasir','supervisor','pemilik'] },
 
-  { id: 'kasir', label: 'Kasir (POS)', ikon: 'kasir', grup: 'Penjualan', roles: ['admin','kasir','supervisor'] },
-  { id: 'riwayat', label: 'Riwayat Transaksi', ikon: 'laporan', grup: 'Penjualan', roles: ['admin','kasir','supervisor','pemilik'] },
-  { id: 'pelanggan', label: 'Pelanggan & Poin', ikon: 'pelanggan', grup: 'Penjualan', roles: ['admin','kasir','supervisor'] },
+  { id: 'kasir', label: 'Kasir (POS)', ikon: 'kasir', grup: 'Transaksi', roles: ['admin','kasir','supervisor'] },
+  { id: 'riwayat', label: 'Riwayat Transaksi', ikon: 'laporan', grup: 'Transaksi', roles: ['admin','kasir','supervisor','pemilik'] },
+  { id: 'pembelian', label: 'Pembelian', ikon: 'pembelian', grup: 'Transaksi', roles: ['admin','supervisor'] },
+  { id: 'mutasi', label: 'Mutasi & Opname', ikon: 'mutasi', grup: 'Transaksi', roles: ['admin','supervisor','pemilik'] },
 
-  { id: 'produk', label: 'Produk & Batch', ikon: 'produk', grup: 'Barang', roles: ['admin','kasir','supervisor'] },
-  { id: 'pembelian', label: 'Pembelian', ikon: 'pembelian', grup: 'Barang', roles: ['admin','supervisor'] },
-  { id: 'supplier', label: 'Supplier', ikon: 'supplier', grup: 'Barang', roles: ['admin'] },
+  { id: 'produk', label: 'Produk & Batch', ikon: 'produk', grup: 'Master Data', roles: ['admin','kasir','supervisor'] },
+  { id: 'pelanggan', label: 'Pelanggan & Poin', ikon: 'pelanggan', grup: 'Master Data', roles: ['admin','kasir','supervisor'] },
+  { id: 'supplier', label: 'Supplier', ikon: 'supplier', grup: 'Master Data', roles: ['admin'] },
+  { id: 'promo', label: 'Promo & Diskon', ikon: 'promo', grup: 'Master Data', roles: ['admin'] },
 
-  { id: 'mutasi', label: 'Mutasi & Opname', ikon: 'mutasi', grup: 'Lain-lain', roles: ['admin','supervisor','pemilik'] },
-  { id: 'promo', label: 'Promo & Diskon', ikon: 'promo', roles: ['admin'] },
-  { id: 'laporan', label: 'Laporan', ikon: 'laporan', roles: ['admin','supervisor','pemilik'] },
+  { id: 'laporan', label: 'Laporan', ikon: 'laporan', grup: 'Laporan', roles: ['admin','supervisor','pemilik'] },
 
   { id: 'users', label: 'Kelola User', ikon: 'users', grup: 'Pengaturan', roles: ['admin'] },
   { id: 'pengaturan', label: 'Pengaturan', ikon: 'pengaturan', grup: 'Pengaturan', roles: ['admin'] }
@@ -944,13 +973,23 @@ function closeModal() { $('#modal').style.display = 'none'; }
 
 /* ---------- login & shell ---------- */
 async function masuk() {
+  if (LOGIN_SEDANG) return;
+  LOGIN_SEDANG = true;
+  const tombol = $('#login .login-submit');
+  tombol.disabled = true;
+  tombol.setAttribute('aria-busy', 'true');
   $('#err').textContent = '';
   try {
     const r = await call('login', $('#u').value.trim(), $('#p').value);
     ME = r.user;
     localStorage.setItem('tokoku_me', JSON.stringify(ME));
-    await mulai();
+    await mulai({ transisiWelcome: true });
   } catch (e) { $('#err').textContent = e.message; }
+  finally {
+    LOGIN_SEDANG = false;
+    tombol.disabled = false;
+    tombol.removeAttribute('aria-busy');
+  }
 }
 
 function paksaKeluar() {
@@ -976,31 +1015,123 @@ function renderMenu(boleh) {
   });
   $('#menu').innerHTML = html;
 }
-async function mulai() {
-  try {
-    TOKO = await api('getPengaturan');
-    PROFIL = await api('getProfil');
-  } catch (e) { paksaKeluar(); return; }
-  if (PROFIL.wajib_ganti) return bukaGantiPassword(true);
-  $('#login').classList.add('hidden');
-  $('#app').classList.remove('hidden');
-  terapkanIdentitas(TOKO);
-  $('#namaMe').textContent = PROFIL.nama;
-  $('#roleMe').textContent = ROLE[PROFIL.role] || PROFIL.role;
-  terapkanAvatar();
-  const boleh = MENU.filter(m => m.roles.includes(PROFIL.role));
-  renderMenu(boleh);
-  go(boleh[0].id);
+function mulai(opsi = {}) {
+  if (MULAI_PROMISE) return MULAI_PROMISE;
+
+  MULAI_PROMISE = (async () => {
+    try {
+      TOKO = await api('getPengaturan');
+      PROFIL = await api('getProfil');
+    } catch (e) { paksaKeluar(); return false; }
+
+    if (PROFIL.wajib_ganti) {
+      bukaGantiPassword(true);
+      return false;
+    }
+
+    const login = $('#login');
+    const app = $('#app');
+    const bisaTransisi = Boolean(
+      opsi.transisiWelcome &&
+      !login.classList.contains('hidden') &&
+      window.matchMedia && window.matchMedia('(min-width:901px) and (prefers-reduced-motion: no-preference)').matches &&
+      typeof Element.prototype.animate === 'function' &&
+      login.querySelector('.login-visual') && $('#sidebar')
+    );
+
+    app.classList.remove('hidden');
+    if (bisaTransisi) app.classList.add('auth-enter-pending');
+    else login.classList.add('hidden');
+
+    terapkanIdentitas(TOKO);
+    $('#namaMe').textContent = PROFIL.nama;
+    $('#roleMe').textContent = ROLE[PROFIL.role] || PROFIL.role;
+    terapkanAvatar();
+    const boleh = MENU.filter(m => m.roles.includes(PROFIL.role));
+    renderMenu(boleh);
+
+    // Hanya startup login menunggu render halaman pertamanya.
+    await go(boleh[0].id, true);
+
+    // API dapat memaksa keluar saat render awal; jangan hidupkan kembali shell.
+    if (app.classList.contains('hidden')) {
+      app.classList.remove('auth-enter-pending');
+      return false;
+    }
+
+    if (bisaTransisi) {
+      const berhasil = await transisiWelcomeKeSidebar();
+      if (!berhasil) {
+        login.classList.add('hidden');
+        app.classList.remove('auth-enter-pending');
+      }
+    }
+
+    return true;
+  })().finally(() => { MULAI_PROMISE = null; });
+
+  return MULAI_PROMISE;
 }
 
-function go(id) {
+function go(id, tungguRender = false) {
   tutupMenuMobile();
   document.querySelectorAll('.menu button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
   $('#judul').textContent = JUDUL[id];
   $('#sub').textContent = '';
   $('#aksi').innerHTML = '';
   $('#view').innerHTML = '<p class="muted">Memuat…</p>';
-  VIEW[id]().catch(e => { $('#view').innerHTML = `<div class="card bad">${esc(e.message)}</div>`; });
+  const render = VIEW[id]().catch(e => { $('#view').innerHTML = `<div class="card bad">${esc(e.message)}</div>`; });
+  if (tungguRender) return render;
+}
+
+async function transisiWelcomeKeSidebar() {
+  const login = $('#login');
+  const app = $('#app');
+  const panel = login && login.querySelector('.login-visual');
+  const sidebar = $('#sidebar');
+  if (!panel || !sidebar || typeof Element.prototype.animate !== 'function') return false;
+
+  let salinan = null, animasiPanel = null, animasiApp = null, animasiIsi = null;
+  try {
+    const awal = panel.getBoundingClientRect();
+    const tujuan = sidebar.getBoundingClientRect();
+    if (!awal.width || !awal.height || !tujuan.width || !tujuan.height) return false;
+
+    salinan = panel.cloneNode(true);
+    salinan.classList.add('auth-welcome-flight');
+    salinan.setAttribute('aria-hidden', 'true');
+    Object.assign(salinan.style, {
+      left: `${awal.left}px`, top: `${awal.top}px`,
+      width: `${awal.width}px`, height: `${awal.height}px`
+    });
+    document.body.appendChild(salinan);
+
+    login.classList.add('hidden');
+    animasiPanel = salinan.animate([
+      { left: `${awal.left}px`, top: `${awal.top}px`, width: `${awal.width}px`, height: `${awal.height}px`, borderRadius: '0px' },
+      { left: `${tujuan.left}px`, top: `${tujuan.top}px`, width: `${tujuan.width}px`, height: `${tujuan.height}px`, borderRadius: '0px' }
+    ], { duration: 420, easing: 'cubic-bezier(.22,.8,.25,1)', fill: 'both' });
+    animasiApp = app.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 420, easing: 'ease-out', fill: 'both'
+    });
+    const isi = salinan.querySelector('.login-visual-content');
+    if (isi) animasiIsi = isi.animate([
+      { opacity: 1, transform: 'translateX(0)' },
+      { opacity: 0, transform: 'translateX(-8px)' }
+    ], { duration: 230, delay: 120, easing: 'ease-in', fill: 'both' });
+
+    await Promise.all([animasiPanel.finished, animasiApp.finished, ...(animasiIsi ? [animasiIsi.finished] : [])]);
+    return true;
+  } catch (e) {
+    return false;
+  } finally {
+    if (salinan) salinan.remove();
+    if (animasiPanel) animasiPanel.cancel();
+    if (animasiIsi) animasiIsi.cancel();
+    if (animasiApp) animasiApp.cancel();
+    login.classList.add('hidden');
+    app.classList.remove('auth-enter-pending');
+  }
 }
 
 /* ---------- dashboard ---------- */
@@ -3135,7 +3266,7 @@ async function simpanGantiPassword(paksa) {
     await api('gantiPassword', lama, baru);
     closeModal();
     toast('Password berhasil diganti.');
-    if (paksa) mulai();
+    if (paksa) await mulai({ transisiWelcome: true });
   } catch (e) { toast(e.message); }
 }
 
@@ -3223,12 +3354,24 @@ function terapkanTampilan() {
   const gelap = localStorage.getItem('tokoku_tema') === 'gelap';
   document.documentElement.dataset.theme = gelap ? 'dark' : 'light';
   $('#lblTema').textContent = gelap ? 'Mode terang' : 'Mode gelap';
-  $('#app').classList.toggle('collapsed', localStorage.getItem('tokoku_sidebar') === 'lipat');
+  const lipat = localStorage.getItem('tokoku_sidebar') === 'lipat';
+  $('#app').classList.toggle('collapsed', lipat);
+  sinkronkanTombolSidebar(lipat);
+}
+
+function sinkronkanTombolSidebar(lipat) {
+  const tombol = $('.side-toggle');
+  if (!tombol) return;
+  const label = lipat ? 'Perluas sidebar' : 'Ciutkan sidebar';
+  tombol.setAttribute('aria-expanded', String(!lipat));
+  tombol.setAttribute('aria-label', label);
+  tombol.title = label;
 }
 
 function toggleSidebar() {
   const lipat = $('#app').classList.toggle('collapsed');
   localStorage.setItem('tokoku_sidebar', lipat ? 'lipat' : 'buka');
+  sinkronkanTombolSidebar(lipat);
 }
 
 function toggleMenuMobile() {
