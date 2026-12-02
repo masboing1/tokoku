@@ -200,11 +200,14 @@ tbody tr:hover{background:var(--surface-low)}
 .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;background:none;color:var(--mute);cursor:pointer;border-radius:6px;display:flex;align-items:center;justify-content:center}
 .eye:hover{background:var(--surface-high);color:var(--ink)}
 @media (max-width:1024px){.set-grid{grid-template-columns:1fr}}
+@page{margin:0}
 @media print{
   body *{visibility:hidden}
   #modal,#modal *{visibility:visible}
   #modal{position:absolute;inset:0;background:#fff}
-  #modal .box{box-shadow:none;border:0;max-height:none;width:100%}
+  #modal .box{box-shadow:none;border:0;max-height:none;width:100%;padding:0;box-sizing:border-box;overflow:visible}
+  #modal .struk-58{width:58mm;max-width:100%;margin-inline:auto;box-sizing:border-box}
+  #modal .struk-80{width:80mm;max-width:100%;margin-inline:auto;box-sizing:border-box}
   #modal .row-end{display:none}
 }
 @media (max-width:1024px){.kasir-grid,.grid2{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:1fr}}

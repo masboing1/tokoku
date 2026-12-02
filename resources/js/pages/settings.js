@@ -61,6 +61,23 @@ export function halPengaturan() {
 
       <section class="set-card">
         <div class="set-head">
+          <h3>Ukuran struk</h3>
+          <p>Atur lebar cetak struk untuk transaksi baru dan cetak ulang.</p>
+        </div>
+        <div class="set-body">
+          <label class="f">Lebar kertas struk
+            <select id="ukuranStruk">
+              <option value="58" ${runtime.TOKO.ukuran_struk_mm === 58 ? 'selected' : ''}>58 mm</option>
+              <option value="80" ${runtime.TOKO.ukuran_struk_mm === 80 ? 'selected' : ''}>80 mm</option>
+            </select>
+          </label>
+          <span class="hint">Pilih sesuai lebar kertas printer thermal yang digunakan.</span>
+        </div>
+        <div class="set-foot"><button class="btn pri" ${actionAttributes("click", [["simpanUkuranStruk",[]]])}>Simpan ukuran struk</button></div>
+      </section>
+
+      <section class="set-card">
+        <div class="set-head">
           <h3>Poin pelanggan</h3>
           <p>Aturan perolehan dan penukaran poin saat transaksi.</p>
         </div>
@@ -97,6 +114,16 @@ export async function simpanAturan() {
       peringatan_kedaluwarsa_hari: runtime.num(runtime.$('#aPeringatan').value)
     });
     runtime.toast('Aturan transaksi disimpan.');
+    halPengaturan();
+  } catch (e) { runtime.toast(e.message); }
+}
+
+export async function simpanUkuranStruk() {
+  try {
+    runtime.TOKO = await runtime.api('simpanPengaturan', {
+      ukuran_struk_mm: runtime.$('#ukuranStruk').value
+    });
+    runtime.toast('Ukuran struk disimpan.');
     halPengaturan();
   } catch (e) { runtime.toast(e.message); }
 }

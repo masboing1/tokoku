@@ -92,7 +92,8 @@ export async function bukaDetailTransaksi(no) {
   try {
     const d = await runtime.api('getDetailTransaksi', no);
     const bisaVoid = runtime.ME.role === 'supervisor' && d.status === 'selesai';
-    runtime.openModal(`<div class="struk">
+    const lebarStruk = runtime.TOKO.ukuran_struk_mm === 58 ? 58 : 80;
+    runtime.openModal(`<div class="struk struk-${lebarStruk}">
       <div class="center"><b>${runtime.esc(runtime.TOKO.nama_toko)}</b>
         <div class="muted small">${runtime.esc(d.no_struk)}</div>
         <div class="muted small">${runtime.esc(d.waktu)} · ${runtime.esc(d.kasir)}</div>

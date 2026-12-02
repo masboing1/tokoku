@@ -615,7 +615,8 @@ export function sinkronKeranjang(terbaru) {
 
 export function tampilkanStruk(r, metode, rincian) {
   const potong = n => (n ? '−Rp' + runtime.fmt(n) : '');
-  runtime.openModal(`<div class="struk">
+  const lebarStruk = runtime.TOKO.ukuran_struk_mm === 58 ? 58 : 80;
+  runtime.openModal(`<div class="struk struk-${lebarStruk}">
     <div class="center"><b>${runtime.esc(runtime.TOKO.nama_toko)}</b>
       <div class="muted small">${runtime.esc(r.no_struk)}</div>
       ${rincian.pelanggan ? `<div class="muted small">Pelanggan: ${runtime.esc(rincian.pelanggan)}</div>` : ''}

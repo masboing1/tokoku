@@ -50,12 +50,23 @@ class PengaturanController extends Controller
             throw new \RuntimeException('Gaya kasir harus grid atau form.');
         }
 
-        return DB::transaction(function () use ($user, $data, $angka) {
+        $ukuranStruk = null;
+        if (array_key_exists('ukuran_struk_mm', $data)) {
+            if (! in_array($data['ukuran_struk_mm'], [58, 80, '58', '80'], true)) {
+                throw new \RuntimeException('Ukuran struk harus 58 mm atau 80 mm.');
+            }
+            $ukuranStruk = (string) $data['ukuran_struk_mm'];
+        }
+
+        return DB::transaction(function () use ($user, $data, $angka, $ukuranStruk) {
             if (array_key_exists('nama_toko', $data)) {
                 $this->setPengaturan('nama_toko', trim((string) $data['nama_toko']));
             }
             if (array_key_exists('gaya_kasir', $data)) {
                 $this->setPengaturan('gaya_kasir', (string) $data['gaya_kasir']);
+            }
+            if ($ukuranStruk !== null) {
+                $this->setPengaturan('ukuran_struk_mm', $ukuranStruk);
             }
             foreach ($angka as $k => $v) {
                 $this->setPengaturan($k, $v);
@@ -92,11 +103,15 @@ class PengaturanController extends Controller
     {
         $p = DB::table('pengaturan')->pluck('nilai', 'kunci');
         $angka = fn ($k, $def) => (int) ($p[$k] ?? $def) ?: $def;
+        $ukuranStruk = in_array($p['ukuran_struk_mm'] ?? null, ['58', '80'], true)
+            ? (int) $p['ukuran_struk_mm']
+            : 80;
 
         return [
             'nama_toko' => ($p['nama_toko'] ?? '') ?: 'Tokoku',
             'logo_url' => (string) ($p['logo_url'] ?? ''),
             'gaya_kasir' => ($p['gaya_kasir'] ?? 'form') === 'grid' ? 'grid' : 'form',
+            'ukuran_struk_mm' => $ukuranStruk,
             'peringatan_hari' => $angka('peringatan_kedaluwarsa_hari', 7),
             'poin_per_rupiah' => $angka('poin_per_rupiah', 10000),
             'poin_minimal' => $angka('poin_minimal_tukar', 100),
