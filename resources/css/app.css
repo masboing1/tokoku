@@ -169,6 +169,14 @@ tbody tr:hover{background:var(--surface-low)}
 .struk .row{padding:2px 0}
 .struk .center{text-align:center}
 .grid-produk{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.grid-produk-search{margin-top:12px;max-width:440px}
+.grid-kategori-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 7px;scrollbar-width:thin}
+.grid-kategori-tabs .btn{flex:none}
+.grid-kategori-count{margin-left:3px;opacity:.72;font-size:11px}
+.grid-produk-list{display:flex;flex-direction:column;gap:18px}
+.grid-kategori-section{min-width:0}
+.grid-kategori-heading{display:flex;align-items:center;gap:9px;margin:0 0 9px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:14px}
+.grid-kategori-heading span{color:var(--mute);font:500 11px 'Instrument Sans',system-ui,sans-serif}
 .kartu-produk{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:10px;min-height:96px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;transition:background-color 100ms ease-out,border-color 100ms ease-out}
 .kartu-produk:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent)}
 .kartu-produk:disabled{opacity:.5;cursor:not-allowed}

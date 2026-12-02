@@ -9,6 +9,8 @@ let metodePembayaran = 'Tunai';
 let permintaanPembayaran = null;
 let pembayaranSedang = false;
 let produkGrid = [];
+let filterGridQuery = '';
+let filterGridKategori = 'semua';
 let promoTerpilih = null;
 let promoPermintaan = 0;
 let promoGagal = false;
@@ -20,6 +22,8 @@ export async function halKasir() {
     runtime.TOKO.gaya_kasir === 'grid' ? runtime.api('listProdukKasir') : Promise.resolve([])
   ]);
   produkGrid = daftar;
+  filterGridQuery = '';
+  filterGridKategori = 'semua';
   shiftAktif = sh;
   resetKasir();
 
@@ -143,7 +147,10 @@ export function bagianProdukKasir() {
   if (runtime.TOKO.gaya_kasir === 'grid') {
     return `<section class="card">
       <div class="row"><b>Pilih produk</b><span class="muted small">Klik kartu untuk menambah ke keranjang</span></div>
-      <div id="gridProduk" class="grid-produk gap-top"></div>
+      <label class="f grid-produk-search" for="cariGridProduk">Cari produk<input id="cariGridProduk" type="search" autocomplete="off" placeholder="Cari nama atau barcode" ${actionAttributes("input", [["filterGridProduk",['@element']]])}></label>
+      <div id="kategoriGrid" class="grid-kategori-tabs" aria-label="Filter kategori"></div>
+      <div id="jumlahGridProduk" class="muted small"></div>
+      <div id="gridProduk" class="grid-produk-list gap-top"></div>
       <div id="peringatan" class="gap-top"></div>
     </section>`;
   }
@@ -162,18 +169,72 @@ export function gambarGridProduk() {
   const box = runtime.$('#gridProduk');
   if (!box) return;
   if (!produkGrid.length) { box.innerHTML = '<p class="muted">Belum ada produk aktif.</p>'; return; }
-  box.innerHTML = produkGrid.map((p, i) => {
-    const habis = p.stok <= 0;
-    const dekat = p.ada_kedaluwarsa && p.sisa_hari !== null && p.sisa_hari >= 0 && p.sisa_hari <= runtime.TOKO.peringatan_hari;
-    const keterangan = habis
-      ? '<span class="bad">Habis</span>'
-      : 'Stok ' + runtime.fmtQty(p.stok) + (dekat ? ' · <span style="color:var(--warn)">Kedaluwarsa ' + (p.sisa_hari === 0 ? 'hari ini' : p.sisa_hari + ' hari') + '</span>' : '');
-    return `<button type="button" class="kartu-produk" ${habis ? 'disabled' : ''} ${actionAttributes("click", [["klikGrid",[i]]])}>
-      <span class="kp-nama">${runtime.esc(p.nama)}</span>
-      <span class="muted small">${keterangan}</span>
-      <span class="kp-harga">Rp${runtime.fmt(p.harga_jual)}<span class="muted small"> / ${runtime.esc(p.satuan)}</span></span>
-    </button>`;
-  }).join('');
+
+  const kategori = [...new Set(produkGrid.map(p => p.kategori || 'Tanpa kategori'))]
+    .sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
+  const filterKategori = runtime.$('#kategoriGrid');
+  if (filterKategori) {
+    filterKategori.innerHTML = [['semua', 'Semua', produkGrid.length], ...kategori.map(nama => [nama, nama, produkGrid.filter(p => (p.kategori || 'Tanpa kategori') === nama).length])]
+      .map(([key, label, jumlah]) => `<button type="button" class="btn sm ${filterGridKategori === key ? 'pri' : ''}" ${actionAttributes("click", [["setKategoriGrid",[key]]])}>${runtime.esc(label)} <span class="grid-kategori-count">${jumlah}</span></button>`)
+      .join('');
+  }
+
+  const query = filterGridQuery.trim().toLocaleLowerCase('id');
+  const list = produkGrid
+    .map((produk, index) => ({ produk, index }))
+    .filter(({ produk }) => {
+      const sesuaiKategori = filterGridKategori === 'semua'
+        || (produk.kategori || 'Tanpa kategori') === filterGridKategori;
+      const sesuaiQuery = query === ''
+        || produk.nama.toLocaleLowerCase('id').includes(query)
+        || String(produk.barcode).toLocaleLowerCase('id').includes(query);
+
+      return sesuaiKategori && sesuaiQuery;
+    })
+    .sort((a, b) => a.produk.nama.localeCompare(b.produk.nama, 'id', { sensitivity: 'base' }));
+
+  const jumlah = runtime.$('#jumlahGridProduk');
+  if (jumlah) jumlah.textContent = `${list.length} produk${query ? ` cocok dengan "${filterGridQuery.trim()}"` : ''}`;
+  if (!list.length) {
+    box.innerHTML = '<p class="muted">Tidak ada produk yang cocok dengan pencarian atau kategori ini.</p>';
+
+    return;
+  }
+
+  const kelompok = new Map();
+  for (const item of list) {
+    const namaKategori = item.produk.kategori || 'Tanpa kategori';
+    if (!kelompok.has(namaKategori)) kelompok.set(namaKategori, []);
+    kelompok.get(namaKategori).push(item);
+  }
+
+  box.innerHTML = [...kelompok.entries()].map(([namaKategori, produkKategori]) => `
+    <section class="grid-kategori-section">
+      <h3 class="grid-kategori-heading">${runtime.esc(namaKategori)} <span>${produkKategori.length} produk</span></h3>
+      <div class="grid-produk">${produkKategori.map(({ produk: p, index: i }) => {
+        const habis = p.stok <= 0;
+        const dekat = p.ada_kedaluwarsa && p.sisa_hari !== null && p.sisa_hari >= 0 && p.sisa_hari <= runtime.TOKO.peringatan_hari;
+        const keterangan = habis
+          ? '<span class="bad">Habis</span>'
+          : 'Stok ' + runtime.fmtQty(p.stok) + (dekat ? ' - <span style="color:var(--warn)">Kedaluwarsa ' + (p.sisa_hari === 0 ? 'hari ini' : p.sisa_hari + ' hari') + '</span>' : '');
+
+        return `<button type="button" class="kartu-produk" ${habis ? 'disabled' : ''} ${actionAttributes("click", [["klikGrid",[i]]])}>
+          <span class="kp-nama">${runtime.esc(p.nama)}</span>
+          <span class="muted small">${keterangan}</span>
+          <span class="kp-harga">Rp${runtime.fmt(p.harga_jual)}<span class="muted small"> / ${runtime.esc(p.satuan)}</span></span>
+        </button>`;
+      }).join('')}</div>
+    </section>`).join('');
+}
+
+export function filterGridProduk(element) {
+  filterGridQuery = element.value;
+  gambarGridProduk();
+}
+
+export function setKategoriGrid(kategori) {
+  filterGridKategori = kategori;
+  gambarGridProduk();
 }
 
 export function klikGrid(i) {

@@ -1,6 +1,6 @@
 import { pasangKombo } from './core/autocomplete.js';
 import { toggleUserMenu, tutupUserMenu, terapkanTampilan, sinkronkanTombolMenu, toggleMenuMobile, tutupMenuMobile, toggleTema, togglePasswordLogin } from './core/shell.js';
-import { halKasir, bagianProdukKasir, gambarGridProduk, klikGrid, tambahKeranjang, ubahQtyDelta, hapusItem, kosongkanKeranjang, renderKeranjang, renderPeringatan, setMetode, setBayar, renderQuick, hitungKasir, cariPelangganUI, daftarPelangganKasir, simpanPelangganKasir, resetKasir, bayarUI, sinkronKeranjang, tampilkanStruk, bukaShiftUI, tutupShiftUI, toggleUangFisik, tutupShiftSimpan } from './pages/cashier.js';
+import { halKasir, bagianProdukKasir, gambarGridProduk, filterGridProduk, setKategoriGrid, klikGrid, tambahKeranjang, ubahQtyDelta, hapusItem, kosongkanKeranjang, renderKeranjang, renderPeringatan, setMetode, setBayar, renderQuick, hitungKasir, cariPelangganUI, daftarPelangganKasir, simpanPelangganKasir, resetKasir, bayarUI, sinkronKeranjang, tampilkanStruk, bukaShiftUI, tutupShiftUI, toggleUangFisik, tutupShiftSimpan } from './pages/cashier.js';
 import { halProduk, gantiTabProduk, isiProduk, filterProduk, gambarProduk, setFilterProduk, formProdukById, formProduk, simpanProdukUI, isiKategori, gambarKategori, formKategoriById, formKategori, simpanKategoriUI, konfirmasiHapusKategori, hapusKategoriUI } from './pages/products.js';
 import { halPembelian, muatRiwayatBeli, cariBeli, pilihBeli, tambahDariProduk, formProdukBaru, tambahBarisBaruUI, modalBaru, gambarBaris, hitungBeli, hapusBaris, ambilFormFaktur, simpanDraftUI, simpanBeliUI, lanjutDraft } from './pages/purchases.js';
 import { halMutasi, gantiTabMutasi, renderIsiMutasi, tabelMutasi, bukaOpname, kembaliOpname, renderEditorOpname, hitungSelisihOpname, kumpulFisik, simpanFisikOpnameUI, finalisasiOpnameUI, setujuiOpnameUI, formMulaiOpname, mulaiOpnameUI, formRusak, simpanRusakUI, muatBatchRusak } from './pages/inventory.js';
@@ -581,6 +581,7 @@ const ACTIONS = {
   formUserById,
   formVoid,
   fotoUserUI,
+  filterGridProduk,
   gantiTabMutasi,
   gantiTabProduk,
   go,
@@ -615,6 +616,7 @@ const ACTIONS = {
   rp,
   setBayar,
   setFilterProduk,
+  setKategoriGrid,
   setMetode,
   setujuiOpnameUI,
   simpanAturan,
@@ -706,6 +708,7 @@ Object.defineProperties(runtime, {
   'formUser': { get: () => formUser },
   'formUserById': { get: () => formUserById },
   'formVoid': { get: () => formVoid },
+  'filterGridProduk': { get: () => filterGridProduk },
   'FOTO_BARU': { get: () => FOTO_BARU, set: (value) => { FOTO_BARU = value; } },
   'FOTO_USER_ID': { get: () => FOTO_USER_ID, set: (value) => { FOTO_USER_ID = value; } },
   'fotoUserUI': { get: () => fotoUserUI },
@@ -823,6 +826,7 @@ Object.defineProperties(runtime, {
   'setBayar': { get: () => setBayar },
   'setFilterProduk': { get: () => setFilterProduk },
   'setMetode': { get: () => setMetode },
+  'setKategoriGrid': { get: () => setKategoriGrid },
   'setujuiOpnameUI': { get: () => setujuiOpnameUI },
   'SID': { get: () => SID, set: (value) => { SID = value; } },
   'simpanAturan': { get: () => simpanAturan },
