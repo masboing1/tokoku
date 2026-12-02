@@ -16,7 +16,6 @@ class Pengaturan
             'nama_toko' => ($p['nama_toko'] ?? '') ?: 'Tokoku',
             'logo_url' => (string) ($p['logo_url'] ?? ''),
             'gaya_kasir' => ($p['gaya_kasir'] ?? 'form') === 'grid' ? 'grid' : 'form',
-            'diskon_maks' => $angka('diskon_kasir_maks_persen', 25),
             'peringatan_hari' => $angka('peringatan_kedaluwarsa_hari', 7),
             'poin_per_rupiah' => $angka('poin_per_rupiah', 10000),
             'poin_minimal' => $angka('poin_minimal_tukar', 100),

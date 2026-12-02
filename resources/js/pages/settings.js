@@ -31,13 +31,9 @@ export function halPengaturan() {
       <section class="set-card">
         <div class="set-head">
           <h3>Aturan transaksi</h3>
-          <p>Batas diskon manual kasir dan peringatan kedaluwarsa.</p>
+          <p>Peringatan kedaluwarsa untuk produk di kasir.</p>
         </div>
         <div class="set-body">
-          <label class="f">Diskon manual maksimal untuk kasir (%)
-            <input id="aDiskon" inputmode="numeric" value="${runtime.TOKO.diskon_maks}">
-          </label>
-          <span class="hint">Diskon di atas batas ini harus disetujui supervisor.</span>
           <label class="f">Peringatan kedaluwarsa (hari sebelum tanggal)
             <input id="aPeringatan" inputmode="numeric" value="${runtime.TOKO.peringatan_hari}">
           </label>
@@ -98,7 +94,6 @@ export async function simpanGayaKasir() {
 export async function simpanAturan() {
   try {
     runtime.TOKO = await runtime.api('simpanPengaturan', {
-      diskon_kasir_maks_persen: runtime.num(runtime.$('#aDiskon').value),
       peringatan_kedaluwarsa_hari: runtime.num(runtime.$('#aPeringatan').value)
     });
     runtime.toast('Aturan transaksi disimpan.');

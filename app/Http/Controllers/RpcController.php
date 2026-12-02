@@ -70,7 +70,8 @@ class RpcController extends Controller
         // Promo
         'listPromo' => [PromoController::class, 'listPromo'],
         'simpanPromo' => [PromoController::class, 'simpanPromo'],
-        'cekPromo' => [PromoController::class, 'cekPromo'],
+        'hapusPromo' => [PromoController::class, 'hapusPromo'],
+        'hitungPromoOtomatis' => [PromoController::class, 'hitungPromoOtomatis'],
 
         // Kasir
         'getShift' => [KasirController::class, 'getShift'],
@@ -106,7 +107,7 @@ class RpcController extends Controller
 
         if (! in_array($fn, self::PUBLIK, true)) {
             if (! Auth::check()) {
-                throw new AuthenticationException();
+                throw new AuthenticationException;
             }
 
             if (Auth::user()->wajib_ganti_password && ! in_array($fn, self::SAAT_WAJIB_GANTI, true)) {

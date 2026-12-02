@@ -1,12 +1,12 @@
 import { pasangKombo } from './core/autocomplete.js';
 import { toggleUserMenu, tutupUserMenu, terapkanTampilan, sinkronkanTombolMenu, toggleMenuMobile, tutupMenuMobile, toggleTema, togglePasswordLogin } from './core/shell.js';
-import { halKasir, bagianProdukKasir, gambarGridProduk, klikGrid, tambahKeranjang, ubahQtyDelta, hapusItem, kosongkanKeranjang, renderKeranjang, renderPeringatan, terapkanPromo, lepasPromo, setMetode, setBayar, renderQuick, hitungKasir, cariPelangganUI, daftarPelangganKasir, simpanPelangganKasir, resetKasir, bayarUI, sinkronKeranjang, tampilkanStruk, bukaShiftUI, tutupShiftUI, toggleUangFisik, tutupShiftSimpan } from './pages/cashier.js';
+import { halKasir, bagianProdukKasir, gambarGridProduk, klikGrid, tambahKeranjang, ubahQtyDelta, hapusItem, kosongkanKeranjang, renderKeranjang, renderPeringatan, setMetode, setBayar, renderQuick, hitungKasir, cariPelangganUI, daftarPelangganKasir, simpanPelangganKasir, resetKasir, bayarUI, sinkronKeranjang, tampilkanStruk, bukaShiftUI, tutupShiftUI, toggleUangFisik, tutupShiftSimpan } from './pages/cashier.js';
 import { halProduk, gantiTabProduk, isiProduk, filterProduk, gambarProduk, setFilterProduk, formProdukById, formProduk, simpanProdukUI, isiKategori, gambarKategori, formKategoriById, formKategori, simpanKategoriUI, konfirmasiHapusKategori, hapusKategoriUI } from './pages/products.js';
 import { halPembelian, muatRiwayatBeli, cariBeli, pilihBeli, tambahDariProduk, formProdukBaru, tambahBarisBaruUI, modalBaru, gambarBaris, hitungBeli, hapusBaris, ambilFormFaktur, simpanDraftUI, simpanBeliUI, lanjutDraft } from './pages/purchases.js';
 import { halMutasi, gantiTabMutasi, renderIsiMutasi, tabelMutasi, bukaOpname, kembaliOpname, renderEditorOpname, hitungSelisihOpname, kumpulFisik, simpanFisikOpnameUI, finalisasiOpnameUI, setujuiOpnameUI, formMulaiOpname, mulaiOpnameUI, formRusak, simpanRusakUI, muatBatchRusak } from './pages/inventory.js';
 import { halRiwayat, muatRiwayatShift, muatRiwayat, bukaDetailTransaksi, formVoid, voidUI } from './pages/sales-history.js';
 import { halLaporan, muatRingkasan, tabLaporan, laporanStok, laporanLaba, tampilkanLaba } from './pages/reports.js';
-import { halPromo, formPromoById, formPromo, opsiTarget, simpanPromoUI } from './pages/promotions.js';
+import { halPromo, formPromoById, formPromo, opsiTarget, simpanPromoUI, konfirmasiHapusPromo, hapusPromoUI } from './pages/promotions.js';
 import { halSupplier, formSupplierById, formSupplier, simpanSupplierUI } from './pages/suppliers.js';
 import { halPelanggan, cariPelangganList, formPelangganById, formPelanggan, simpanPelangganUI } from './pages/customers.js';
 import { halUsers, avatarUser, gambarUser, formUserById, formUser, simpanUserUI, resetPasswordUI, resetPasswordSimpan, konfirmasiStatusUser, ubahStatusUI, fotoUserUI, simpanFotoUserUI } from './pages/users.js';
@@ -241,7 +241,7 @@ const stepQty = s => STEP_QTY[s] || 1;
 
 
 
-// Setiap perubahan keranjang melepas promo, supaya potongan selalu dihitung ulang
+// Perubahan keranjang memicu pemeriksaan ulang promo otomatis.
 
 
 
@@ -587,6 +587,7 @@ const ACTIONS = {
   hapusBaris,
   hapusItem,
   hapusKategoriUI,
+  hapusPromoUI,
   hitungBeli,
   hitungKasir,
   hitungSelisihOpname,
@@ -594,10 +595,10 @@ const ACTIONS = {
   kembaliOpname,
   klikGrid,
   konfirmasiHapusKategori,
+  konfirmasiHapusPromo,
   konfirmasiStatusUser,
   kosongkanKeranjang,
   lanjutDraft,
-  lepasPromo,
   lihatSandi,
   masuk,
   muatBatchRusak,
@@ -637,7 +638,6 @@ const ACTIONS = {
   tabLaporan,
   tambahBarisBaruUI,
   tampilkanLaba,
-  terapkanPromo,
   toast,
   toggleMenuGroup,
   toggleMenuMobile,
@@ -735,6 +735,7 @@ Object.defineProperties(runtime, {
   'hapusBaris': { get: () => hapusBaris },
   'hapusItem': { get: () => hapusItem },
   'hapusKategoriUI': { get: () => hapusKategoriUI },
+  'hapusPromoUI': { get: () => hapusPromoUI },
   'hariIni': { get: () => hariIni },
   'HASIL_BELI': { get: () => HASIL_BELI, set: (value) => { HASIL_BELI = value; } },
   'hitungBeli': { get: () => hitungBeli },
@@ -761,6 +762,7 @@ Object.defineProperties(runtime, {
   'kembaliOpname': { get: () => kembaliOpname },
   'klikGrid': { get: () => klikGrid },
   'konfirmasiHapusKategori': { get: () => konfirmasiHapusKategori },
+  'konfirmasiHapusPromo': { get: () => konfirmasiHapusPromo },
   'konfirmasiStatusUser': { get: () => konfirmasiStatusUser },
   'kosongkanKeranjang': { get: () => kosongkanKeranjang },
   'kpi': { get: () => kpi },
@@ -769,7 +771,6 @@ Object.defineProperties(runtime, {
   'lanjutDraft': { get: () => lanjutDraft },
   'laporanLaba': { get: () => laporanLaba },
   'laporanStok': { get: () => laporanStok },
-  'lepasPromo': { get: () => lepasPromo },
   'lihatSandi': { get: () => lihatSandi },
   'LOGIN_SEDANG': { get: () => LOGIN_SEDANG, set: (value) => { LOGIN_SEDANG = value; } },
   'LOGO_BARU': { get: () => LOGO_BARU, set: (value) => { LOGO_BARU = value; } },
@@ -856,7 +857,6 @@ Object.defineProperties(runtime, {
   'tampilkanStruk': { get: () => tampilkanStruk },
   'terapkanAvatar': { get: () => terapkanAvatar },
   'terapkanIdentitas': { get: () => terapkanIdentitas },
-  'terapkanPromo': { get: () => terapkanPromo },
   'tglTampil': { get: () => tglTampil },
   'toast': { get: () => toast },
   'toggleUangFisik': { get: () => toggleUangFisik },

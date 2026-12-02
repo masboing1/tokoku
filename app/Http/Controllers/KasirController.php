@@ -234,15 +234,7 @@ class KasirController extends Controller
             throw new \RuntimeException('Keranjang masih kosong.');
         }
 
-        $diskonPersen = (float) ($d['diskon_persen'] ?? 0);
-        if ($diskonPersen < 0 || $diskonPersen > 100) {
-            throw new \RuntimeException('Diskon tidak valid.');
-        }
-        if ($diskonPersen > $cfg['diskon_maks'] && $s->role === 'kasir') {
-            throw new \RuntimeException('Diskon di atas '.$cfg['diskon_maks'].'% perlu persetujuan supervisor.');
-        }
-
-        return DB::transaction(function () use ($s, $cfg, $d, $items, $diskonPersen) {
+        return DB::transaction(function () use ($s, $cfg, $d, $items) {
             $waktu = now();
             $lines = [];
             $detail = [];
@@ -348,24 +340,24 @@ class KasirController extends Controller
                         'keterangan' => '',
                     ];
 
-                    $lines[] = ['id_produk' => $p->id_produk, 'kategori' => (string) $p->kategori, 'sub' => $sub];
+                    $lines[] = [
+                        'id_produk' => (string) $p->id_produk,
+                        'kategori' => (string) $p->kategori,
+                        'qty' => (float) $x['qty'],
+                        'sub' => $sub,
+                    ];
                     $sisaSb -= $x['qty'];
                 }
             }
 
             // Tahap 2: diskon, promo, poin, dan total
-            $diskonRp = (int) round($subtotal * $diskonPersen / 100);
-
-            $diskonPromo = 0;
-            $kodePromo = '';
-            if (! empty($d['kode_promo'])) {
-                $promo = Promo::berlaku((string) $d['kode_promo']);
-                $diskonPromo = Promo::hitungDiskon($promo, $lines, $subtotal);
-                if ($diskonPromo <= 0) {
-                    throw new \RuntimeException("Promo {$promo->kode} belum memenuhi syarat (minimal belanja atau barang sasaran).");
-                }
-                $kodePromo = (string) $promo->kode;
-            }
+            $promo = Promo::otomatis($lines, $subtotal);
+            $diskonPromoProduk = (int) ($promo['diskon_produk'] ?? 0);
+            $diskonPromo = (int) ($promo['diskon_struk'] ?? 0);
+            $kodePromo = (string) ($promo['kode'] ?? '');
+            $detail = $this->alokasikanDiskonPromoProduk($detail, $promo['diskon_per_produk'] ?? []);
+            $subtotal = max(0, $subtotal - $diskonPromoProduk);
+            $diskonRp = 0;
 
             $pelanggan = ! empty($d['hp']) ? Hp::cariPelanggan((string) $d['hp']) : null;
 
@@ -426,7 +418,8 @@ class KasirController extends Controller
                 'subtotal' => $subtotal,
                 'diskon' => $diskonRp,
                 'diskon_promo' => $diskonPromo,
-                'kode_promo' => $kodePromo ?: null,
+                'kode_promo' => $promo['promo_produk']['kode'] ?? null,
+                'kode_promo_struk' => $promo['promo_struk']['kode'] ?? null,
                 'poin_potongan' => $potonganPoin,
                 'total' => $total,
                 'bayar' => $bayar,
@@ -463,12 +456,60 @@ class KasirController extends Controller
 
             return [
                 'no_struk' => $noStruk,
+                'subtotal' => $subtotal,
                 'total' => $total,
                 'kembali' => $kembali,
                 'poin_didapat' => $poinDidapat,
                 'poin_saldo' => $poinSaldo,
+                'kode_promo' => $kodePromo,
+                'nama_promo' => (string) ($promo['promo_struk']['nama'] ?? ''),
+                'diskon_promo' => $diskonPromo,
+                'diskon_produk' => $diskonPromoProduk,
+                'diskon_per_produk' => $promo['diskon_per_produk'] ?? [],
             ];
         });
+    }
+
+    /**
+     * Terapkan diskon produk pada nilai subtotal detail transaksi sebelum transaksi disimpan.
+     *
+     * @param  array<int, array{id_produk: string, id_batch: ?string, qty: float, harga_jual: int, harga_modal: int, subtotal: int}>  $detail
+     * @param  array<string, int>  $diskonPerProduk
+     * @return array<int, array{id_produk: string, id_batch: ?string, qty: float, harga_jual: int, harga_modal: int, subtotal: int}>
+     */
+    private function alokasikanDiskonPromoProduk(array $detail, array $diskonPerProduk): array
+    {
+        foreach ($diskonPerProduk as $idProduk => $diskonProduk) {
+            $indeksDetail = [];
+            $subtotalProduk = 0;
+
+            foreach ($detail as $index => $baris) {
+                if ((string) $baris['id_produk'] !== (string) $idProduk) {
+                    continue;
+                }
+
+                $indeksDetail[] = $index;
+                $subtotalProduk += (int) $baris['subtotal'];
+            }
+
+            if ($subtotalProduk <= 0 || $indeksDetail === []) {
+                continue;
+            }
+
+            $sisaDiskon = min((int) $diskonProduk, $subtotalProduk);
+            $jumlahBaris = count($indeksDetail);
+            foreach ($indeksDetail as $urutan => $index) {
+                $subtotalBaris = (int) $detail[$index]['subtotal'];
+                $potongan = $urutan === $jumlahBaris - 1
+                    ? $sisaDiskon
+                    : (int) round($diskonProduk * $subtotalBaris / $subtotalProduk);
+                $potongan = min($potongan, $sisaDiskon, $subtotalBaris);
+                $detail[$index]['subtotal'] -= $potongan;
+                $sisaDiskon -= $potongan;
+            }
+        }
+
+        return $detail;
     }
 
     // Sama dengan nextNoStruk_ di Kode.gs. Nomor berurutan global, dikunci dengan baris pengaturan.

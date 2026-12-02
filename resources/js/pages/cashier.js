@@ -10,6 +10,8 @@ let permintaanPembayaran = null;
 let pembayaranSedang = false;
 let produkGrid = [];
 let promoTerpilih = null;
+let promoPermintaan = 0;
+let promoGagal = false;
 
 export async function halKasir() {
   const [sh, dash, daftar] = await Promise.all([
@@ -70,7 +72,7 @@ export async function halKasir() {
       <div class="col">
         <section class="card kasir-checkout">
           <div class="row checkout-head">
-            <b>Pelanggan &amp; Pembayaran</b>
+            <b>Pembayaran</b>
             <button class="link" ${actionAttributes("click", [["daftarPelangganKasir",[]]])}>+ Daftar Baru</button>
           </div>
           <div class="scan-row">
@@ -81,19 +83,10 @@ export async function halKasir() {
             <button class="btn" ${actionAttributes("click", [["cariPelangganUI",[]]])}>Cari</button>
           </div>
           <div id="infoPelanggan"></div>
-          <div class="scan-row checkout-promo">
-            <input id="kodePromo" class="mono" placeholder="Kode promo (opsional)" style="text-transform:uppercase">
-            <button class="btn" ${actionAttributes("click", [["terapkanPromo",[]]])}>Terapkan</button>
-          </div>
-          <div id="infoPromo"></div>
           <div class="checkout-summary">
             <div class="row"><span class="muted">Subtotal</span><b id="rSub">Rp0</b></div>
-            <div class="row"><span class="muted">Diskon Promo</span><span class="ok-text" id="rPromo">Rp0</span></div>
+            <div class="row"><span class="muted">Diskon Promo Struk</span><span class="ok-text" id="rPromo">Rp0</span></div>
             <div class="row"><span class="muted">Tukar Poin</span><span class="ok-text" id="rPoin">Rp0</span></div>
-            <div class="row">
-              <span class="muted">Diskon Kasir (maks ${runtime.TOKO.diskon_maks}%)</span>
-              <span class="inline"><input id="diskon" class="pct mono" inputmode="numeric" value="0" ${actionAttributes("input", [["hitungKasir",[]]])}>%</span>
-            </div>
             <div class="row total-row"><b>Total Bayar</b><span class="total" id="rTotal">Rp0</span></div>
           </div>
 
@@ -198,6 +191,7 @@ export function tambahKeranjang(p) {
   if (c) c.qty = baru;
   else cart.push({
     id_produk: p.id_produk, nama: p.nama, barcode: p.barcode, satuan: p.satuan,
+    kategori: p.kategori,
     harga_jual: p.harga_jual, stok: p.stok, sisa_hari: p.sisa_hari,
     ada_kedaluwarsa: p.ada_kedaluwarsa, qty: baru
   });
@@ -220,12 +214,13 @@ export function kosongkanKeranjang() { cart = []; renderKeranjang(); }
 export function renderKeranjang() {
   permintaanPembayaran = null;
   promoTerpilih = null;
-  if (runtime.$('#infoPromo')) runtime.$('#infoPromo').innerHTML = '';
+  promoGagal = false;
   runtime.$('#jumlahItem').textContent = cart.length;
   runtime.$('#keranjang').innerHTML = cart.length ? cart.map((c, i) => `<tr>
       <td>
         <div class="fw">${runtime.esc(c.nama)}</div>
-        <div class="muted small mono">${runtime.esc(c.barcode)} · Rp${runtime.fmt(c.harga_jual)} / ${runtime.esc(c.satuan)}</div>
+        <div class="ok-text small promo-produk" data-index="${i}" hidden></div>
+        <div class="muted small mono">${runtime.esc(c.barcode)} · <span data-harga-produk="${i}">Rp${runtime.fmt(c.harga_jual)}</span> / ${runtime.esc(c.satuan)}</div>
       </td>
       <td>
         <div class="qty">
@@ -234,12 +229,13 @@ export function renderKeranjang() {
           <button type="button" ${actionAttributes("click", [["ubahQtyDelta",[i, 1]]])} aria-label="Tambah">+</button>
         </div>
       </td>
-      <td class="r fw">Rp${runtime.fmt(Math.round(c.qty * c.harga_jual))}</td>
+      <td class="r fw"><span data-subtotal-produk="${i}">Rp${runtime.fmt(Math.round(c.qty * c.harga_jual))}</span></td>
       <td class="r"><button class="icon-btn danger" ${actionAttributes("click", [["hapusItem",[i]]])} aria-label="Hapus ${runtime.esc(c.nama)}">${runtime.svg(runtime.IKON_TONG, 16)}</button></td>
     </tr>`).join('')
     : '<tr><td colspan="4" class="muted" style="text-align:center;padding:24px">Keranjang kosong. Scan produk untuk mulai.</td></tr>';
   renderPeringatan();
   hitungKasir();
+  perbaruiPromoOtomatis();
 }
 
 export function renderPeringatan() {
@@ -250,26 +246,73 @@ export function renderPeringatan() {
     dekat.map(c => `<div class="alert warn-alert"><b>Peringatan FEFO:</b>&nbsp;${runtime.esc(c.nama)} kedaluwarsa ${c.sisa_hari === 0 ? 'hari ini' : c.sisa_hari + ' hari lagi'}. Penjualan tetap diizinkan.</div>`).join('');
 }
 
-export async function terapkanPromo() {
-  const kode = runtime.$('#kodePromo').value.trim();
-  if (!kode) return runtime.toast('Masukkan kode promo.');
-  if (!cart.length) return runtime.toast('Keranjang masih kosong.');
-  try {
-    const r = await runtime.api('cekPromo', kode, cart.map(c => ({ id_produk: c.id_produk, qty: c.qty })));
-    promoTerpilih = r;
-    runtime.$('#infoPromo').innerHTML = `<div class="infobox">
-      <div class="row"><div><div class="fw mono">${runtime.esc(r.kode)}</div><div class="muted small">${runtime.esc(r.nama)}</div></div>
-      <button class="link danger" ${actionAttributes("click", [["lepasPromo",[]]])}>Lepas</button></div>
-      <div class="ok-text fw">Potongan −Rp${runtime.fmt(r.diskon)}</div></div>`;
-    hitungKasir();
-  } catch (e) { runtime.toast(e.message); }
+function promoUntukProduk(produk) {
+  const promoProduk = promoTerpilih?.promo_produk;
+  if (!promoProduk) return false;
+  if (promoProduk.cakupan === 'produk') return promoProduk.target === produk.id_produk;
+  if (promoProduk.cakupan === 'kategori') return promoProduk.target === produk.kategori;
+
+  return false;
 }
 
-export function lepasPromo() {
-  promoTerpilih = null;
-  runtime.$('#infoPromo').innerHTML = '';
-  runtime.$('#kodePromo').value = '';
-  hitungKasir();
+function diskonBaris(produk) {
+  return promoUntukProduk(produk)
+    ? Number(promoTerpilih.diskon_per_produk?.[produk.id_produk] || 0)
+    : 0;
+}
+
+function tampilkanPromoOtomatis() {
+  document.querySelectorAll('#keranjang .promo-produk').forEach(label => {
+    const produk = cart[Number(label.dataset.index)];
+    const berlaku = produk && promoUntukProduk(produk);
+
+    label.hidden = !berlaku;
+    label.textContent = berlaku ? `Promo: ${promoTerpilih.promo_produk.nama} - hemat Rp${runtime.fmt(diskonBaris(produk))}` : '';
+    if (produk) {
+      const diskon = diskonBaris(produk);
+      const harga = document.querySelector(`[data-harga-produk="${label.dataset.index}"]`);
+      const subtotal = document.querySelector(`[data-subtotal-produk="${label.dataset.index}"]`);
+      harga.innerHTML = diskon
+        ? `<s>Rp${runtime.fmt(produk.harga_jual)}</s> <span class="ok-text">Rp${runtime.fmt(Math.max(0, Math.round((produk.qty * produk.harga_jual - diskon) / produk.qty)))}</span>`
+        : `Rp${runtime.fmt(produk.harga_jual)}`;
+      subtotal.innerHTML = diskon
+        ? `<s class="muted small">Rp${runtime.fmt(Math.round(produk.qty * produk.harga_jual))}</s><br><span class="ok-text">Rp${runtime.fmt(Math.round(produk.qty * produk.harga_jual) - diskon)}</span>`
+        : `Rp${runtime.fmt(Math.round(produk.qty * produk.harga_jual))}`;
+    }
+  });
+
+}
+
+async function perbaruiPromoOtomatis() {
+  const permintaan = ++promoPermintaan;
+  const promoSebelum = JSON.stringify(promoTerpilih);
+
+  if (!cart.length) {
+    promoTerpilih = null;
+    promoGagal = false;
+    tampilkanPromoOtomatis();
+    return promoSebelum !== JSON.stringify(promoTerpilih);
+  }
+
+  promoGagal = false;
+  try {
+    const promo = await runtime.api('hitungPromoOtomatis', cart.map(c => ({ id_produk: c.id_produk, qty: c.qty })));
+    if (permintaan !== promoPermintaan) return false;
+
+    promoTerpilih = promo.diskon > 0 ? promo : null;
+    promoGagal = false;
+    tampilkanPromoOtomatis();
+    hitungKasir();
+  } catch {
+    if (permintaan !== promoPermintaan) return false;
+
+    promoTerpilih = null;
+    promoGagal = true;
+    tampilkanPromoOtomatis();
+    hitungKasir();
+  }
+
+  return promoSebelum !== JSON.stringify(promoTerpilih);
 }
 
 export function setMetode(m) {
@@ -297,17 +340,17 @@ export function renderQuick(total) {
 }
 
 export function hitungKasir() {
-  const sub = cart.reduce((a, c) => a + Math.round(c.qty * c.harga_jual), 0);
-  const persen = runtime.dec(runtime.$('#diskon').value) || 0;
-  const dsk = Math.round(sub * persen / 100);
-  const promo = promoTerpilih ? promoTerpilih.diskon : 0;
+  const subtotalKotor = cart.reduce((a, c) => a + Math.round(c.qty * c.harga_jual), 0);
+  const diskonPromoProduk = promoTerpilih?.diskon_produk || 0;
+  const diskonPromoStruk = promoTerpilih?.diskon_struk || 0;
+  const subtotal = Math.max(0, subtotalKotor - diskonPromoProduk);
   const tk = runtime.$('#tukar');
   let tukarPoin = 0, potongan = 0;
   if (tk && tk.checked && pelangganKasir && pelangganKasir.bisa_tukar) {
     tukarPoin = Math.floor(pelangganKasir.poin / runtime.TOKO.poin_minimal) * runtime.TOKO.poin_minimal;
     potongan = tukarPoin * runtime.TOKO.nilai_poin;
   }
-  const total = Math.max(0, sub - dsk - promo - potongan);
+  const total = Math.max(0, subtotal - diskonPromoStruk - potongan);
 
   const bayarEl = runtime.$('#bayar');
   if (metodePembayaran !== 'Tunai') { bayarEl.value = runtime.fmt(total); bayarEl.disabled = true; }
@@ -317,8 +360,8 @@ export function hitungKasir() {
   const dapat = runtime.$('#hp') && runtime.$('#hp').value.trim() ? Math.floor(total / (runtime.TOKO.poin_per_rupiah || 10000)) : 0;
   hitungPembayaran = { tukarPoin, total };
 
-  runtime.$('#rSub').textContent = 'Rp' + runtime.fmt(sub);
-  runtime.$('#rPromo').textContent = promo ? '−Rp' + runtime.fmt(promo) : 'Rp0';
+  runtime.$('#rSub').textContent = 'Rp' + runtime.fmt(subtotal);
+  runtime.$('#rPromo').textContent = diskonPromoStruk ? '−Rp' + runtime.fmt(diskonPromoStruk) : 'Rp0';
   runtime.$('#rPoin').textContent = potongan ? '−Rp' + runtime.fmt(potongan) : 'Rp0';
   runtime.$('#rTotal').textContent = 'Rp' + runtime.fmt(total);
   if (metodePembayaran === 'Tunai' && bayarEl.value && bayar < total) {
@@ -383,8 +426,10 @@ export async function simpanPelangganKasir() {
 }
 
 export function resetKasir() {
+  promoPermintaan++;
   cart = [];
   promoTerpilih = null;
+  promoGagal = false;
   pelangganKasir = null;
   hitungPembayaran = {};
   permintaanPembayaran = null;
@@ -402,6 +447,14 @@ export async function bayarUI() {
   tombol.textContent = 'Memproses…';
 
   try {
+    const promoBerubah = await perbaruiPromoOtomatis();
+    if (promoGagal) {
+      return runtime.toast('Promo otomatis belum dapat diperiksa. Coba lagi sebelum menyimpan transaksi.');
+    }
+    if (promoBerubah) {
+      return runtime.toast('Promo keranjang diperbarui. Periksa kembali total pembayaran.');
+    }
+
     // Cek harga dan stok terbaru sebelum pembayaran
     const terbaru = await runtime.api('segarkanKeranjang', cart.map(c => c.id_produk));
     if (sinkronKeranjang(terbaru)) {
@@ -416,16 +469,18 @@ export async function bayarUI() {
     const metodeDipakai = metodePembayaran;
 
     // Salinan rincian untuk struk, diambil sebelum keranjang dikosongkan
-    const subtotal = cart.reduce((a, c) => a + Math.round(c.qty * c.harga_jual), 0);
+    const subtotalKotor = cart.reduce((a, c) => a + Math.round(c.qty * c.harga_jual), 0);
     const rincian = {
       items: cart.map(c => ({
-        nama: c.nama, satuan: c.satuan, qty: c.qty,
-        harga: c.harga_jual, subtotal: Math.round(c.qty * c.harga_jual)
+        id_produk: c.id_produk, nama: c.nama, satuan: c.satuan, qty: c.qty,
+        harga: c.harga_jual,
+        hargaPromo: Math.round((Math.round(c.qty * c.harga_jual) - diskonBaris(c)) / c.qty),
+        diskonItem: diskonBaris(c),
+        subtotal: Math.round(c.qty * c.harga_jual) - diskonBaris(c)
       })),
-      subtotal: subtotal,
-      diskonKasir: Math.round(subtotal * runtime.dec(runtime.$('#diskon').value) / 100),
-      diskonPromo: promoTerpilih ? promoTerpilih.diskon : 0,
-      kodePromo: promoTerpilih ? promoTerpilih.kode : '',
+      subtotal: Math.max(0, subtotalKotor - (promoTerpilih?.diskon_produk || 0)),
+      diskonPromo: promoTerpilih?.diskon_struk || 0,
+      namaPromo: promoTerpilih?.promo_struk?.nama || '',
       poinDipakai: tukar,
       potonganPoin: tukar * runtime.TOKO.nilai_poin,
       pelanggan: pelangganKasir ? pelangganKasir.nama : ''
@@ -437,10 +492,22 @@ export async function bayarUI() {
       hp: runtime.$('#hp').value.trim(),
       metode: metodeDipakai,
       bayar: runtime.num(runtime.$('#bayar').value),
-      diskon_persen: runtime.dec(runtime.$('#diskon').value),
-      tukar_poin: tukar,
-      kode_promo: promoTerpilih ? promoTerpilih.kode : ''
+      tukar_poin: tukar
     });
+    rincian.items = rincian.items.map(item => {
+      const diskonItem = Number(r.diskon_per_produk?.[item.id_produk] || 0);
+      const subtotalItem = Math.round(item.qty * item.harga) - diskonItem;
+
+      return {
+        ...item,
+        hargaPromo: item.qty > 0 ? Math.round(subtotalItem / item.qty) : item.harga,
+        diskonItem,
+        subtotal: subtotalItem
+      };
+    });
+    rincian.subtotal = r.subtotal;
+    rincian.diskonPromo = r.diskon_promo;
+    rincian.namaPromo = r.nama_promo;
     permintaanPembayaran = null;
     resetKasir();
     tampilkanStruk(r, metodeDipakai, rincian);
@@ -490,12 +557,11 @@ export function tampilkanStruk(r, metode, rincian) {
     <div style="margin-top:8px">
       ${rincian.items.map(i => `<div style="padding:4px 0">
         <div>${runtime.esc(i.nama)}</div>
-        <div class="row"><span class="muted small">${runtime.fmtQty(i.qty)} ${runtime.esc(i.satuan)} × ${runtime.fmt(i.harga)}</span><span>${runtime.fmt(i.subtotal)}</span></div>
+        <div class="row"><span class="muted small">${runtime.fmtQty(i.qty)} ${runtime.esc(i.satuan)} × ${i.diskonItem ? `<s>Rp${runtime.fmt(i.harga)}</s> <span class="ok-text">Rp${runtime.fmt(i.hargaPromo)}</span>` : `Rp${runtime.fmt(i.harga)}`}</span><span>${runtime.fmt(i.subtotal)}</span></div>
       </div>`).join('')}
     </div>
     <div class="row"><span>Subtotal</span><span>Rp${runtime.fmt(rincian.subtotal)}</span></div>
-    ${rincian.diskonKasir ? `<div class="row"><span>Diskon</span><span>${potong(rincian.diskonKasir)}</span></div>` : ''}
-    ${rincian.diskonPromo ? `<div class="row"><span>Promo ${runtime.esc(rincian.kodePromo)}</span><span>${potong(rincian.diskonPromo)}</span></div>` : ''}
+    ${rincian.diskonPromo ? `<div class="row"><span>Promo ${runtime.esc(rincian.namaPromo || 'Otomatis')}</span><span>${potong(rincian.diskonPromo)}</span></div>` : ''}
     ${rincian.potonganPoin ? `<div class="row"><span>Tukar poin (${runtime.fmt(rincian.poinDipakai)})</span><span>${potong(rincian.potonganPoin)}</span></div>` : ''}
     <div class="row"><b>Total</b><b>Rp${runtime.fmt(r.total)}</b></div>
     <div class="row"><span>Metode</span><span>${runtime.esc(metode)}</span></div>

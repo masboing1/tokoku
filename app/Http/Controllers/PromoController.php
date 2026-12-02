@@ -127,36 +127,72 @@ class PromoController extends Controller
         });
     }
 
-    // Sama dengan cekPromo di Kode.gs. Dipakai kasir untuk menampilkan potongan sebelum bayar.
-    public function cekPromo(Request $request, string $kode, array $items): array
+    public function hapusPromo(Request $request, string $idPromo): bool
     {
-        $this->userLogin();
+        $user = $this->wajibRole(['admin']);
 
-        $p = Promo::berlaku($kode);
+        return DB::transaction(function () use ($user, $idPromo): bool {
+            $promo = DB::table('promo')
+                ->where('id_promo', $idPromo)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $promo) {
+                throw new \RuntimeException('Promo tidak ditemukan.');
+            }
+
+            DB::table('promo')->where('id_promo', $idPromo)->delete();
+            $this->catat($user->id_user, 'hapus_promo', 'Promo', (string) $promo->kode);
+
+            return true;
+        });
+    }
+
+    // Mengembalikan promo aktif terbaik untuk ditampilkan otomatis di keranjang kasir.
+    public function hitungPromoOtomatis(Request $request, array $items): array
+    {
+        $this->wajibRole(['admin', 'kasir', 'supervisor']);
 
         $lines = [];
+        $idsProduk = array_values(array_unique(array_filter(array_map(
+            fn ($item): string => is_array($item) ? (string) ($item['id_produk'] ?? '') : '',
+            $items
+        ))));
+        $produk = DB::table('produk')
+            ->whereIn('id_produk', $idsProduk)
+            ->get(['id_produk', 'status', 'kategori', 'harga_jual'])
+            ->keyBy('id_produk');
+
         foreach ($items as $it) {
-            $pr = DB::table('produk')->where('id_produk', (string) ($it['id_produk'] ?? ''))->first();
-            if (! $pr) {
+            if (! is_array($it)) {
                 continue;
             }
+
+            $pr = $produk->get((string) ($it['id_produk'] ?? ''));
+            $qty = (float) ($it['qty'] ?? 0);
+            if (! $pr || $pr->status !== 'aktif' || $qty <= 0) {
+                continue;
+            }
+
             $lines[] = [
-                'id_produk' => $pr->id_produk,
+                'id_produk' => (string) $pr->id_produk,
                 'kategori' => (string) $pr->kategori,
-                'sub' => (int) round((float) ($it['qty'] ?? 0) * (int) $pr->harga_jual),
+                'qty' => $qty,
+                'sub' => (int) round($qty * (int) $pr->harga_jual),
             ];
         }
 
         $subtotal = (int) array_sum(array_column($lines, 'sub'));
-        if ($subtotal < (float) $p->min_belanja) {
-            throw new \RuntimeException('Minimal belanja Rp'.(int) round((float) $p->min_belanja).' untuk promo ini.');
-        }
 
-        $diskon = Promo::hitungDiskon($p, $lines, $subtotal);
-        if ($diskon <= 0) {
-            throw new \RuntimeException('Promo ini tidak berlaku untuk barang di keranjang.');
-        }
-
-        return ['kode' => (string) $p->kode, 'nama' => (string) $p->nama, 'diskon' => $diskon];
+        return Promo::otomatis($lines, $subtotal) ?? [
+            'kode' => '',
+            'nama' => '',
+            'diskon' => 0,
+            'diskon_produk' => 0,
+            'diskon_struk' => 0,
+            'diskon_per_produk' => [],
+            'promo_produk' => null,
+            'promo_struk' => null,
+        ];
     }
 }

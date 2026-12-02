@@ -9,7 +9,6 @@ class PengaturanController extends Controller
 {
     // Batas nilai angka: [minimum, maksimum]. Sama dengan PENGATURAN_ANGKA di Kode.gs
     private const ANGKA = [
-        'diskon_kasir_maks_persen' => [0, 100],
         'peringatan_kedaluwarsa_hari' => [0, 365],
         'poin_per_rupiah' => [1, 10000000],
         'poin_minimal_tukar' => [1, 100000],
@@ -98,7 +97,6 @@ class PengaturanController extends Controller
             'nama_toko' => ($p['nama_toko'] ?? '') ?: 'Tokoku',
             'logo_url' => (string) ($p['logo_url'] ?? ''),
             'gaya_kasir' => ($p['gaya_kasir'] ?? 'form') === 'grid' ? 'grid' : 'form',
-            'diskon_maks' => $angka('diskon_kasir_maks_persen', 25),
             'peringatan_hari' => $angka('peringatan_kedaluwarsa_hari', 7),
             'poin_per_rupiah' => $angka('poin_per_rupiah', 10000),
             'poin_minimal' => $angka('poin_minimal_tukar', 100),

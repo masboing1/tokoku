@@ -6,6 +6,7 @@ use App\Support\Waktu;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class RiwayatController extends Controller
 {
@@ -106,6 +107,10 @@ class RiwayatController extends Controller
                 'satuan' => (string) $x->satuan,
                 'qty' => (float) $x->qty,
                 'harga_jual' => (int) $x->harga_jual,
+                'harga_promo' => (float) $x->qty > 0
+                    ? (int) round((int) $x->subtotal / (float) $x->qty)
+                    : (int) $x->harga_jual,
+                'diskon_item' => max(0, (int) round((float) $x->qty * (int) $x->harga_jual) - (int) $x->subtotal),
                 'subtotal' => (int) $x->subtotal,
             ])
             ->values()
@@ -120,7 +125,10 @@ class RiwayatController extends Controller
             'subtotal' => (int) $t->subtotal,
             'diskon' => (int) $t->diskon,
             'diskon_promo' => (int) $t->diskon_promo,
-            'kode_promo' => (string) $t->kode_promo,
+            'kode_promo' => implode('+', array_filter([
+                $t->kode_promo,
+                $t->kode_promo_struk,
+            ])),
             'poin_potongan' => (int) $t->poin_potongan,
             'total' => (int) $t->total,
             'bayar' => (int) $t->bayar,
@@ -220,7 +228,7 @@ class RiwayatController extends Controller
                 }
 
                 DB::table('mutasi_stok')->insert([
-                    'id_mutasi' => 'M'.strtolower(\Illuminate\Support\Str::random(8)),
+                    'id_mutasi' => 'M'.strtolower(Str::random(8)),
                     'waktu' => $waktu,
                     'id_produk' => $p->id_produk,
                     'id_batch' => $dt->id_batch,

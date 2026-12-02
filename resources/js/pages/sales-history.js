@@ -104,7 +104,7 @@ export async function bukaDetailTransaksi(no) {
       <div style="margin-top:8px">
         ${d.items.map(i => `<div style="padding:4px 0">
           <div>${runtime.esc(i.nama)}</div>
-          <div class="row"><span class="muted small">${runtime.fmtQty(i.qty)} ${runtime.esc(i.satuan)} × ${runtime.fmt(i.harga_jual)}</span><span>${runtime.fmt(i.subtotal)}</span></div>
+          <div class="row"><span class="muted small">${runtime.fmtQty(i.qty)} ${runtime.esc(i.satuan)} × ${i.diskon_item ? `<s>Rp${runtime.fmt(i.harga_jual)}</s> <span class="ok-text">Rp${runtime.fmt(i.harga_promo)}</span>` : runtime.fmt(i.harga_jual)}</span><span>${runtime.fmt(i.subtotal)}</span></div>
         </div>`).join('')}
       </div>
       <div class="row"><span>Subtotal</span><span>Rp${runtime.fmt(d.subtotal)}</span></div>
