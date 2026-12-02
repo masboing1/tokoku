@@ -28,6 +28,7 @@ class RpcController extends Controller
         'simpanUser' => [UserController::class, 'simpanUser'],
         'resetPasswordUser' => [UserController::class, 'resetPasswordUser'],
         'ubahStatusUser' => [UserController::class, 'ubahStatusUser'],
+        'hapusUser' => [UserController::class, 'hapusUser'],
 
         // Dashboard
         'getDashboard' => [DashboardController::class, 'getDashboard'],
@@ -37,6 +38,7 @@ class RpcController extends Controller
         'listProdukKasir' => [ProdukController::class, 'listProdukKasir'],
         'cariProduk' => [ProdukController::class, 'cariProduk'],
         'simpanProduk' => [ProdukController::class, 'simpanProduk'],
+        'hapusProduk' => [ProdukController::class, 'hapusProduk'],
         'listKategori' => [KategoriController::class, 'listKategori'],
         'simpanKategori' => [KategoriController::class, 'simpanKategori'],
         'hapusKategori' => [KategoriController::class, 'hapusKategori'],
@@ -44,6 +46,7 @@ class RpcController extends Controller
         // Supplier dan pembelian
         'listSupplier' => [SupplierController::class, 'listSupplier'],
         'simpanSupplier' => [SupplierController::class, 'simpanSupplier'],
+        'hapusSupplier' => [SupplierController::class, 'hapusSupplier'],
         'cariProdukBeli' => [PembelianController::class, 'cariProdukBeli'],
         'listPembelian' => [PembelianController::class, 'listPembelian'],
         'simpanDraftPembelian' => [PembelianController::class, 'simpanDraftPembelian'],
@@ -65,6 +68,7 @@ class RpcController extends Controller
         // Pelanggan
         'listPelanggan' => [PelangganController::class, 'listPelanggan'],
         'simpanPelanggan' => [PelangganController::class, 'simpanPelanggan'],
+        'hapusPelanggan' => [PelangganController::class, 'hapusPelanggan'],
         'cariPelanggan' => [PelangganController::class, 'cariPelanggan'],
 
         // Promo

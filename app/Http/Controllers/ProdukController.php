@@ -134,6 +134,46 @@ class ProdukController extends Controller
         });
     }
 
+    public function hapusProduk(Request $request, string $idProduk): bool
+    {
+        $user = $this->wajibRole(['admin']);
+
+        return DB::transaction(function () use ($user, $idProduk) {
+            $produk = DB::table('produk')
+                ->where('id_produk', $idProduk)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $produk) {
+                throw new \RuntimeException('Produk tidak ditemukan.');
+            }
+
+            $referensi = [
+                'batch' => DB::table('batch')->where('id_produk', $idProduk)->count(),
+                'detail transaksi' => DB::table('detail_transaksi')->where('id_produk', $idProduk)->count(),
+                'mutasi stok' => DB::table('mutasi_stok')->where('id_produk', $idProduk)->count(),
+                'detail opname' => DB::table('opname_detail')->where('id_produk', $idProduk)->count(),
+                'detail pembelian' => DB::table('pembelian_detail')->where('id_produk', $idProduk)->count(),
+                'promo' => DB::table('promo')
+                    ->where('cakupan', 'produk')
+                    ->where('target', $idProduk)
+                    ->count(),
+            ];
+            $digunakan = array_keys(array_filter($referensi));
+
+            if ($digunakan !== []) {
+                throw new \RuntimeException(
+                    'Produk masih digunakan pada '.implode(', ', $digunakan).'. Ubah status produk menjadi nonaktif untuk menyembunyikannya.'
+                );
+            }
+
+            DB::table('produk')->where('id_produk', $idProduk)->delete();
+            $this->catat($user->id_user, 'hapus_produk', 'Produk', $produk->nama);
+
+            return true;
+        });
+    }
+
     // Kode internal berurutan: TK-0001, TK-0002, dst. Sama dengan kodeInternal_ di Kode.gs
     private function kodeInternal(): string
     {

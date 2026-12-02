@@ -1,5 +1,6 @@
 import { runtime } from '../core/runtime.js';
 import { actionAttributes } from '../core/action-dispatcher.js';
+import { bukaDialogHapus } from '../core/delete-dialog.js';
 export async function halPromo() {
   runtime.PROMO_LIST = await runtime.api('listPromo');
   runtime.$('#aksi').innerHTML = `<button class="btn pri" ${actionAttributes("click", [["formPromo",[null]]])}>${runtime.svg(runtime.IKON_TAMBAH)} Buat Promo</button>`;
@@ -21,7 +22,7 @@ export async function halPromo() {
           <td class="r">Rp${runtime.fmt(p.min_belanja)}</td>
           <td class="small">${runtime.tglTampil(p.mulai)} – ${runtime.tglTampil(p.selesai)}</td>
           <td><span class="pill ${runtime.PILL_PROMO[p.status_tampil]}">${runtime.LABEL_PROMO[p.status_tampil]}</span></td>
-          <td class="r"><div class="promo-row-actions"><button class="btn sm" ${actionAttributes("click", [["formPromoById",[p.id_promo]]])}>Ubah</button><button type="button" class="icon-btn danger promo-delete-trigger" title="Hapus promo ${runtime.esc(p.nama)}" aria-label="Hapus promo ${runtime.esc(p.nama)}" ${actionAttributes("click", [["konfirmasiHapusPromo",[p.id_promo]]])}>${runtime.svg(runtime.IKON_TONG, 16)}</button></div></td>
+          <td class="r"><div class="delete-row-actions"><button class="btn sm" ${actionAttributes("click", [["formPromoById",[p.id_promo]]])}>Ubah</button><button type="button" class="icon-btn danger delete-trigger" title="Hapus promo ${runtime.esc(p.nama)}" aria-label="Hapus promo ${runtime.esc(p.nama)}" ${actionAttributes("click", [["konfirmasiHapusPromo",[p.id_promo]]])}>${runtime.svg(runtime.IKON_TONG, 16)}</button></div></td>
         </tr>`).join('') : '<tr><td colspan="8" class="muted">Belum ada promo.</td></tr>'}</tbody>
       </table></div>
     </section>`;
@@ -32,17 +33,16 @@ export function konfirmasiHapusPromo(id) {
   const promo = runtime.PROMO_LIST.find(item => item.id_promo === id);
   if (!promo) return;
 
-  runtime.openModal(`<div class="promo-delete-dialog">
-    <div class="promo-delete-icon">${runtime.svg('<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/>', 28)}</div>
-    <span class="promo-delete-eyebrow">Hapus promo</span>
-    <h3>Yakin ingin menghapus?</h3>
-    <p>Promo <b>${runtime.esc(promo.nama)}</b> dengan kode <span class="mono promo-delete-code">${runtime.esc(promo.kode)}</span> akan dihapus dari daftar promo.</p>
-    <div class="promo-delete-note">${runtime.svg('<path d="M12 9v4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="10"/>', 18)}<span>Riwayat transaksi sebelumnya tetap tersimpan.</span></div>
-    <div class="row-end promo-delete-actions">
-      <button type="button" class="btn" ${actionAttributes("click", [["closeModal",[]]])}>Batal</button>
-      <button type="button" class="btn promo-delete-confirm" ${actionAttributes("click", [["hapusPromoUI",[id]]])}>${runtime.svg(runtime.IKON_TONG, 16)} Hapus promo</button>
-    </div>
-  </div>`);
+  bukaDialogHapus({
+    entity: 'Promo',
+    name: promo.nama,
+    detailPrefix: 'dengan kode ',
+    detail: promo.kode,
+    consequence: 'akan dihapus dari daftar promo.',
+    note: 'Riwayat transaksi sebelumnya tetap tersimpan.',
+    action: 'hapusPromoUI',
+    id,
+  });
 }
 
 export async function hapusPromoUI(id) {

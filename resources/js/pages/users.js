@@ -1,5 +1,6 @@
 import { runtime } from '../core/runtime.js';
 import { actionAttributes } from '../core/action-dispatcher.js';
+import { bukaDialogHapus } from '../core/delete-dialog.js';
 export async function halUsers() {
   runtime.DAFTAR_USER = await runtime.api('listUsers');
   runtime.$('#aksi').innerHTML = `<button class="btn pri" ${actionAttributes("click", [["formUser",[null]]])}>+ Tambah user</button>`;
@@ -29,14 +30,40 @@ export function gambarUser() {
         <td>${runtime.esc(runtime.ROLE[u.role] || u.role)}</td>
         <td>${pill(u.status)}</td>
         <td class="small muted">${runtime.tglTampil(String(u.dibuat_pada).slice(0, 10))}</td>
-        <td class="r" style="white-space:nowrap">
+        <td class="r" style="white-space:nowrap"><div class="delete-row-actions">
           <button class="btn sm" ${actionAttributes("click", [["formUserById",[u.id_user]]])}>Ubah</button>
           ${diriSendiri ? '' : `<button class="btn sm" ${actionAttributes("click", [["resetPasswordUI",[u.id_user]]])}>Reset password</button>`}
           <button class="btn sm" ${actionAttributes("click", [["fotoUserUI",[u.id_user]]])}>Foto</button>
           ${diriSendiri ? '' : `<button class="btn sm" style="color:${u.status === 'aktif' ? 'var(--bad)' : 'var(--ok)'}" ${actionAttributes("click", [["konfirmasiStatusUser",[u.id_user]]])}>${u.status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan'}</button>`}
-        </td>
+          ${diriSendiri ? '' : `<button type="button" class="icon-btn danger delete-trigger" title="Hapus user ${runtime.esc(u.nama)}" aria-label="Hapus user ${runtime.esc(u.nama)}" ${actionAttributes("click", [["konfirmasiHapusUser",[u.id_user]]])}>${runtime.svg(runtime.IKON_TONG, 16)}</button>`}
+        </div></td>
       </tr>`;
     }).join('')}</tbody>`;
+}
+
+export function konfirmasiHapusUser(id) {
+  const user = runtime.DAFTAR_USER.find(item => item.id_user === id);
+  if (!user || user.id_user === runtime.PROFIL.id_user) return;
+
+  bukaDialogHapus({
+    entity: 'user',
+    name: user.nama,
+    detailPrefix: '(',
+    detail: `@${user.username}`,
+    detailSuffix: ')',
+    note: 'User yang tercatat dalam aktivitas tidak dapat dihapus. Nonaktifkan akun untuk menghentikan akses tanpa menghapus riwayat.',
+    action: 'hapusUserUI',
+    id,
+  });
+}
+
+export async function hapusUserUI(id) {
+  try {
+    await runtime.api('hapusUser', id);
+    runtime.closeModal();
+    runtime.toast('User dihapus.');
+    await halUsers();
+  } catch (e) { runtime.toast(e.message); }
 }
 
 export function formUserById(id) { formUser(runtime.DAFTAR_USER.find(u => u.id_user === id) || null); }

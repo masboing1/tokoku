@@ -74,4 +74,33 @@ class SupplierController extends Controller
             return $id;
         });
     }
+
+    public function hapusSupplier(Request $request, string $idSupplier): bool
+    {
+        $user = $this->wajibRole(['admin']);
+
+        return DB::transaction(function () use ($user, $idSupplier) {
+            $supplier = DB::table('supplier')
+                ->where('id_supplier', $idSupplier)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $supplier) {
+                throw new \RuntimeException('Supplier tidak ditemukan.');
+            }
+
+            $jumlahPembelian = DB::table('pembelian')
+                ->where('id_supplier', $idSupplier)
+                ->count();
+
+            if ($jumlahPembelian > 0) {
+                throw new \RuntimeException("Supplier memiliki {$jumlahPembelian} riwayat pembelian sehingga tidak dapat dihapus. Nonaktifkan saja untuk menjaga riwayat.");
+            }
+
+            DB::table('supplier')->where('id_supplier', $idSupplier)->delete();
+            $this->catat($user->id_user, 'hapus_supplier', 'Supplier', $supplier->nama);
+
+            return true;
+        });
+    }
 }

@@ -169,6 +169,49 @@ class UserController extends Controller
         });
     }
 
+    public function hapusUser(Request $request, string $idUser): bool
+    {
+        $admin = $this->wajibRole(['admin']);
+
+        if ($idUser === $admin->id_user) {
+            throw new \RuntimeException('Anda tidak bisa menghapus akun sendiri.');
+        }
+
+        return DB::transaction(function () use ($admin, $idUser) {
+            $user = User::where('id_user', $idUser)->lockForUpdate()->first();
+            if (! $user) {
+                throw new \RuntimeException('User tidak ditemukan.');
+            }
+
+            $referensi = [
+                DB::table('pembelian')->where('id_user', $idUser)->exists(),
+                DB::table('transaksi')->where('id_user', $idUser)->exists(),
+                DB::table('shift')->where('id_user', $idUser)->exists(),
+                DB::table('mutasi_stok')->where('id_user', $idUser)->exists(),
+                DB::table('opname')->where('id_user', $idUser)->exists(),
+                DB::table('opname')->where('id_penyetuju', $idUser)->exists(),
+                DB::table('biaya')->where('id_user', $idUser)->exists(),
+                DB::table('log')->where('id_user', $idUser)->exists(),
+            ];
+
+            if (in_array(true, $referensi, true)) {
+                throw new \RuntimeException('User sudah tercatat dalam aktivitas sehingga tidak dapat dihapus. Nonaktifkan akun untuk menghentikan akses tanpa menghapus riwayat.');
+            }
+
+            if ($user->role === 'admin' && $user->status === 'aktif' && $this->adminAktifLain($user->id_user) === 0) {
+                throw new \RuntimeException('Tidak bisa menghapus admin terakhir yang aktif.');
+            }
+
+            DB::table('sessions')->where('user_id', $user->id_user)->delete();
+            $user->tokens()->delete();
+            $user->delete();
+
+            $this->catat($admin->id_user, 'hapus_user', 'Users', $user->username);
+
+            return true;
+        });
+    }
+
     // Jumlah admin aktif selain user tertentu
     private function adminAktifLain(string $idKecuali): int
     {

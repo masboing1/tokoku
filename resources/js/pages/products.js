@@ -1,5 +1,6 @@
 import { runtime } from '../core/runtime.js';
 import { actionAttributes } from '../core/action-dispatcher.js';
+import { bukaDialogHapus } from '../core/delete-dialog.js';
 export async function halProduk() {
   const bisaKategori = ['admin', 'supervisor'].includes(runtime.ME.role);
   if (runtime.PRODUK_TAB === 'kategori' && !bisaKategori) runtime.PRODUK_TAB = 'produk';
@@ -39,18 +40,41 @@ export function gambarProduk() {
   runtime.$('#tabsProduk').innerHTML = tabs.map(([k, l, n]) =>
     `<button class="btn sm ${runtime.FILTER_PRODUK === k ? 'pri' : ''}" ${actionAttributes("click", [["setFilterProduk",[k]]])}>${l} (${n})</button>`).join('');
   const list = runtime.PRODUK.filter(filterProduk);
+  const bisaHapus = runtime.ME.role === 'admin';
   const pillStatus = s => `<span class="pill ${s === 'aktif' ? 'p-ok' : s === 'draft' ? 'p-warn' : 'p-mute'}">${runtime.esc(s)}</span>`;
   runtime.$('#tblProduk').innerHTML = `<thead><tr>
       <th>Produk</th><th>Barcode</th><th>Kategori</th><th class="r">Harga modal</th><th class="r">Harga jual</th>
-      <th class="r">Stok</th><th>Kedaluwarsa</th><th>Status</th></tr></thead>
+      <th class="r">Stok</th><th>Kedaluwarsa</th><th>Status</th><th></th></tr></thead>
     <tbody>${list.length ? list.map(p => `<tr style="cursor:pointer" ${actionAttributes("click", [["formProdukById",[p.id_produk]]])}>
       <td>${runtime.esc(p.nama)}${p.stok < p.stok_minimum ? ' <span class="pill p-bad">Menipis</span>' : ''}</td>
       <td class="mono muted">${runtime.esc(p.barcode)}</td><td class="muted">${runtime.esc(p.kategori) || '-'}</td>
       <td class="r">${runtime.fmt(p.harga_modal)}</td><td class="r">${p.harga_jual ? runtime.fmt(p.harga_jual) : '-'}</td>
       <td class="r">${runtime.fmtQty(p.stok)} ${runtime.esc(p.satuan)}</td>
       <td>${p.kedaluwarsa_terdekat ? runtime.tglTampil(p.kedaluwarsa_terdekat) + ' (' + p.sisa_hari + ' hari)' : '-'}</td>
-      <td>${pillStatus(p.status)}</td></tr>`).join('')
-      : '<tr><td colspan="8" class="muted">Belum ada produk di kategori ini.</td></tr>'}</tbody>`;
+      <td>${pillStatus(p.status)}</td><td class="r">${bisaHapus ? `<button type="button" class="icon-btn danger delete-trigger" title="Hapus produk ${runtime.esc(p.nama)}" aria-label="Hapus produk ${runtime.esc(p.nama)}" ${actionAttributes("click", [["konfirmasiHapusProduk",[p.id_produk]]])}>${runtime.svg(runtime.IKON_TONG, 16)}</button>` : ''}</td></tr>`).join('')
+      : '<tr><td colspan="9" class="muted">Belum ada produk di kategori ini.</td></tr>'}</tbody>`;
+}
+
+export function konfirmasiHapusProduk(id) {
+  const produk = runtime.PRODUK.find(item => item.id_produk === id);
+  if (!produk) return;
+
+  bukaDialogHapus({
+    entity: 'produk',
+    name: produk.nama,
+    note: 'Produk yang memiliki batch atau riwayat stok/transaksi tidak dapat dihapus. Ubah statusnya menjadi nonaktif untuk menyembunyikannya.',
+    action: 'hapusProdukUI',
+    id,
+  });
+}
+
+export async function hapusProdukUI(id) {
+  try {
+    await runtime.api('hapusProduk', id);
+    runtime.closeModal();
+    runtime.toast('Produk dihapus.');
+    await halProduk();
+  } catch (e) { runtime.toast(e.message); }
 }
 
 export function setFilterProduk(k) { runtime.FILTER_PRODUK = k; gambarProduk(); }
@@ -107,10 +131,10 @@ export function gambarKategori() {
       <td class="muted">${runtime.esc(k.keterangan) || '-'}</td>
       <td class="r">${runtime.fmt(k.jumlah_produk)}</td>
       <td><span class="pill ${k.status === 'aktif' ? 'p-ok' : 'p-mute'}">${runtime.esc(k.status)}</span></td>
-      <td class="r" style="white-space:nowrap">
+      <td class="r" style="white-space:nowrap"><div class="delete-row-actions">
         ${bisaUbah ? `<button class="btn sm" ${actionAttributes("click", [["formKategoriById",[k.id_kategori]]])}>Ubah</button>` : ''}
-        ${bisaHapus ? `<button class="btn sm" style="margin-left:6px;color:var(--bad)" ${actionAttributes("click", [["konfirmasiHapusKategori",[k.id_kategori]]])}>Hapus</button>` : ''}
-      </td></tr>`).join('') : '<tr><td colspan="5" class="muted">Belum ada kategori.</td></tr>'}</tbody>`;
+        ${bisaHapus ? `<button type="button" class="icon-btn danger delete-trigger" title="Hapus kategori ${runtime.esc(k.nama)}" aria-label="Hapus kategori ${runtime.esc(k.nama)}" ${actionAttributes("click", [["konfirmasiHapusKategori",[k.id_kategori]]])}>${runtime.svg(runtime.IKON_TONG, 16)}</button>` : ''}
+      </div></td></tr>`).join('') : '<tr><td colspan="5" class="muted">Belum ada kategori.</td></tr>'}</tbody>`;
 }
 
 export function formKategoriById(id) { formKategori(runtime.KATEGORI.find(k => k.id_kategori === id) || null); }
@@ -141,13 +165,21 @@ export async function simpanKategoriUI(id) {
 export function konfirmasiHapusKategori(id) {
   const k = runtime.KATEGORI.find(x => x.id_kategori === id);
   if (!k) return;
-  runtime.openModal(`<h3 style="margin:0 0 10px">Hapus kategori?</h3>
-    <p>Kategori <b>${runtime.esc(k.nama)}</b> akan dihapus permanen.</p>
-    ${k.jumlah_produk ? `<p class="bad">Kategori ini dipakai ${k.jumlah_produk} produk, sehingga tidak bisa dihapus. Ubah statusnya menjadi nonaktif saja.</p>` : ''}
-    <div class="row-end" style="margin-top:14px">
-      <button class="btn" ${actionAttributes("click", [["closeModal",[]]])}>Batal</button>
-      ${k.jumlah_produk ? '' : `<button class="btn pri" style="background:var(--bad);border-color:var(--bad)" ${actionAttributes("click", [["hapusKategoriUI",[id]]])}>Hapus</button>`}
-    </div>`);
+
+  const dependencies = [];
+  if (k.jumlah_produk) dependencies.push(`${k.jumlah_produk} produk`);
+  if (k.jumlah_promo) dependencies.push(`${k.jumlah_promo} promo`);
+
+  bukaDialogHapus({
+    entity: 'kategori',
+    name: k.nama,
+    note: 'Kategori yang digunakan produk atau promo tidak dapat dihapus.',
+    action: 'hapusKategoriUI',
+    id,
+    blockedMessage: dependencies.length
+      ? `Kategori ini masih dipakai ${dependencies.join(' dan ')}. Nonaktifkan kategori atau pindahkan data terkait terlebih dahulu.`
+      : '',
+  });
 }
 
 export async function hapusKategoriUI(id) {

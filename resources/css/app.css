@@ -362,34 +362,35 @@ table{font-size:13px}
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
 
-.promo-row-actions{display:flex;justify-content:flex-end;align-items:center;gap:7px}
-.promo-delete-trigger{display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid color-mix(in srgb,var(--bad) 22%,var(--line));background:color-mix(in srgb,var(--bad-bg) 58%,var(--surface));color:var(--bad);transition:transform .18s ease,background .18s ease,border-color .18s ease}
-.promo-delete-trigger:hover{transform:translateY(-2px);border-color:var(--bad);background:var(--bad-bg)}
-.modal:has(.promo-delete-dialog){animation:promo-delete-backdrop .22s ease-out both}
-.modal:has(.promo-delete-dialog) .box{width:min(440px,92vw);padding:0;overflow:hidden;animation:promo-delete-enter .38s cubic-bezier(.2,.85,.25,1.15) both}
-.promo-delete-dialog{display:flex;flex-direction:column;align-items:center;padding:30px 30px 24px;text-align:center}
-.promo-delete-icon{display:grid;place-items:center;width:66px;height:66px;margin-bottom:16px;border-radius:22px;background:color-mix(in srgb,var(--bad-bg) 72%,var(--surface));color:var(--bad);animation:promo-delete-icon .48s .08s cubic-bezier(.2,.85,.25,1.3) both}
-.promo-delete-icon svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.promo-delete-eyebrow{color:var(--bad);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
-.promo-delete-dialog h3{margin:5px 0 8px;font-size:22px}
-.promo-delete-dialog p{margin:0;color:var(--mute);line-height:1.6}
-.promo-delete-dialog p b{color:var(--ink)}
-.promo-delete-code{display:inline-block;padding:2px 7px;border-radius:6px;background:var(--surface-low);color:var(--ink);font-size:12px}
-.promo-delete-note{display:flex;align-items:center;gap:8px;width:100%;margin-top:18px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface-low);color:var(--mute);font-size:12px;text-align:left}
-.promo-delete-note svg{flex:none;color:var(--accent-text);stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.promo-delete-actions{width:100%;margin-top:22px}
-.promo-delete-actions .btn{min-height:40px}
-.promo-delete-confirm{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--bad);background:#BA1A1A;color:#fff;box-shadow:0 5px 14px rgba(186,26,26,.2)}
-.promo-delete-confirm:hover{border-color:#93000A;background:#93000A;color:#fff;transform:translateY(-1px)}
-.promo-delete-confirm svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-html[data-theme=dark] .promo-delete-confirm{border-color:var(--bad);background:var(--bad);color:var(--bad-bg)}
-html[data-theme=dark] .promo-delete-confirm:hover{background:color-mix(in srgb,var(--bad) 85%,#fff);color:var(--bad-bg)}
-@keyframes promo-delete-backdrop{from{opacity:0}to{opacity:1}}
-@keyframes promo-delete-enter{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes promo-delete-icon{from{opacity:0;transform:scale(.55) rotate(-12deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.delete-row-actions{display:flex;justify-content:flex-end;align-items:center;gap:7px;flex-wrap:wrap}
+.delete-trigger{display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid color-mix(in srgb,var(--bad) 22%,var(--line));background:color-mix(in srgb,var(--bad-bg) 58%,var(--surface));color:var(--bad);transition:transform .18s ease,background .18s ease,border-color .18s ease}
+.delete-trigger:hover{transform:translateY(-2px);border-color:var(--bad);background:var(--bad-bg)}
+.modal:has(.delete-dialog){animation:delete-dialog-backdrop .22s ease-out both}
+.modal:has(.delete-dialog) .box{width:min(440px,92vw);padding:0;overflow:hidden;animation:delete-dialog-enter .38s cubic-bezier(.2,.85,.25,1.15) both}
+.delete-dialog{display:flex;flex-direction:column;align-items:center;padding:30px 30px 24px;text-align:center}
+.delete-dialog-icon{display:grid;place-items:center;width:66px;height:66px;margin-bottom:16px;border-radius:22px;background:color-mix(in srgb,var(--bad-bg) 72%,var(--surface));color:var(--bad);animation:delete-dialog-icon .48s .08s cubic-bezier(.2,.85,.25,1.3) both}
+.delete-dialog-icon svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.delete-dialog-eyebrow{color:var(--bad);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.delete-dialog h3{margin:5px 0 8px;font-size:22px}
+.delete-dialog p{margin:0;color:var(--mute);line-height:1.6}
+.delete-dialog p b{color:var(--ink)}
+.delete-dialog-detail{display:inline-block;padding:2px 7px;border-radius:6px;background:var(--surface-low);color:var(--ink);font-size:12px}
+.delete-dialog-blocked{margin-top:12px!important;font-size:13px}
+.delete-dialog-note{display:flex;align-items:center;gap:8px;width:100%;margin-top:18px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface-low);color:var(--mute);font-size:12px;text-align:left}
+.delete-dialog-note svg{flex:none;color:var(--accent-text);stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.delete-dialog-actions{width:100%;margin-top:22px}
+.delete-dialog-actions .btn{min-height:40px}
+.delete-confirm{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--bad);background:#BA1A1A;color:#fff;box-shadow:0 5px 14px rgba(186,26,26,.2)}
+.delete-confirm:hover{border-color:#93000A;background:#93000A;color:#fff;transform:translateY(-1px)}
+.delete-confirm svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme=dark] .delete-confirm{border-color:var(--bad);background:var(--bad);color:var(--bad-bg)}
+html[data-theme=dark] .delete-confirm:hover{background:color-mix(in srgb,var(--bad) 85%,#fff);color:var(--bad-bg)}
+@keyframes delete-dialog-backdrop{from{opacity:0}to{opacity:1}}
+@keyframes delete-dialog-enter{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes delete-dialog-icon{from{opacity:0;transform:scale(.55) rotate(-12deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 @media(prefers-reduced-motion:reduce){
-  .promo-delete-icon,.modal:has(.promo-delete-dialog),.modal:has(.promo-delete-dialog) .box{animation:none!important}
-  .promo-delete-trigger,.promo-delete-confirm{transition:none!important}
+  .delete-dialog-icon,.modal:has(.delete-dialog),.modal:has(.delete-dialog) .box{animation:none!important}
+  .delete-trigger,.delete-confirm{transition:none!important}
 }
 /* ---------- end premium refresh ---------- */
 

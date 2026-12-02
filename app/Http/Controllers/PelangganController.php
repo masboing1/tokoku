@@ -110,6 +110,35 @@ class PelangganController extends Controller
         });
     }
 
+    public function hapusPelanggan(Request $request, string $idPelanggan): bool
+    {
+        $user = $this->wajibRole(['admin']);
+
+        return DB::transaction(function () use ($user, $idPelanggan) {
+            $pelanggan = DB::table('pelanggan')
+                ->where('id_pelanggan', $idPelanggan)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $pelanggan) {
+                throw new \RuntimeException('Pelanggan tidak ditemukan.');
+            }
+
+            $jumlahTransaksi = DB::table('transaksi')
+                ->where('id_pelanggan', $idPelanggan)
+                ->count();
+
+            if ($jumlahTransaksi > 0) {
+                throw new \RuntimeException("Pelanggan memiliki {$jumlahTransaksi} riwayat transaksi sehingga tidak dapat dihapus. Data riwayat tetap dipertahankan.");
+            }
+
+            DB::table('pelanggan')->where('id_pelanggan', $idPelanggan)->delete();
+            $this->catat($user->id_user, 'hapus_pelanggan', 'Pelanggan', $pelanggan->nama);
+
+            return true;
+        });
+    }
+
     // Sama dengan cariPelanggan di Kode.gs. Mengembalikan null jika nomor belum terdaftar.
     public function cariPelanggan(Request $request, string $hp): ?array
     {

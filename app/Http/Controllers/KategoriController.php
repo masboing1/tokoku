@@ -15,6 +15,11 @@ class KategoriController extends Controller
             ->select('kategori', DB::raw('COUNT(*) as n'))
             ->groupBy('kategori')
             ->pluck('n', 'kategori');
+        $jumlahPromo = DB::table('promo')
+            ->where('cakupan', 'kategori')
+            ->select('target', DB::raw('COUNT(*) as n'))
+            ->groupBy('target')
+            ->pluck('n', 'target');
 
         return DB::table('kategori')
             ->orderBy('nama')
@@ -25,6 +30,7 @@ class KategoriController extends Controller
                 'keterangan' => (string) $k->keterangan,
                 'status' => $k->status,
                 'jumlah_produk' => (int) ($jumlah[$k->nama] ?? 0),
+                'jumlah_promo' => (int) ($jumlahPromo[$k->nama] ?? 0),
             ])
             ->values()
             ->all();
@@ -69,13 +75,17 @@ class KategoriController extends Controller
                     'updated_at' => now(),
                 ]);
 
-                // Ikuti perubahan nama di semua produk yang memakai kategori ini
+                // Ikuti perubahan nama di produk dan promo yang memakai kategori ini
                 if ($lama->nama !== $nama) {
                     DB::table('produk')->where('kategori', $lama->nama)->update([
                         'kategori' => $nama,
                         'updated_by' => $user->username,
                         'updated_at' => now(),
                     ]);
+                    DB::table('promo')
+                        ->where('cakupan', 'kategori')
+                        ->where('target', $lama->nama)
+                        ->update(['target' => $nama, 'updated_at' => now()]);
                 }
 
                 $this->catat($user->id_user, 'ubah_kategori', 'Kategori', $idKategori);
@@ -98,7 +108,7 @@ class KategoriController extends Controller
         });
     }
 
-    // Sama dengan hapusKategori di Kode.gs. Kategori yang masih dipakai produk tidak boleh dihapus.
+    // Sama dengan hapusKategori di Kode.gs. Kategori yang dipakai produk atau promo tidak boleh dihapus.
     public function hapusKategori(Request $request, string $idKategori): bool
     {
         $user = $this->wajibRole(['admin']);
@@ -109,9 +119,24 @@ class KategoriController extends Controller
                 throw new \RuntimeException('Kategori tidak ditemukan.');
             }
 
-            $dipakai = DB::table('produk')->where('kategori', $k->nama)->count();
-            if ($dipakai > 0) {
-                throw new \RuntimeException("Kategori masih dipakai {$dipakai} produk. Nonaktifkan saja, atau pindahkan produknya dulu.");
+            $jumlahProduk = DB::table('produk')->where('kategori', $k->nama)->count();
+            $jumlahPromo = DB::table('promo')
+                ->where('cakupan', 'kategori')
+                ->where('target', $k->nama)
+                ->count();
+
+            if ($jumlahProduk > 0 || $jumlahPromo > 0) {
+                $referensi = [];
+                if ($jumlahProduk > 0) {
+                    $referensi[] = "{$jumlahProduk} produk";
+                }
+                if ($jumlahPromo > 0) {
+                    $referensi[] = "{$jumlahPromo} promo";
+                }
+
+                throw new \RuntimeException(
+                    'Kategori masih dipakai '.implode(' dan ', $referensi).'. Nonaktifkan saja, atau pindahkan data terkait terlebih dahulu.'
+                );
             }
 
             DB::table('kategori')->where('id_kategori', $idKategori)->delete();

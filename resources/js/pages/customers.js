@@ -1,5 +1,6 @@
 import { runtime } from '../core/runtime.js';
 import { actionAttributes } from '../core/action-dispatcher.js';
+import { bukaDialogHapus } from '../core/delete-dialog.js';
 export async function halPelanggan() {
   runtime.$('#aksi').innerHTML = `<button class="btn pri" ${actionAttributes("click", [["formPelanggan",[null]]])}>+ Tambah pelanggan</button>`;
   runtime.$('#view').innerHTML = `<div class="card">
@@ -19,8 +20,31 @@ export async function cariPelangganList() {
       <td class="r">${runtime.fmt(p.poin)}</td>
       <td class="r">Rp${runtime.fmt(p.total_belanja)}</td>
       <td>${runtime.tglTampil(p.terakhir_belanja)}</td>
-      <td class="r">${bisaUbah ? `<button class="btn sm" ${actionAttributes("click", [["formPelangganById",[p.id_pelanggan]]])}>Ubah</button>` : ''}</td></tr>`).join('')
+      <td class="r"><div class="delete-row-actions">${bisaUbah ? `<button class="btn sm" ${actionAttributes("click", [["formPelangganById",[p.id_pelanggan]]])}>Ubah</button>
+        <button type="button" class="icon-btn danger delete-trigger" title="Hapus pelanggan ${runtime.esc(p.nama)}" aria-label="Hapus pelanggan ${runtime.esc(p.nama)}" ${actionAttributes("click", [["konfirmasiHapusPelanggan",[p.id_pelanggan]]])}>${runtime.svg(runtime.IKON_TONG, 16)}</button>` : ''}</div></td></tr>`).join('')
       : '<tr><td colspan="6" class="muted">Belum ada pelanggan.</td></tr>'}</tbody>`;
+}
+
+export function konfirmasiHapusPelanggan(id) {
+  const pelanggan = runtime.PELANGGAN.find(item => item.id_pelanggan === id);
+  if (!pelanggan) return;
+
+  bukaDialogHapus({
+    entity: 'pelanggan',
+    name: pelanggan.nama,
+    note: 'Pelanggan yang memiliki riwayat transaksi tidak dapat dihapus.',
+    action: 'hapusPelangganUI',
+    id,
+  });
+}
+
+export async function hapusPelangganUI(id) {
+  try {
+    await runtime.api('hapusPelanggan', id);
+    runtime.closeModal();
+    runtime.toast('Pelanggan dihapus.');
+    await cariPelangganList();
+  } catch (e) { runtime.toast(e.message); }
 }
 
 export function formPelangganById(id) { formPelanggan(runtime.PELANGGAN.find(p => p.id_pelanggan === id) || null); }

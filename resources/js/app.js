@@ -1,15 +1,15 @@
 import { pasangKombo } from './core/autocomplete.js';
 import { toggleUserMenu, tutupUserMenu, terapkanTampilan, sinkronkanTombolMenu, toggleMenuMobile, tutupMenuMobile, toggleTema, togglePasswordLogin } from './core/shell.js';
 import { halKasir, bagianProdukKasir, gambarGridProduk, filterGridProduk, setKategoriGrid, klikGrid, tambahKeranjang, ubahQtyDelta, hapusItem, kosongkanKeranjang, renderKeranjang, renderPeringatan, setMetode, setBayar, renderQuick, hitungKasir, cariPelangganUI, daftarPelangganKasir, simpanPelangganKasir, resetKasir, bayarUI, sinkronKeranjang, tampilkanStruk, bukaShiftUI, tutupShiftUI, toggleUangFisik, tutupShiftSimpan } from './pages/cashier.js';
-import { halProduk, gantiTabProduk, isiProduk, filterProduk, gambarProduk, setFilterProduk, formProdukById, formProduk, simpanProdukUI, isiKategori, gambarKategori, formKategoriById, formKategori, simpanKategoriUI, konfirmasiHapusKategori, hapusKategoriUI } from './pages/products.js';
+import { halProduk, gantiTabProduk, isiProduk, filterProduk, gambarProduk, setFilterProduk, formProdukById, formProduk, simpanProdukUI, konfirmasiHapusProduk, hapusProdukUI, isiKategori, gambarKategori, formKategoriById, formKategori, simpanKategoriUI, konfirmasiHapusKategori, hapusKategoriUI } from './pages/products.js';
 import { halPembelian, muatRiwayatBeli, cariBeli, pilihBeli, tambahDariProduk, formProdukBaru, tambahBarisBaruUI, modalBaru, gambarBaris, hitungBeli, hapusBaris, ambilFormFaktur, simpanDraftUI, simpanBeliUI, lanjutDraft } from './pages/purchases.js';
 import { halMutasi, gantiTabMutasi, renderIsiMutasi, tabelMutasi, bukaOpname, kembaliOpname, renderEditorOpname, hitungSelisihOpname, kumpulFisik, simpanFisikOpnameUI, finalisasiOpnameUI, setujuiOpnameUI, formMulaiOpname, mulaiOpnameUI, formRusak, simpanRusakUI, muatBatchRusak } from './pages/inventory.js';
 import { halRiwayat, muatRiwayatShift, muatRiwayat, bukaDetailTransaksi, formVoid, voidUI } from './pages/sales-history.js';
 import { halLaporan, muatRingkasan, tabLaporan, laporanStok, laporanLaba, tampilkanLaba } from './pages/reports.js';
 import { halPromo, formPromoById, formPromo, opsiTarget, simpanPromoUI, konfirmasiHapusPromo, hapusPromoUI } from './pages/promotions.js';
-import { halSupplier, formSupplierById, formSupplier, simpanSupplierUI } from './pages/suppliers.js';
-import { halPelanggan, cariPelangganList, formPelangganById, formPelanggan, simpanPelangganUI } from './pages/customers.js';
-import { halUsers, avatarUser, gambarUser, formUserById, formUser, simpanUserUI, resetPasswordUI, resetPasswordSimpan, konfirmasiStatusUser, ubahStatusUI, fotoUserUI, simpanFotoUserUI } from './pages/users.js';
+import { halSupplier, formSupplierById, formSupplier, simpanSupplierUI, konfirmasiHapusSupplier, hapusSupplierUI } from './pages/suppliers.js';
+import { halPelanggan, cariPelangganList, formPelangganById, formPelanggan, simpanPelangganUI, konfirmasiHapusPelanggan, hapusPelangganUI } from './pages/customers.js';
+import { halUsers, avatarUser, gambarUser, formUserById, formUser, simpanUserUI, resetPasswordUI, resetPasswordSimpan, konfirmasiStatusUser, ubahStatusUI, fotoUserUI, simpanFotoUserUI, konfirmasiHapusUser, hapusUserUI } from './pages/users.js';
 import { halPengaturan, simpanGayaKasir, simpanAturan, simpanPoin, bukaGantiPassword, lihatSandi, simpanGantiPassword, logoHtml, terapkanIdentitas, terapkanAvatar, pilihBerkas, simpanIdentitas, bukaProfil, simpanFotoUI } from './pages/settings.js';
 import { halKategori } from './pages/categories.js';
 import { halDashboard } from './pages/dashboard.js';
@@ -589,6 +589,10 @@ const ACTIONS = {
   hapusItem,
   hapusKategoriUI,
   hapusPromoUI,
+  hapusProdukUI,
+  hapusSupplierUI,
+  hapusPelangganUI,
+  hapusUserUI,
   hitungBeli,
   hitungKasir,
   hitungSelisihOpname,
@@ -597,6 +601,10 @@ const ACTIONS = {
   klikGrid,
   konfirmasiHapusKategori,
   konfirmasiHapusPromo,
+  konfirmasiHapusProduk,
+  konfirmasiHapusSupplier,
+  konfirmasiHapusPelanggan,
+  konfirmasiHapusUser,
   konfirmasiStatusUser,
   kosongkanKeranjang,
   lanjutDraft,
@@ -739,6 +747,10 @@ Object.defineProperties(runtime, {
   'hapusItem': { get: () => hapusItem },
   'hapusKategoriUI': { get: () => hapusKategoriUI },
   'hapusPromoUI': { get: () => hapusPromoUI },
+  'hapusProdukUI': { get: () => hapusProdukUI },
+  'hapusSupplierUI': { get: () => hapusSupplierUI },
+  'hapusPelangganUI': { get: () => hapusPelangganUI },
+  'hapusUserUI': { get: () => hapusUserUI },
   'hariIni': { get: () => hariIni },
   'HASIL_BELI': { get: () => HASIL_BELI, set: (value) => { HASIL_BELI = value; } },
   'hitungBeli': { get: () => hitungBeli },
@@ -766,6 +778,10 @@ Object.defineProperties(runtime, {
   'klikGrid': { get: () => klikGrid },
   'konfirmasiHapusKategori': { get: () => konfirmasiHapusKategori },
   'konfirmasiHapusPromo': { get: () => konfirmasiHapusPromo },
+  'konfirmasiHapusProduk': { get: () => konfirmasiHapusProduk },
+  'konfirmasiHapusSupplier': { get: () => konfirmasiHapusSupplier },
+  'konfirmasiHapusPelanggan': { get: () => konfirmasiHapusPelanggan },
+  'konfirmasiHapusUser': { get: () => konfirmasiHapusUser },
   'konfirmasiStatusUser': { get: () => konfirmasiStatusUser },
   'kosongkanKeranjang': { get: () => kosongkanKeranjang },
   'kpi': { get: () => kpi },
