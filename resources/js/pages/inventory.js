@@ -8,12 +8,10 @@ export async function halMutasi() {
        <button class="btn pri" ${actionAttributes("click", [["formMulaiOpname",[]]])}>${runtime.svg(runtime.IKON_OPNAME)} Mulai Opname</button>`
     : '';
   runtime.$('#view').innerHTML = `
-    <section class="card row-wrap" style="justify-content:space-between">
-      <div class="tabs" role="tablist">
-        ${[['mutasi', 'Riwayat Mutasi'], ['opname', 'Stok Opname'], ['rusak', 'Rusak & Kedaluwarsa']]
-          .map(([k, l]) => `<button class="btn sm ${runtime.MUT_TAB === k ? 'pri' : ''}" role="tab" aria-selected="${runtime.MUT_TAB === k}" ${actionAttributes("click", [["gantiTabMutasi",[k]]])}>${l}</button>`).join('')}
-      </div>
-    </section>
+    <div class="tabs" role="tablist" style="margin-bottom:14px">
+      ${[['mutasi', 'Riwayat Mutasi'], ['opname', 'Stok Opname'], ['rusak', 'Rusak & Kedaluwarsa']]
+        .map(([k, l]) => `<button class="btn sm ${runtime.MUT_TAB === k ? 'pri' : ''}" role="tab" aria-selected="${runtime.MUT_TAB === k}" ${actionAttributes("click", [["gantiTabMutasi",[k]]])}>${l}</button>`).join('')}
+    </div>
     <div id="bannerOpname"></div>
     <div id="isiMutasi"></div>`;
 

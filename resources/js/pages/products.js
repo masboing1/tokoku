@@ -4,12 +4,10 @@ export async function halProduk() {
   const bisaKategori = ['admin', 'supervisor'].includes(runtime.ME.role);
   if (runtime.PRODUK_TAB === 'kategori' && !bisaKategori) runtime.PRODUK_TAB = 'produk';
   runtime.$('#view').innerHTML = `
-    <section class="card row-wrap" style="justify-content:space-between">
-      <div class="tabs">
-        <button class="btn sm ${runtime.PRODUK_TAB === 'produk' ? 'pri' : ''}" ${actionAttributes("click", [["gantiTabProduk",["produk"]]])}>Produk &amp; Batch</button>
-        ${bisaKategori ? `<button class="btn sm ${runtime.PRODUK_TAB === 'kategori' ? 'pri' : ''}" ${actionAttributes("click", [["gantiTabProduk",["kategori"]]])}>Kategori</button>` : ''}
-      </div>
-    </section>
+    <div class="tabs" style="margin-bottom:14px">
+      <button class="btn sm ${runtime.PRODUK_TAB === 'produk' ? 'pri' : ''}" ${actionAttributes("click", [["gantiTabProduk",["produk"]]])}>Produk &amp; Batch</button>
+      ${bisaKategori ? `<button class="btn sm ${runtime.PRODUK_TAB === 'kategori' ? 'pri' : ''}" ${actionAttributes("click", [["gantiTabProduk",["kategori"]]])}>Kategori</button>` : ''}
+    </div>
     <div id="isiProduk"></div>`;
   if (runtime.PRODUK_TAB === 'kategori') return isiKategori();
   return isiProduk();
@@ -23,7 +21,7 @@ export async function isiProduk() {
   const bisaUbah = ['admin', 'supervisor'].includes(runtime.ME.role);
   runtime.$('#aksi').innerHTML = bisaUbah ? `<button class="btn pri" ${actionAttributes("click", [["formProduk",[null]]])}>+ Tambah produk</button>` : '';
   runtime.$('#isiProduk').innerHTML = `<div class="card">
-    <div id="tabsProduk" style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap"></div>
+    <div id="tabsProduk" class="tabs" style="margin-bottom:12px"></div>
     <div style="overflow:auto"><table id="tblProduk"></table></div></div>`;
   gambarProduk();
 }

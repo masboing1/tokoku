@@ -2,7 +2,7 @@ import { runtime } from '../core/runtime.js';
 import { actionAttributes } from '../core/action-dispatcher.js';
 export async function halLaporan() {
   runtime.$('#view').innerHTML = `
-    <div style="display:flex;gap:6px"><button class="btn sm pri" id="tabStok" ${actionAttributes("click", [["tabLaporan",["stok"]]])}>Stok</button>
+    <div class="tabs"><button class="btn sm pri" id="tabStok" ${actionAttributes("click", [["tabLaporan",["stok"]]])}>Stok</button>
       <button class="btn sm" id="tabLaba" ${actionAttributes("click", [["tabLaporan",["laba"]]])}>Laba rugi</button></div>
     <div id="isiLaporan"></div>`;
   tabLaporan('stok');
