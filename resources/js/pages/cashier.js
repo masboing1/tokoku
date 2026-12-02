@@ -56,24 +56,11 @@ export async function halKasir() {
     <div class="kasir-grid">
       <div class="col">
         ${bagianProdukKasir()}
-
-        <section class="card flush">
-          <div class="card-h">
-            <b>Keranjang Belanja (<span id="jumlahItem">0</span> item)</b>
-            <button class="link danger" ${actionAttributes("click", [["kosongkanKeranjang",[]]])}>Kosongkan</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr>
-                <th>Produk</th><th>Qty</th><th class="r">Subtotal</th><th></th>
-              </tr></thead>
-              <tbody id="keranjang"></tbody>
-            </table>
-          </div>
-        </section>
+        ${runtime.TOKO.gaya_kasir === 'form' ? bagianKeranjangKasir() : ''}
       </div>
 
       <div class="col">
+        ${runtime.TOKO.gaya_kasir === 'grid' ? bagianKeranjangKasir() : ''}
         <section class="card kasir-checkout">
           <div class="row checkout-head">
             <b>Pembayaran</b>
@@ -164,6 +151,24 @@ export function bagianProdukKasir() {
     <div id="peringatan" class="gap-top"></div>
   </section>`;
 }
+
+export function bagianKeranjangKasir() {
+  return `<section class="card flush">
+    <div class="card-h">
+      <b>Keranjang Belanja (<span id="jumlahItem">0</span> item)</b>
+      <button class="link danger" ${actionAttributes("click", [["kosongkanKeranjang",[]]])}>Kosongkan</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Produk</th><th>Qty</th><th class="r">Subtotal</th><th></th>
+        </tr></thead>
+        <tbody id="keranjang"></tbody>
+      </table>
+    </div>
+  </section>`;
+}
+
 
 export function gambarGridProduk() {
   const box = runtime.$('#gridProduk');
