@@ -176,10 +176,20 @@ export function logoHtml(t) {
 }
 
 export function terapkanIdentitas(t) {
-  runtime.$('#namaToko').textContent = t.nama_toko;
+  const namaToko = String(t.nama_toko || 'Tokoku').trim() || 'Tokoku';
+  const logoUrl = String(t.logo_url || '');
+
+  document.title = namaToko;
+  runtime.$('#namaToko').textContent = namaToko;
   runtime.$('#logoToko').innerHTML = logoHtml(t);
-  runtime.$('#namaLogin').textContent = t.nama_toko;
+  runtime.$('#namaLogin').textContent = namaToko;
   runtime.$('#logoLogin').innerHTML = logoHtml(t);
+
+  const favicon = runtime.$('#favicon');
+  const initial = runtime.esc(namaToko.charAt(0).toUpperCase());
+  const fallbackSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0f766e"/><text x="32" y="45" text-anchor="middle" font-family="Arial" font-size="42" font-weight="700" fill="#fff">${initial}</text></svg>`;
+
+  favicon.href = logoUrl || `data:image/svg+xml,${encodeURIComponent(fallbackSvg)}`;
 }
 
 export function terapkanAvatar() {
