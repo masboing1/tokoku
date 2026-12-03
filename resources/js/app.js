@@ -1,6 +1,6 @@
 import { pasangKombo } from './core/autocomplete.js';
 import { toggleUserMenu, tutupUserMenu, terapkanTampilan, sinkronkanTombolMenu, toggleMenuMobile, tutupMenuMobile, toggleTema, togglePasswordLogin } from './core/shell.js';
-import { halKasir, bagianProdukKasir, gambarGridProduk, filterGridProduk, setKategoriGrid, klikGrid, tambahKeranjang, ubahQtyDelta, hapusItem, kosongkanKeranjang, renderKeranjang, renderPeringatan, setMetode, setBayar, renderQuick, hitungKasir, cariPelangganUI, daftarPelangganKasir, simpanPelangganKasir, resetKasir, bayarUI, sinkronKeranjang, tampilkanStruk, bukaShiftUI, tutupShiftUI, toggleUangFisik, tutupShiftSimpan } from './pages/cashier.js';
+import { halKasir, bagianProdukKasir, gambarGridProduk, filterGridProduk, setKategoriGrid, klikGrid, tambahKeranjang, ubahQtyDelta, setQtyDariInput, hapusItem, kosongkanKeranjang, renderKeranjang, renderPeringatan, setMetode, setBayar, renderQuick, hitungKasir, cariPelangganUI, daftarPelangganKasir, simpanPelangganKasir, resetKasir, bayarUI, sinkronKeranjang, tampilkanStruk, bukaShiftUI, tutupShiftUI, toggleUangFisik, tutupShiftSimpan } from './pages/cashier.js';
 import { halProduk, gantiTabProduk, isiProduk, filterProduk, gambarProduk, setFilterProduk, formProdukById, formProduk, simpanProdukUI, konfirmasiHapusProduk, hapusProdukUI, isiKategori, gambarKategori, formKategoriById, formKategori, simpanKategoriUI, konfirmasiHapusKategori, hapusKategoriUI } from './pages/products.js';
 import { halPembelian, muatRiwayatBeli, cariBeli, pilihBeli, tambahDariProduk, formProdukBaru, tambahBarisBaruUI, modalBaru, gambarBaris, hitungBeli, hapusBaris, ambilFormFaktur, simpanDraftUI, simpanBeliUI, lanjutDraft } from './pages/purchases.js';
 import { halMutasi, gantiTabMutasi, renderIsiMutasi, tabelMutasi, bukaOpname, kembaliOpname, renderEditorOpname, hitungSelisihOpname, kumpulFisik, simpanFisikOpnameUI, finalisasiOpnameUI, setujuiOpnameUI, formMulaiOpname, mulaiOpnameUI, formRusak, simpanRusakUI, muatBatchRusak } from './pages/inventory.js';
@@ -661,6 +661,7 @@ const ACTIONS = {
   tutupShiftUI,
   tutupUserMenu,
   ubahQtyDelta,
+  setQtyDariInput,
   ubahStatusUI,
   voidUI,
   cariPelangganDebounced,

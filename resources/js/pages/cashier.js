@@ -159,9 +159,9 @@ export function bagianKeranjangKasir() {
       <button class="link danger" ${actionAttributes("click", [["kosongkanKeranjang",[]]])}>Kosongkan</button>
     </div>
     <div class="table-wrap">
-      <table>
+      <table class="cart-table">
         <thead><tr>
-          <th>Produk</th><th>Qty</th><th class="r">Subtotal</th><th></th>
+          <th class="c-produk">Produk</th><th class="c-qty">Qty</th><th class="r c-subtotal">Subtotal</th><th class="c-aksi"></th>
         </tr></thead>
         <tbody id="keranjang"></tbody>
       </table>
@@ -270,7 +270,39 @@ export function ubahQtyDelta(i, d) {
   if (baru <= 0) { cart.splice(i, 1); return renderKeranjang(); }
   if (baru > c.stok) return runtime.toast(`Stok ${c.nama} tidak cukup.`);
   c.qty = baru;
-  renderKeranjang();
+  perbaruiTampilanKeranjang();
+}
+
+export function setQtyDariInput(i, element) {
+  const c = cart[i];
+  const nilai = Math.round(runtime.dec(element.value) * 1000) / 1000;
+
+  if (!nilai || nilai <= 0) {
+    runtime.toast('Qty harus lebih dari 0. Gunakan tombol hapus untuk menghapus item.');
+    element.value = String(c.qty);
+    return;
+  }
+  if (nilai > c.stok) {
+    runtime.toast(`Stok ${c.nama} tidak cukup (sisa ${runtime.fmtQty(c.stok)} ${c.satuan}).`);
+    element.value = String(c.qty);
+    return;
+  }
+
+  c.qty = nilai;
+  perbaruiTampilanKeranjang();
+}
+
+// Memperbarui baris keranjang tanpa me-render ulang tabel, supaya posisi tombol tidak bergeser
+function perbaruiTampilanKeranjang() {
+  permintaanPembayaran = null;
+  document.querySelectorAll('#keranjang input[data-qty-index]').forEach(input => {
+    const c = cart[Number(input.dataset.qtyIndex)];
+    if (c && document.activeElement !== input) input.value = String(c.qty);
+  });
+  tampilkanPromoOtomatis();  // memperbarui harga dan subtotal di tempat
+  renderPeringatan();
+  hitungKasir();
+  perbaruiPromoOtomatis();
 }
 
 export function hapusItem(i) { cart.splice(i, 1); renderKeranjang(); }
@@ -283,20 +315,22 @@ export function renderKeranjang() {
   promoGagal = false;
   runtime.$('#jumlahItem').textContent = cart.length;
   runtime.$('#keranjang').innerHTML = cart.length ? cart.map((c, i) => `<tr>
-      <td>
+      <td class="c-produk">
         <div class="fw">${runtime.esc(c.nama)}</div>
         <div class="ok-text small promo-produk" data-index="${i}" hidden></div>
         <div class="muted small mono">${runtime.esc(c.barcode)} · <span data-harga-produk="${i}">Rp${runtime.fmt(c.harga_jual)}</span> / ${runtime.esc(c.satuan)}</div>
       </td>
-      <td>
+      <td class="c-qty">
         <div class="qty">
           <button type="button" ${actionAttributes("click", [["ubahQtyDelta",[i, -1]]])} aria-label="Kurangi">−</button>
-          <span>${runtime.fmtQty(c.qty)}</span>
+          <input type="text" inputmode="decimal" class="qty-input" data-qty-index="${i}"
+            value="${String(c.qty)}" aria-label="Qty ${runtime.esc(c.nama)}"
+            ${actionAttributes("change", [["setQtyDariInput",[i,"@element"]]])}>
           <button type="button" ${actionAttributes("click", [["ubahQtyDelta",[i, 1]]])} aria-label="Tambah">+</button>
         </div>
       </td>
-      <td class="r fw"><span data-subtotal-produk="${i}">Rp${runtime.fmt(Math.round(c.qty * c.harga_jual))}</span></td>
-      <td class="r"><button class="icon-btn danger" ${actionAttributes("click", [["hapusItem",[i]]])} aria-label="Hapus ${runtime.esc(c.nama)}">${runtime.svg(runtime.IKON_TONG, 16)}</button></td>
+      <td class="r fw c-subtotal"><span data-subtotal-produk="${i}">Rp${runtime.fmt(Math.round(c.qty * c.harga_jual))}</span></td>
+      <td class="r c-aksi"><button class="icon-btn danger" ${actionAttributes("click", [["hapusItem",[i]]])} aria-label="Hapus ${runtime.esc(c.nama)}">${runtime.svg(runtime.IKON_TONG, 16)}</button></td>
     </tr>`).join('')
     : '<tr><td colspan="4" class="muted" style="text-align:center;padding:24px">Keranjang kosong. Scan produk untuk mulai.</td></tr>';
   renderPeringatan();
@@ -333,7 +367,8 @@ function tampilkanPromoOtomatis() {
     const berlaku = produk && promoUntukProduk(produk);
 
     label.hidden = !berlaku;
-    label.textContent = berlaku ? `Promo: ${promoTerpilih.promo_produk.nama} - hemat Rp${runtime.fmt(diskonBaris(produk))}` : '';
+    label.textContent = berlaku ? `Promo ${promoTerpilih.promo_produk.nama}: hemat Rp${runtime.fmt(diskonBaris(produk))}` : '';
+    label.title = berlaku ? label.textContent : '';
     if (produk) {
       const diskon = diskonBaris(produk);
       const harga = document.querySelector(`[data-harga-produk="${label.dataset.index}"]`);
@@ -342,7 +377,7 @@ function tampilkanPromoOtomatis() {
         ? `<s>Rp${runtime.fmt(produk.harga_jual)}</s> <span class="ok-text">Rp${runtime.fmt(Math.max(0, Math.round((produk.qty * produk.harga_jual - diskon) / produk.qty)))}</span>`
         : `Rp${runtime.fmt(produk.harga_jual)}`;
       subtotal.innerHTML = diskon
-        ? `<s class="muted small">Rp${runtime.fmt(Math.round(produk.qty * produk.harga_jual))}</s><br><span class="ok-text">Rp${runtime.fmt(Math.round(produk.qty * produk.harga_jual) - diskon)}</span>`
+        ? `<s class="muted small">Rp${runtime.fmt(Math.round(produk.qty * produk.harga_jual))}</s> <span class="ok-text">Rp${runtime.fmt(Math.round(produk.qty * produk.harga_jual) - diskon)}</span>`
         : `Rp${runtime.fmt(Math.round(produk.qty * produk.harga_jual))}`;
     }
   });
