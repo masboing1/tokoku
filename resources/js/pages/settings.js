@@ -1,7 +1,11 @@
 import { runtime } from '../core/runtime.js';
 import { actionAttributes } from '../core/action-dispatcher.js';
+
+let identitasTersimpanUntukLogo = null;
+
 export function halPengaturan() {
   runtime.LOGO_BARU = null;
+  identitasTersimpanUntukLogo = null;
   const inisialToko = runtime.esc(runtime.TOKO.nama_toko.charAt(0).toUpperCase());
 
   runtime.$('#view').innerHTML = `
@@ -13,12 +17,12 @@ export function halPengaturan() {
           <p>Nama dan logo tampil di sidebar, halaman login, dan struk.</p>
         </div>
         <div class="set-body">
-          <label class="f">Nama toko<input id="namaInput" value="${runtime.esc(runtime.TOKO.nama_toko)}"></label>
+          <label class="f">Nama toko<input id="namaInput" value="${runtime.esc(runtime.TOKO.nama_toko)}" ${actionAttributes("input", [["tandaiPengaturanBerubah",["identitas"]]])}></label>
           <label class="f">Alamat
-            <input id="alamatInput" value="${runtime.esc(runtime.TOKO.alamat_toko || '')}" placeholder="Masukkan alamat">
+            <input id="alamatInput" value="${runtime.esc(runtime.TOKO.alamat_toko || '')}" placeholder="Masukkan alamat" ${actionAttributes("input", [["tandaiPengaturanBerubah",["identitas"]]])}>
           </label>
           <label class="f">Nomor telepon
-            <input id="teleponInput" type="tel" value="${runtime.esc(runtime.TOKO.telepon_toko || '')}" placeholder="Masukkan nomor telepon">
+            <input id="teleponInput" type="tel" value="${runtime.esc(runtime.TOKO.telepon_toko || '')}" placeholder="Masukkan nomor telepon" ${actionAttributes("input", [["tandaiPengaturanBerubah",["identitas"]]])}>
           </label>
           <div class="col" style="gap:8px">
             <span class="set-label">Logo</span>
@@ -31,7 +35,10 @@ export function halPengaturan() {
             </div>
           </div>
         </div>
-        <div class="set-foot"><button class="btn pri" ${actionAttributes("click", [["simpanIdentitas",[]]])}>Simpan identitas</button></div>
+        <div class="set-foot">
+          <span id="statusIdentitas" class="set-save-status" data-dirty="false" role="status" aria-live="polite">Semua perubahan tersimpan</span>
+          <button id="btnSimpanIdentitas" class="btn pri" ${actionAttributes("click", [["simpanIdentitas",[]]])}>Simpan identitas</button>
+        </div>
       </section>
 
       <section class="set-card">
@@ -41,25 +48,28 @@ export function halPengaturan() {
         </div>
         <div class="set-body">
             <label class="f">Gaya layar kasir
-              <select id="gayaKasir">
+              <select id="gayaKasir" ${actionAttributes("change", [["tandaiPengaturanBerubah",["transaksi"]]])}>
                 <option value="form" ${runtime.TOKO.gaya_kasir !== 'grid' ? 'selected' : ''}>Form (scan dan pencarian)</option>
                 <option value="grid" ${runtime.TOKO.gaya_kasir === 'grid' ? 'selected' : ''}>Grid (kartu produk, klik untuk tambah)</option>
               </select>
             </label>
             <span class="hint">Form cocok untuk kasir yang memakai scanner barcode. Grid cocok untuk toko tanpa scanner.</span>
             <label class="f">Peringatan kedaluwarsa (hari sebelum tanggal)
-              <input id="aPeringatan" inputmode="numeric" value="${runtime.TOKO.peringatan_hari}">
+              <input id="aPeringatan" inputmode="numeric" value="${runtime.TOKO.peringatan_hari}" ${actionAttributes("input", [["tandaiPengaturanBerubah",["transaksi"]]])}>
             </label>
             <span class="hint">Kasir mendapat peringatan saat sisa umur batch sama dengan atau kurang dari angka ini.</span>
             <label class="f">Lebar kertas struk
-              <select id="ukuranStruk">
+              <select id="ukuranStruk" ${actionAttributes("change", [["tandaiPengaturanBerubah",["transaksi"]]])}>
                 <option value="58" ${runtime.TOKO.ukuran_struk_mm === 58 ? 'selected' : ''}>58 mm</option>
                 <option value="80" ${runtime.TOKO.ukuran_struk_mm === 80 ? 'selected' : ''}>80 mm</option>
               </select>
             </label>
             <span class="hint">Pilih sesuai lebar kertas printer thermal yang digunakan.</span>
         </div>
-        <div class="set-foot"><button class="btn pri" ${actionAttributes("click", [["simpanTransaksi",[]]])}>Simpan pengaturan transaksi</button></div>
+        <div class="set-foot">
+          <span id="statusTransaksi" class="set-save-status" data-dirty="false" role="status" aria-live="polite">Semua perubahan tersimpan</span>
+          <button class="btn pri" ${actionAttributes("click", [["simpanTransaksi",[]]])}>Simpan pengaturan transaksi</button>
+        </div>
       </section>
 
       <section class="set-card">
@@ -69,20 +79,63 @@ export function halPengaturan() {
         </div>
         <div class="set-body">
           <label class="f">Belanja untuk 1 poin (Rp)
-            <input id="aPoinRp" inputmode="numeric" value="${runtime.fmt(runtime.TOKO.poin_per_rupiah)}" ${actionAttributes("input", [["rp",['@element']]])}>
+            <input id="aPoinRp" inputmode="numeric" value="${runtime.fmt(runtime.TOKO.poin_per_rupiah)}" ${actionAttributes("input", [["rp",['@element']], ["tandaiPengaturanBerubah",["poin"]]])}>
           </label>
           <label class="f">Minimal poin untuk ditukar
-            <input id="aPoinMin" inputmode="numeric" value="${runtime.fmt(runtime.TOKO.poin_minimal)}" ${actionAttributes("input", [["rp",['@element']]])}>
+            <input id="aPoinMin" inputmode="numeric" value="${runtime.fmt(runtime.TOKO.poin_minimal)}" ${actionAttributes("input", [["rp",['@element']], ["tandaiPengaturanBerubah",["poin"]]])}>
           </label>
           <label class="f">Nilai 1 poin saat ditukar (Rp)
-            <input id="aPoinNilai" inputmode="numeric" value="${runtime.fmt(runtime.TOKO.nilai_poin)}" ${actionAttributes("input", [["rp",['@element']]])}>
+            <input id="aPoinNilai" inputmode="numeric" value="${runtime.fmt(runtime.TOKO.nilai_poin)}" ${actionAttributes("input", [["rp",['@element']], ["tandaiPengaturanBerubah",["poin"]]])}>
           </label>
           <span class="hint">Contoh: belanja Rp10.000 = 1 poin. Dengan nilai Rp100 per poin, 100 poin = potongan Rp10.000.</span>
         </div>
-        <div class="set-foot"><button class="btn pri" ${actionAttributes("click", [["simpanPoin",[]]])}>Simpan poin</button></div>
+        <div class="set-foot">
+          <span id="statusPoin" class="set-save-status" data-dirty="false" role="status" aria-live="polite">Semua perubahan tersimpan</span>
+          <button class="btn pri" ${actionAttributes("click", [["simpanPoin",[]]])}>Simpan poin</button>
+        </div>
       </section>
 
     </div>`;
+}
+
+export function tandaiPengaturanBerubah(bagian) {
+  const statusId = {
+    identitas: 'statusIdentitas',
+    transaksi: 'statusTransaksi',
+    poin: 'statusPoin'
+  }[bagian];
+  const status = statusId ? runtime.$(`#${statusId}`) : null;
+
+  if (!status) {
+    return;
+  }
+
+  const toko = runtime.TOKO;
+  let berubah = false;
+
+  if (bagian === 'identitas') {
+    berubah = runtime.$('#namaInput').value !== String(toko.nama_toko || '')
+      || runtime.$('#alamatInput').value !== String(toko.alamat_toko || '')
+      || runtime.$('#teleponInput').value !== String(toko.telepon_toko || '')
+      || Boolean(runtime.LOGO_BARU);
+  } else if (bagian === 'transaksi') {
+    berubah = runtime.$('#gayaKasir').value !== String(toko.gaya_kasir || 'form')
+      || runtime.num(runtime.$('#aPeringatan').value) !== Number(toko.peringatan_hari)
+      || runtime.$('#ukuranStruk').value !== String(toko.ukuran_struk_mm);
+  } else if (bagian === 'poin') {
+    berubah = runtime.num(runtime.$('#aPoinRp').value) !== Number(toko.poin_per_rupiah)
+      || runtime.num(runtime.$('#aPoinMin').value) !== Number(toko.poin_minimal)
+      || runtime.num(runtime.$('#aPoinNilai').value) !== Number(toko.nilai_poin);
+  }
+
+  const dirty = String(berubah);
+  if (status.dataset.dirty === dirty) {
+    return;
+  }
+
+  status.dataset.dirty = dirty;
+  status.classList.toggle('is-dirty', berubah);
+  status.textContent = berubah ? 'Ada perubahan belum disimpan' : 'Semua perubahan tersimpan';
 }
 
 export async function simpanTransaksi() {
@@ -92,38 +145,11 @@ export async function simpanTransaksi() {
       peringatan_kedaluwarsa_hari: runtime.num(runtime.$('#aPeringatan').value),
       ukuran_struk_mm: runtime.$('#ukuranStruk').value
     });
+    tandaiPengaturanBerubah('transaksi');
     runtime.toast('Pengaturan transaksi disimpan.');
   } catch (e) {
     runtime.toast(e.message);
   }
-}
-
-export async function simpanGayaKasir() {
-  try {
-    runtime.TOKO = await runtime.api('simpanPengaturan', { gaya_kasir: runtime.$('#gayaKasir').value });
-    runtime.toast('Tampilan kasir disimpan.');
-    halPengaturan();
-  } catch (e) { runtime.toast(e.message); }
-}
-
-export async function simpanAturan() {
-  try {
-    runtime.TOKO = await runtime.api('simpanPengaturan', {
-      peringatan_kedaluwarsa_hari: runtime.num(runtime.$('#aPeringatan').value)
-    });
-    runtime.toast('Aturan transaksi disimpan.');
-    halPengaturan();
-  } catch (e) { runtime.toast(e.message); }
-}
-
-export async function simpanUkuranStruk() {
-  try {
-    runtime.TOKO = await runtime.api('simpanPengaturan', {
-      ukuran_struk_mm: runtime.$('#ukuranStruk').value
-    });
-    runtime.toast('Ukuran struk disimpan.');
-    halPengaturan();
-  } catch (e) { runtime.toast(e.message); }
 }
 
 export async function simpanPoin() {
@@ -133,6 +159,7 @@ export async function simpanPoin() {
       poin_minimal_tukar: runtime.num(runtime.$('#aPoinMin').value),
       nilai_rupiah_per_poin: runtime.num(runtime.$('#aPoinNilai').value)
     });
+    tandaiPengaturanBerubah('poin');
     runtime.toast('Pengaturan poin disimpan.');
     halPengaturan();
   } catch (e) { runtime.toast(e.message); }
@@ -229,6 +256,7 @@ export function pilihBerkas(el, jenis) {
     if (jenis === 'logo') {
       runtime.LOGO_BARU = data;
       runtime.$('#logoPratinjau').innerHTML = `<img src="${r.result}" alt="" style="max-height:64px;border-radius:8px">`;
+      tandaiPengaturanBerubah('identitas');
     } else {
       runtime.FOTO_BARU = data;
       runtime.$('#fotoPratinjau').innerHTML = `<img src="${r.result}" alt="">`;
@@ -238,25 +266,60 @@ export function pilihBerkas(el, jenis) {
 }
 
 export async function simpanIdentitas() {
+  const tombol = runtime.$('#btnSimpanIdentitas');
+  if (tombol.disabled) {
+    return;
+  }
+
+  let labelAkhir = 'Simpan identitas';
+  tombol.disabled = true;
+  tombol.textContent = 'Menyimpan...';
+
+  const dataIdentitas = {
+    nama_toko: runtime.$('#namaInput').value,
+    alamat_toko: runtime.$('#alamatInput').value,
+    telepon_toko: runtime.$('#teleponInput').value
+  };
+  const adaLogoBaru = Boolean(runtime.LOGO_BARU);
+  const identitasSamaDenganYangTersimpan = identitasTersimpanUntukLogo
+    && Object.keys(dataIdentitas).every(kunci => dataIdentitas[kunci] === identitasTersimpanUntukLogo[kunci]);
+
   try {
-    runtime.TOKO = await runtime.api('simpanPengaturan', {
-      nama_toko: runtime.$('#namaInput').value,
-      alamat_toko: runtime.$('#alamatInput').value,
-      telepon_toko: runtime.$('#teleponInput').value
-    });
-    if (runtime.LOGO_BARU) {
-      runtime.TOKO = await runtime.api(
-        'uploadLogo',
-        runtime.LOGO_BARU.base64,
-        runtime.LOGO_BARU.mime
-      );
-      runtime.LOGO_BARU = null;
+    if (!runtime.LOGO_BARU || !identitasSamaDenganYangTersimpan) {
+      runtime.TOKO = await runtime.api('simpanPengaturan', dataIdentitas);
+      terapkanIdentitas(runtime.TOKO);
+      tandaiPengaturanBerubah('identitas');
     }
-    terapkanIdentitas(runtime.TOKO);
+
+    if (runtime.LOGO_BARU) {
+      try {
+        runtime.TOKO = await runtime.api(
+          'uploadLogo',
+          runtime.LOGO_BARU.base64,
+          runtime.LOGO_BARU.mime
+        );
+        runtime.LOGO_BARU = null;
+        terapkanIdentitas(runtime.TOKO);
+        tandaiPengaturanBerubah('identitas');
+      } catch (e) {
+        identitasTersimpanUntukLogo = dataIdentitas;
+        tandaiPengaturanBerubah('identitas');
+        labelAkhir = 'Coba unggah logo lagi';
+        runtime.toast(`Identitas tersimpan, tetapi logo gagal diunggah: ${e.message}`);
+        return;
+      }
+    }
+
+    identitasTersimpanUntukLogo = null;
     halPengaturan();
-    runtime.toast('Identitas toko disimpan.');
+    runtime.toast(adaLogoBaru ? 'Identitas toko dan logo disimpan.' : 'Identitas toko disimpan.');
   } catch (e) {
-    runtime.toast(e.message);
+    runtime.toast(`Identitas toko gagal disimpan: ${e.message}`);
+  } finally {
+    if (tombol.isConnected) {
+      tombol.disabled = false;
+      tombol.textContent = labelAkhir;
+    }
   }
 }
 

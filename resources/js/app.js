@@ -10,7 +10,7 @@ import { halPromo, formPromoById, formPromo, opsiTarget, simpanPromoUI, konfirma
 import { halSupplier, formSupplierById, formSupplier, simpanSupplierUI, konfirmasiHapusSupplier, hapusSupplierUI } from './pages/suppliers.js';
 import { halPelanggan, cariPelangganList, formPelangganById, formPelanggan, simpanPelangganUI, konfirmasiHapusPelanggan, hapusPelangganUI } from './pages/customers.js';
 import { halUsers, avatarUser, gambarUser, formUserById, formUser, simpanUserUI, resetPasswordUI, resetPasswordSimpan, konfirmasiStatusUser, ubahStatusUI, fotoUserUI, simpanFotoUserUI, konfirmasiHapusUser, hapusUserUI } from './pages/users.js';
-import { halPengaturan, simpanTransaksi, simpanGayaKasir, simpanAturan, simpanUkuranStruk, simpanPoin, bukaGantiPassword, lihatSandi, simpanGantiPassword, logoHtml, terapkanIdentitas, terapkanAvatar, pilihBerkas, simpanIdentitas, bukaProfil, simpanFotoUI } from './pages/settings.js';
+import { halPengaturan, tandaiPengaturanBerubah, simpanTransaksi, simpanPoin, bukaGantiPassword, lihatSandi, simpanGantiPassword, logoHtml, terapkanIdentitas, terapkanAvatar, pilihBerkas, simpanIdentitas, bukaProfil, simpanFotoUI } from './pages/settings.js';
 import { halKategori } from './pages/categories.js';
 import { halDashboard } from './pages/dashboard.js';
 import { halRingkasanPemilik } from './pages/owner-summary.js';
@@ -627,21 +627,18 @@ const ACTIONS = {
   setKategoriGrid,
   setMetode,
   setujuiOpnameUI,
-  simpanAturan,
   simpanBeliUI,
   simpanDraftUI,
   simpanFisikOpnameUI,
   simpanFotoUI,
   simpanFotoUserUI,
   simpanGantiPassword,
-  simpanGayaKasir,
   simpanIdentitas,
   simpanTransaksi,
   simpanKategoriUI,
   simpanPelangganKasir,
   simpanPelangganUI,
   simpanPoin,
-  simpanUkuranStruk,
   simpanProdukUI,
   simpanPromoUI,
   simpanRusakUI,
@@ -649,6 +646,7 @@ const ACTIONS = {
   simpanUserUI,
   tabLaporan,
   tambahBarisBaruUI,
+  tandaiPengaturanBerubah,
   tampilkanLaba,
   toast,
   toggleMenuGroup,
@@ -848,22 +846,20 @@ Object.defineProperties(runtime, {
   'setKategoriGrid': { get: () => setKategoriGrid },
   'setujuiOpnameUI': { get: () => setujuiOpnameUI },
   'SID': { get: () => SID, set: (value) => { SID = value; } },
-  'simpanAturan': { get: () => simpanAturan },
   'simpanBeliUI': { get: () => simpanBeliUI },
   'simpanDraftUI': { get: () => simpanDraftUI },
   'simpanFisikOpnameUI': { get: () => simpanFisikOpnameUI },
   'simpanFotoUI': { get: () => simpanFotoUI },
   'simpanFotoUserUI': { get: () => simpanFotoUserUI },
   'simpanGantiPassword': { get: () => simpanGantiPassword },
-  'simpanGayaKasir': { get: () => simpanGayaKasir },
   'simpanIdentitas': { get: () => simpanIdentitas },
   'simpanTransaksi': { get: () => simpanTransaksi },
   'simpanKategoriUI': { get: () => simpanKategoriUI },
   'simpanPelangganKasir': { get: () => simpanPelangganKasir },
   'simpanPelangganUI': { get: () => simpanPelangganUI },
   'simpanPoin': { get: () => simpanPoin },
-  'simpanUkuranStruk': { get: () => simpanUkuranStruk },
   'simpanProdukUI': { get: () => simpanProdukUI },
+  'tandaiPengaturanBerubah': { get: () => tandaiPengaturanBerubah },
   'simpanPromoUI': { get: () => simpanPromoUI },
   'simpanRusakUI': { get: () => simpanRusakUI },
   'simpanSupplierUI': { get: () => simpanSupplierUI },
