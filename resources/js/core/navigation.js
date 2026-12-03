@@ -55,10 +55,25 @@ export function createNavigation({ $, views, titles, icons, escapeHtml, closeMob
         $('#judul').textContent = titles[id];
         $('#sub').textContent = '';
         $('#aksi').innerHTML = '';
-        $('#view').innerHTML = '<p class="muted">Memuat…</p>';
-        const render = Promise.resolve().then(() => views[id]()).catch((error) => {
-            $('#view').innerHTML = `<div class="card bad">${escapeHtml(error.message)}</div>`;
-        });
+        const view = $('#view');
+        const aksi = $('#aksi');
+        view.classList.remove('page-enter');
+        aksi.classList.remove('page-enter');
+        view.classList.add('page-loading');
+        aksi.classList.add('page-loading');
+        view.innerHTML = '';
+        const render = Promise.resolve()
+            .then(() => views[id]())
+            .catch((error) => {
+                view.innerHTML = `<div class="card bad">${escapeHtml(error.message)}</div>`;
+            })
+            .finally(() => {
+                void view.offsetWidth;
+                view.classList.remove('page-loading');
+                aksi.classList.remove('page-loading');
+                view.classList.add('page-enter');
+                aksi.classList.add('page-enter');
+            });
 
         if (waitForRender) {
             return render;

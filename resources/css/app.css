@@ -66,6 +66,21 @@ header.top h1{font-size:20px;margin:0;font-weight:700;color:#fff}
 header.top small{color:rgba(255,255,255,.75);font-size:13px}
 .content{padding:24px;display:flex;flex-direction:column;gap:20px}
 
+@keyframes page-card-rise{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+#view.page-loading,#aksi.page-loading{visibility:hidden}
+#view.page-enter > *{opacity:0;animation:page-card-rise .38s cubic-bezier(.22,.61,.36,1) both}
+#aksi.page-enter{animation:page-card-rise .38s cubic-bezier(.22,.61,.36,1) both}
+#view.page-enter > *:nth-child(1){animation-delay:0ms}
+#view.page-enter > *:nth-child(2){animation-delay:45ms}
+#view.page-enter > *:nth-child(3){animation-delay:90ms}
+#view.page-enter > *:nth-child(4){animation-delay:135ms}
+#view.page-enter > *:nth-child(5){animation-delay:180ms}
+#view.page-enter > *:nth-child(n+6){animation-delay:225ms}
+@media(prefers-reduced-motion:reduce){#view.page-enter > *,#aksi.page-enter{opacity:1;animation:none}}
+
 /* Kartu & layout */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow);min-width:0}
 .card.flush{padding:0;overflow:hidden}
@@ -415,6 +430,12 @@ html[data-theme=dark] .delete-confirm:hover{background:color-mix(in srgb,var(--b
 /* ---------- end premium refresh ---------- */
 
 /* ---------- dashboard premium ---------- */
+@keyframes dash-card-rise{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.dash-enter{opacity:0;animation:dash-card-rise .45s cubic-bezier(.22,.61,.36,1) var(--dash-delay,0ms) both}
+@media(prefers-reduced-motion:reduce){.dash-enter{opacity:1;animation:none}}
 .dash-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 24px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(115deg,var(--surface) 0%,var(--accent-soft) 100%);box-shadow:var(--shadow)}
 .dash-eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-text)}
 .dash-title{margin:5px 0 4px;font-size:25px;letter-spacing:-.04em}

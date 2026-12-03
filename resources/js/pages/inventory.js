@@ -34,7 +34,7 @@ export async function gantiTabMutasi(t) {
 
 export async function renderIsiMutasi() {
   const box = runtime.$('#isiMutasi');
-  box.innerHTML = '<p class="muted">Memuat…</p>';
+  box.innerHTML = '';
   try {
     if (runtime.MUT_TAB === 'mutasi') {
       const list = await runtime.api('listMutasi', runtime.MUT_FILTER, 200);

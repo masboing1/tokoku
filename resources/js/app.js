@@ -10,7 +10,7 @@ import { halPromo, formPromoById, formPromo, opsiTarget, simpanPromoUI, konfirma
 import { halSupplier, formSupplierById, formSupplier, simpanSupplierUI, konfirmasiHapusSupplier, hapusSupplierUI } from './pages/suppliers.js';
 import { halPelanggan, cariPelangganList, formPelangganById, formPelanggan, simpanPelangganUI, konfirmasiHapusPelanggan, hapusPelangganUI } from './pages/customers.js';
 import { halUsers, avatarUser, gambarUser, formUserById, formUser, simpanUserUI, resetPasswordUI, resetPasswordSimpan, konfirmasiStatusUser, ubahStatusUI, fotoUserUI, simpanFotoUserUI, konfirmasiHapusUser, hapusUserUI } from './pages/users.js';
-import { halPengaturan, simpanGayaKasir, simpanAturan, simpanUkuranStruk, simpanPoin, bukaGantiPassword, lihatSandi, simpanGantiPassword, logoHtml, terapkanIdentitas, terapkanAvatar, pilihBerkas, simpanIdentitas, bukaProfil, simpanFotoUI } from './pages/settings.js';
+import { halPengaturan, simpanTransaksi, simpanGayaKasir, simpanAturan, simpanUkuranStruk, simpanPoin, bukaGantiPassword, lihatSandi, simpanGantiPassword, logoHtml, terapkanIdentitas, terapkanAvatar, pilihBerkas, simpanIdentitas, bukaProfil, simpanFotoUI } from './pages/settings.js';
 import { halKategori } from './pages/categories.js';
 import { halDashboard } from './pages/dashboard.js';
 import { halRingkasanPemilik } from './pages/owner-summary.js';
@@ -636,6 +636,7 @@ const ACTIONS = {
   simpanGantiPassword,
   simpanGayaKasir,
   simpanIdentitas,
+  simpanTransaksi,
   simpanKategoriUI,
   simpanPelangganKasir,
   simpanPelangganUI,
@@ -856,6 +857,7 @@ Object.defineProperties(runtime, {
   'simpanGantiPassword': { get: () => simpanGantiPassword },
   'simpanGayaKasir': { get: () => simpanGayaKasir },
   'simpanIdentitas': { get: () => simpanIdentitas },
+  'simpanTransaksi': { get: () => simpanTransaksi },
   'simpanKategoriUI': { get: () => simpanKategoriUI },
   'simpanPelangganKasir': { get: () => simpanPelangganKasir },
   'simpanPelangganUI': { get: () => simpanPelangganUI },

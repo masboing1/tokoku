@@ -15,16 +15,11 @@ export function halPengaturan() {
         <div class="set-body">
           <label class="f">Nama toko<input id="namaInput" value="${runtime.esc(runtime.TOKO.nama_toko)}"></label>
           <label class="f">Alamat
-            <input id="alamatInput"
-                value="${runtime.esc(runtime.TOKO.alamat_toko || '')}"
-                placeholder="Masukkan alamat">
-            </label>
-            <label class="f">Nomor telepon
-            <input id="teleponInput"
-                type="tel"
-                value="${runtime.esc(runtime.TOKO.telepon_toko || '')}"
-                placeholder="Masukkan nomor telepon">
-            </label>
+            <input id="alamatInput" value="${runtime.esc(runtime.TOKO.alamat_toko || '')}" placeholder="Masukkan alamat">
+          </label>
+          <label class="f">Nomor telepon
+            <input id="teleponInput" type="tel" value="${runtime.esc(runtime.TOKO.telepon_toko || '')}" placeholder="Masukkan nomor telepon">
+          </label>
           <div class="col" style="gap:8px">
             <span class="set-label">Logo</span>
             <div class="logo-box">
@@ -41,50 +36,30 @@ export function halPengaturan() {
 
       <section class="set-card">
         <div class="set-head">
-          <h3>Aturan transaksi</h3>
-          <p>Peringatan kedaluwarsa untuk produk di kasir.</p>
+          <h3>Pengaturan transaksi</h3>
+          <p>Atur tampilan kasir, peringatan kedaluwarsa, dan struk.</p>
         </div>
         <div class="set-body">
-          <label class="f">Peringatan kedaluwarsa (hari sebelum tanggal)
-            <input id="aPeringatan" inputmode="numeric" value="${runtime.TOKO.peringatan_hari}">
-          </label>
-          <span class="hint">Kasir mendapat peringatan saat sisa umur batch sama dengan atau kurang dari angka ini.</span>
+            <label class="f">Gaya layar kasir
+              <select id="gayaKasir">
+                <option value="form" ${runtime.TOKO.gaya_kasir !== 'grid' ? 'selected' : ''}>Form (scan dan pencarian)</option>
+                <option value="grid" ${runtime.TOKO.gaya_kasir === 'grid' ? 'selected' : ''}>Grid (kartu produk, klik untuk tambah)</option>
+              </select>
+            </label>
+            <span class="hint">Form cocok untuk kasir yang memakai scanner barcode. Grid cocok untuk toko tanpa scanner.</span>
+            <label class="f">Peringatan kedaluwarsa (hari sebelum tanggal)
+              <input id="aPeringatan" inputmode="numeric" value="${runtime.TOKO.peringatan_hari}">
+            </label>
+            <span class="hint">Kasir mendapat peringatan saat sisa umur batch sama dengan atau kurang dari angka ini.</span>
+            <label class="f">Lebar kertas struk
+              <select id="ukuranStruk">
+                <option value="58" ${runtime.TOKO.ukuran_struk_mm === 58 ? 'selected' : ''}>58 mm</option>
+                <option value="80" ${runtime.TOKO.ukuran_struk_mm === 80 ? 'selected' : ''}>80 mm</option>
+              </select>
+            </label>
+            <span class="hint">Pilih sesuai lebar kertas printer thermal yang digunakan.</span>
         </div>
-        <div class="set-foot"><button class="btn pri" ${actionAttributes("click", [["simpanAturan",[]]])}>Simpan aturan</button></div>
-      </section>
-
-      <section class="set-card">
-        <div class="set-head">
-          <h3>Tampilan kasir</h3>
-          <p>Cara produk ditambahkan ke keranjang di layar kasir.</p>
-        </div>
-        <div class="set-body">
-          <label class="f">Gaya layar kasir
-            <select id="gayaKasir">
-              <option value="form" ${runtime.TOKO.gaya_kasir !== 'grid' ? 'selected' : ''}>Form (scan dan pencarian)</option>
-              <option value="grid" ${runtime.TOKO.gaya_kasir === 'grid' ? 'selected' : ''}>Grid (kartu produk, klik untuk tambah)</option>
-            </select>
-          </label>
-          <span class="hint">Form cocok untuk kasir yang memakai scanner barcode. Grid cocok untuk toko tanpa scanner.</span>
-        </div>
-        <div class="set-foot"><button class="btn pri" ${actionAttributes("click", [["simpanGayaKasir",[]]])}>Simpan tampilan</button></div>
-      </section>
-
-      <section class="set-card">
-        <div class="set-head">
-          <h3>Ukuran struk</h3>
-          <p>Atur lebar cetak struk untuk transaksi baru dan cetak ulang.</p>
-        </div>
-        <div class="set-body">
-          <label class="f">Lebar kertas struk
-            <select id="ukuranStruk">
-              <option value="58" ${runtime.TOKO.ukuran_struk_mm === 58 ? 'selected' : ''}>58 mm</option>
-              <option value="80" ${runtime.TOKO.ukuran_struk_mm === 80 ? 'selected' : ''}>80 mm</option>
-            </select>
-          </label>
-          <span class="hint">Pilih sesuai lebar kertas printer thermal yang digunakan.</span>
-        </div>
-        <div class="set-foot"><button class="btn pri" ${actionAttributes("click", [["simpanUkuranStruk",[]]])}>Simpan ukuran struk</button></div>
+        <div class="set-foot"><button class="btn pri" ${actionAttributes("click", [["simpanTransaksi",[]]])}>Simpan pengaturan transaksi</button></div>
       </section>
 
       <section class="set-card">
@@ -110,6 +85,18 @@ export function halPengaturan() {
     </div>`;
 }
 
+export async function simpanTransaksi() {
+  try {
+    runtime.TOKO = await runtime.api('simpanPengaturan', {
+      gaya_kasir: runtime.$('#gayaKasir').value,
+      peringatan_kedaluwarsa_hari: runtime.num(runtime.$('#aPeringatan').value),
+      ukuran_struk_mm: runtime.$('#ukuranStruk').value
+    });
+    runtime.toast('Pengaturan transaksi disimpan.');
+  } catch (e) {
+    runtime.toast(e.message);
+  }
+}
 
 export async function simpanGayaKasir() {
   try {
