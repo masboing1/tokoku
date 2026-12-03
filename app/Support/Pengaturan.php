@@ -15,6 +15,8 @@ class Pengaturan
         return [
             'nama_toko' => ($p['nama_toko'] ?? '') ?: 'Tokoku',
             'logo_url' => (string) ($p['logo_url'] ?? ''),
+            'alamat_toko' => (string) ($p['alamat_toko'] ?? ''),
+            'telepon_toko' => (string) ($p['telepon_toko'] ?? ''),
             'gaya_kasir' => ($p['gaya_kasir'] ?? 'form') === 'grid' ? 'grid' : 'form',
             'peringatan_hari' => $angka('peringatan_kedaluwarsa_hari', 7),
             'poin_per_rupiah' => $angka('poin_per_rupiah', 10000),

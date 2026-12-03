@@ -14,6 +14,17 @@ export function halPengaturan() {
         </div>
         <div class="set-body">
           <label class="f">Nama toko<input id="namaInput" value="${runtime.esc(runtime.TOKO.nama_toko)}"></label>
+          <label class="f">Alamat
+            <input id="alamatInput"
+                value="${runtime.esc(runtime.TOKO.alamat_toko || '')}"
+                placeholder="Masukkan alamat">
+            </label>
+            <label class="f">Nomor telepon
+            <input id="teleponInput"
+                type="tel"
+                value="${runtime.esc(runtime.TOKO.telepon_toko || '')}"
+                placeholder="Masukkan nomor telepon">
+            </label>
           <div class="col" style="gap:8px">
             <span class="set-label">Logo</span>
             <div class="logo-box">
@@ -241,15 +252,25 @@ export function pilihBerkas(el, jenis) {
 
 export async function simpanIdentitas() {
   try {
-    runtime.TOKO = await runtime.api('simpanPengaturan', { nama_toko: runtime.$('#namaInput').value });
+    runtime.TOKO = await runtime.api('simpanPengaturan', {
+      nama_toko: runtime.$('#namaInput').value,
+      alamat_toko: runtime.$('#alamatInput').value,
+      telepon_toko: runtime.$('#teleponInput').value
+    });
     if (runtime.LOGO_BARU) {
-      runtime.TOKO = await runtime.api('uploadLogo', runtime.LOGO_BARU.base64, runtime.LOGO_BARU.mime);
+      runtime.TOKO = await runtime.api(
+        'uploadLogo',
+        runtime.LOGO_BARU.base64,
+        runtime.LOGO_BARU.mime
+      );
       runtime.LOGO_BARU = null;
     }
     terapkanIdentitas(runtime.TOKO);
     halPengaturan();
     runtime.toast('Identitas toko disimpan.');
-  } catch (e) { runtime.toast(e.message); }
+  } catch (e) {
+    runtime.toast(e.message);
+  }
 }
 
 export function bukaProfil() {

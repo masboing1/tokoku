@@ -33,7 +33,23 @@ class PengaturanController extends Controller
     public function simpanPengaturan(Request $request, array $data): array
     {
         $user = $this->wajibRole(['admin']);
+        $teksIdentitas = [];
 
+        foreach (['alamat_toko', 'telepon_toko'] as $kunci) {
+            if (! array_key_exists($kunci, $data)) {
+                continue;
+            }
+
+            $nilai = trim((string) $data[$kunci]);
+
+            if (mb_strlen($nilai) > 255) {
+                throw new \RuntimeException(
+                    ucfirst(str_replace('_', ' ', $kunci)) . ' maksimal 255 karakter.'
+                );
+            }
+
+            $teksIdentitas[$kunci] = $nilai;
+        }
         $angka = [];
         foreach (self::ANGKA as $k => [$min, $max]) {
             if (! array_key_exists($k, $data)) {
@@ -58,9 +74,12 @@ class PengaturanController extends Controller
             $ukuranStruk = (string) $data['ukuran_struk_mm'];
         }
 
-        return DB::transaction(function () use ($user, $data, $angka, $ukuranStruk) {
+        return DB::transaction(function () use ($user, $data, $teksIdentitas,$angka, $ukuranStruk) {
             if (array_key_exists('nama_toko', $data)) {
                 $this->setPengaturan('nama_toko', trim((string) $data['nama_toko']));
+            }
+            foreach ($teksIdentitas as $kunci => $nilai) {
+                $this->setPengaturan($kunci, $nilai);
             }
             if (array_key_exists('gaya_kasir', $data)) {
                 $this->setPengaturan('gaya_kasir', (string) $data['gaya_kasir']);
@@ -110,6 +129,8 @@ class PengaturanController extends Controller
         return [
             'nama_toko' => ($p['nama_toko'] ?? '') ?: 'Tokoku',
             'logo_url' => (string) ($p['logo_url'] ?? ''),
+            'alamat_toko' => (string) ($p['alamat_toko'] ?? ''),
+            'telepon_toko' => (string) ($p['telepon_toko'] ?? ''),
             'gaya_kasir' => ($p['gaya_kasir'] ?? 'form') === 'grid' ? 'grid' : 'form',
             'ukuran_struk_mm' => $ukuranStruk,
             'peringatan_hari' => $angka('peringatan_kedaluwarsa_hari', 7),
