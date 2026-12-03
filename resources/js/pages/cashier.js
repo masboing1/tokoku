@@ -347,28 +347,20 @@ export function renderPeringatan() {
 }
 
 function promoUntukProduk(produk) {
-  const promoProduk = promoTerpilih?.promo_produk;
-  if (!promoProduk) return false;
-  if (promoProduk.cakupan === 'produk') return promoProduk.target === produk.id_produk;
-  if (promoProduk.cakupan === 'kategori') return promoProduk.target === produk.kategori;
-
-  return false;
-}
-
-function diskonBaris(produk) {
-  return promoUntukProduk(produk)
-    ? Number(promoTerpilih.diskon_per_produk?.[produk.id_produk] || 0)
-    : 0;
+  return Number(promoTerpilih?.diskon_per_produk?.[produk.id_produk] || 0) > 0;
 }
 
 function tampilkanPromoOtomatis() {
   document.querySelectorAll('#keranjang .promo-produk').forEach(label => {
     const produk = cart[Number(label.dataset.index)];
-    const berlaku = produk && promoUntukProduk(produk);
+    const info = produk && promoUntukProduk(produk)
+      ? promoTerpilih.promo_per_produk?.[produk.id_produk]
+      : null;
 
-    label.hidden = !berlaku;
-    label.textContent = berlaku ? `Promo ${promoTerpilih.promo_produk.nama}: hemat Rp${runtime.fmt(diskonBaris(produk))}` : '';
-    label.title = berlaku ? label.textContent : '';
+    label.hidden = !info;
+    label.textContent = info ? `Promo ${info.nama}: hemat Rp${runtime.fmt(diskonBaris(produk))}` : '';
+    label.title = label.textContent;
+
     if (produk) {
       const diskon = diskonBaris(produk);
       const harga = document.querySelector(`[data-harga-produk="${label.dataset.index}"]`);
@@ -381,8 +373,14 @@ function tampilkanPromoOtomatis() {
         : `Rp${runtime.fmt(Math.round(produk.qty * produk.harga_jual))}`;
     }
   });
-
 }
+
+function diskonBaris(produk) {
+  return promoUntukProduk(produk)
+    ? Number(promoTerpilih.diskon_per_produk?.[produk.id_produk] || 0)
+    : 0;
+}
+
 
 async function perbaruiPromoOtomatis() {
   const permintaan = ++promoPermintaan;

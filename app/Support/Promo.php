@@ -27,19 +27,18 @@ class Promo
         return 'aktif';
     }
 
-    /**
-     * Pilih promo produk/kategori dan promo struk terbaik secara terpisah.
-     * Promo struk dihitung setelah potongan promo produk/kategori.
+        /**
+     * Setiap item mendapat promo produk/kategori terbaiknya sendiri, sehingga beberapa
+     * promo bisa berlaku bersamaan di satu keranjang. Promo struk dihitung setelah diskon item.
      *
      * @param  array<int, array{id_produk: string, kategori: string, qty: float, sub: int}>  $lines
-     * @return array{kode: string, nama: string, diskon: int, diskon_produk: int, diskon_struk: int, diskon_per_produk: array<string, int>, promo_produk: ?array{kode: string, nama: string, diskon: int, cakupan: string, target: ?string}, promo_struk: ?array{kode: string, nama: string, diskon: int}}|null
+     * @return array<string, mixed>|null
      */
     public static function otomatis(array $lines, int $subtotal): ?array
     {
-        $terbaikProduk = null;
-        $daftarPromoStruk = [];
-        $prioritasCakupan = ['produk' => 3, 'kategori' => 2, 'struk' => 1];
         $hariIni = now()->toDateString();
+        $promoProduk = [];
+        $daftarPromoStruk = [];
 
         foreach (DB::table('promo')
             ->where('status', 'aktif')
@@ -57,35 +56,58 @@ class Promo
                 continue;
             }
 
-            $diskon = self::hitungDiskon($promo, $lines, $subtotal);
-            if ($diskon <= 0) {
+            if ($subtotal < (float) $promo->min_belanja) {
                 continue;
             }
 
-            $calon = [
-                'kode' => (string) $promo->kode,
-                'nama' => (string) $promo->nama,
-                'jenis' => (string) $promo->jenis,
-                'nilai' => (float) $promo->nilai,
-                'diskon' => $diskon,
-                'cakupan' => (string) $promo->cakupan,
-                'target' => $promo->target !== null ? (string) $promo->target : null,
-                'prioritas' => $prioritasCakupan[$promo->cakupan] ?? 0,
-            ];
+            $promoProduk[] = $promo;
+        }
 
-            if (
-                $terbaikProduk === null
-                || $calon['diskon'] > $terbaikProduk['diskon']
-                || ($calon['diskon'] === $terbaikProduk['diskon'] && $calon['prioritas'] > $terbaikProduk['prioritas'])
-            ) {
-                $terbaikProduk = $calon;
+        $diskonPerProduk = [];
+        $promoPerProduk = [];
+        $promoTerpakai = [];
+        $diskonProduk = 0;
+
+        foreach ($lines as $line) {
+            $terbaik = null;
+            $diskonTerbaik = 0;
+            $prioritasTerbaik = 0;
+
+            foreach ($promoProduk as $promo) {
+                if (! self::berlakuUntukBaris($promo, $line)) {
+                    continue;
+                }
+
+                $diskon = self::diskonBaris($promo, $line);
+                if ($diskon <= 0) {
+                    continue;
+                }
+
+                $prioritas = $promo->cakupan === 'produk' ? 3 : 2;
+                if ($diskon > $diskonTerbaik || ($diskon === $diskonTerbaik && $prioritas > $prioritasTerbaik)) {
+                    $terbaik = $promo;
+                    $diskonTerbaik = $diskon;
+                    $prioritasTerbaik = $prioritas;
+                }
+            }
+
+            if ($terbaik === null) {
+                continue;
+            }
+
+            $diskonPerProduk[$line['id_produk']] = $diskonTerbaik;
+            $promoPerProduk[$line['id_produk']] = [
+                'kode' => (string) $terbaik->kode,
+                'nama' => (string) $terbaik->nama,
+                'diskon' => $diskonTerbaik,
+            ];
+            $diskonProduk += $diskonTerbaik;
+
+            if (! in_array((string) $terbaik->kode, array_column($promoTerpakai, 'kode'), true)) {
+                $promoTerpakai[] = ['kode' => (string) $terbaik->kode, 'nama' => (string) $terbaik->nama];
             }
         }
 
-        $diskonProduk = (int) ($terbaikProduk['diskon'] ?? 0);
-        $diskonPerProduk = $terbaikProduk
-            ? self::alokasiDiskon((object) $terbaikProduk, $lines, $diskonProduk)
-            : [];
         $subtotalSetelahDiskonProduk = max(0, $subtotal - $diskonProduk);
         $terbaikStruk = null;
 
@@ -104,79 +126,47 @@ class Promo
             }
         }
 
-        if ($terbaikProduk === null && $terbaikStruk === null) {
+        if ($promoTerpakai === [] && $terbaikStruk === null) {
             return null;
         }
 
+        $kodeProduk = array_column($promoTerpakai, 'kode');
+        $namaProduk = array_column($promoTerpakai, 'nama');
+
         return [
-            'kode' => implode('+', array_filter([
-                $terbaikProduk['kode'] ?? null,
-                $terbaikStruk['kode'] ?? null,
-            ])),
-            'nama' => implode(' + ', array_filter([
-                $terbaikProduk['nama'] ?? null,
-                $terbaikStruk['nama'] ?? null,
-            ])),
+            'kode' => implode('+', array_filter(array_merge($kodeProduk, [$terbaikStruk['kode'] ?? null]))),
+            'nama' => implode(' + ', array_filter(array_merge($namaProduk, [$terbaikStruk['nama'] ?? null]))),
             'diskon' => $diskonProduk + (int) ($terbaikStruk['diskon'] ?? 0),
             'diskon_produk' => $diskonProduk,
             'diskon_struk' => (int) ($terbaikStruk['diskon'] ?? 0),
             'diskon_per_produk' => $diskonPerProduk,
-            'promo_produk' => $terbaikProduk ? [
-                'kode' => $terbaikProduk['kode'],
-                'nama' => $terbaikProduk['nama'],
+            'promo_per_produk' => $promoPerProduk,
+            'promo_produk' => $promoTerpakai !== [] ? [
+                'kode' => implode('+', $kodeProduk),
+                'nama' => implode(' + ', $namaProduk),
                 'diskon' => $diskonProduk,
-                'cakupan' => $terbaikProduk['cakupan'],
-                'target' => $terbaikProduk['target'],
             ] : null,
             'promo_struk' => $terbaikStruk,
         ];
     }
 
-    /**
-     * Alokasikan diskon promo produk atau kategori ke masing-masing produk.
-     * Promo struk tetap ditampilkan sebagai diskon transaksi.
-     *
-     * @param  array<int, array{id_produk: string, kategori: string, qty: float, sub: int}>  $lines
-     * @return array<string, int>
-     */
-    private static function alokasiDiskon(object $promo, array $lines, int $diskon): array
+    private static function berlakuUntukBaris(object $promo, array $line): bool
     {
-        if ($promo->cakupan === 'struk' || $diskon <= 0) {
-            return [];
+        if ($promo->cakupan === 'produk') {
+            return $line['id_produk'] === (string) $promo->target;
         }
 
-        $eligible = array_values(array_filter($lines, function (array $line) use ($promo): bool {
-            return $promo->cakupan === 'produk'
-                ? $line['id_produk'] === (string) $promo->target
-                : $line['kategori'] === (string) $promo->target;
-        }));
-        $basis = array_sum(array_column($eligible, 'sub'));
-        if ($basis <= 0) {
-            return [];
-        }
+        return (string) $line['kategori'] === (string) $promo->target;
+    }
 
-        $alokasi = [];
-        $sisa = $diskon;
-        $jumlahBaris = count($eligible);
-        foreach ($eligible as $index => $line) {
-            if ($index === $jumlahBaris - 1) {
-                $bagian = $sisa;
-            } elseif ($promo->jenis === 'nominal') {
-                $bagian = (int) round((float) $promo->nilai * $line['qty']);
-            } else {
-                $bagian = (int) round($diskon * $line['sub'] / $basis);
-            }
-            $bagian = min($sisa, $bagian, $line['sub']);
-            $alokasi[$line['id_produk']] = ($alokasi[$line['id_produk']] ?? 0) + $bagian;
-            $sisa -= $bagian;
-        }
+    private static function diskonBaris(object $promo, array $line): int
+    {
+        $nilai = (float) $promo->nilai;
+        $diskon = $promo->jenis === 'persen'
+            ? (int) round($line['sub'] * $nilai / 100)
+            : (int) round($nilai * $line['qty']);
 
-        if ($sisa > 0 && $alokasi !== []) {
-            $idProduk = array_key_last($alokasi);
-            $alokasi[$idProduk] += $sisa;
-        }
-
-        return $alokasi;
+        return max(0, min($diskon, $line['sub']));
     }
 
     // Sama dengan hitungDiskonPromo_ di Kode.gs.
