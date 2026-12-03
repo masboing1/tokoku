@@ -478,14 +478,14 @@ html[data-theme=dark] .delete-confirm:hover{background:color-mix(in srgb,var(--b
 /* Login refresh - scoped khusus halaman login */
 #login.login {
   min-height:100vh;
-  padding:24px;
+  padding:16px;
   background:var(--bg);
   overflow:hidden;
 }
 
 .login-shell {
-  width:min(1060px,100%);
-  min-height:620px;
+  width:min(980px,100%);
+  min-height:560px;
   display:grid;
   grid-template-columns:1fr 1fr;
   background:var(--surface);
@@ -501,7 +501,7 @@ html[data-theme=dark] .delete-confirm:hover{background:color-mix(in srgb,var(--b
   overflow:hidden;
   display:flex;
   align-items:center;
-  padding:48px;
+  padding:40px;
   color:#fff;
   background:linear-gradient(145deg,#071A35 0%,#0D3974 55%,#1269C7 100%);
 }
@@ -542,7 +542,7 @@ html[data-theme=dark] .delete-confirm:hover{background:color-mix(in srgb,var(--b
   position:relative;
   z-index:1;
   width:100%;
-  min-height:520px;
+  min-height:480px;
   display:flex;
   flex-direction:column;
 }
@@ -617,7 +617,7 @@ html[data-theme=dark] .delete-confirm:hover{background:color-mix(in srgb,var(--b
   display:flex;
   align-items:center;
   justify-content:center;
-  padding:52px;
+  padding:40px;
 }
 
 .login-form-content {
@@ -626,13 +626,13 @@ html[data-theme=dark] .delete-confirm:hover{background:color-mix(in srgb,var(--b
 }
 
 .login-store-brand {
-  margin-bottom:48px;
+  margin-bottom:32px;
   font-size:17px;
   color:#000;
 }
 
 .login-heading {
-  margin-bottom:30px;
+  margin-bottom:22px;
 }
 
 .login-heading h2 {
@@ -650,15 +650,15 @@ html[data-theme=dark] .delete-confirm:hover{background:color-mix(in srgb,var(--b
 #login .f {
   display:flex;
   flex-direction:column;
-  gap:8px;
-  margin-bottom:18px;
+  gap:7px;
+  margin-bottom:14px;
   font-weight:600;
 }
 
 #login input {
   width:100%;
-  min-height:48px;
-  padding:12px 14px;
+  min-height:44px;
+  padding:10px 13px;
   border:1px solid var(--line);
   border-radius:10px;
   background:var(--surface);
@@ -679,13 +679,13 @@ html[data-theme=dark] .delete-confirm:hover{background:color-mix(in srgb,var(--b
 }
 
 #login .err {
-  min-height:20px;
-  margin:2px 0 8px;
+  min-height:16px;
+  margin:0 0 4px;
 }
 
 #login .login-submit {
   width:100%;
-  min-height:49px;
+  min-height:45px;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -701,10 +701,25 @@ html[data-theme=dark] .delete-confirm:hover{background:color-mix(in srgb,var(--b
 }
 
 .login-security {
-  margin-top:28px;
+  margin-top:20px;
   color:var(--mute);
   font-size:12px;
   text-align:center;
+}
+
+@media(max-height:640px) and (min-width:761px) {
+  #login.login {padding:10px}
+  .login-shell {min-height:0}
+  .login-visual {padding:26px}
+  .login-visual-content {min-height:430px}
+  .login-form-side {padding:24px 32px}
+  .login-store-brand {margin-bottom:20px}
+  .login-heading {margin-bottom:16px}
+  #login .f {gap:6px;margin-bottom:10px}
+  #login input {min-height:40px;padding:8px 12px}
+  #login .err {min-height:14px;margin:0 0 4px}
+  #login .login-submit {min-height:42px}
+  .login-security {margin-top:14px}
 }
 
 @keyframes loginAppear {
