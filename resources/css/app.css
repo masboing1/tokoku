@@ -179,6 +179,11 @@ tbody tr:hover{background:var(--surface-low)}
 .modal .box{background:var(--surface);color:var(--ink);border-radius:12px;padding:20px;width:min(600px,92vw);max-height:90vh;overflow:auto}
 .struk{display:flex;flex-direction:column;gap:8px;font-family:'Red Hat Mono',monospace;font-size:13px}
 .struk .row{padding:2px 0}
+.struk-items{display:flex;flex-direction:column;gap:2px}
+.struk-items .row{padding:0}
+.struk-harga-promo{color:#000}
+.struk-ringkasan{display:flex;flex-direction:column;gap:2px}
+.struk-ringkasan .row{padding:0}
 .struk .center{text-align:center}
 .grid-produk{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
 .grid-produk-search{margin-top:12px;max-width:440px}
@@ -808,3 +813,19 @@ html[data-theme=dark] .delete-confirm:hover{background:color-mix(in srgb,var(--b
   .user-trigger-chevron{width:13px;height:13px}
   .user-dropdown{width:210px}
 }
+/* Ukuran logo pada struk */
+.struk-logo {
+  display: block;
+  width: auto;
+  max-width: 90px;
+  max-height: 55px;
+  object-fit: contain;
+  margin: 0 auto 8px;
+}
+/* Garis pemisah rincian produk pada struk */
+.struk-garis {
+  width: 100%;
+  border-top: 1px dashed #000;
+  margin: 7px 0;
+}
+

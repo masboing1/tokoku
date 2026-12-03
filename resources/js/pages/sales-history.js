@@ -1,5 +1,7 @@
 import { runtime } from '../core/runtime.js';
 import { actionAttributes } from '../core/action-dispatcher.js';
+import { buatHtmlStruk } from '../core/receipt.js';
+
 export async function halRiwayat() {
   if (runtime.ME.role === 'pemilik') return runtime.halRingkasanPemilik();
 
@@ -88,41 +90,61 @@ export async function muatRiwayat() {
     </tr>`).join('') : '<tr><td colspan="7" class="muted">Tidak ada transaksi pada filter ini.</td></tr>'}</tbody>`;
 }
 
+
 export async function bukaDetailTransaksi(no) {
   try {
     const d = await runtime.api('getDetailTransaksi', no);
     const bisaVoid = runtime.ME.role === 'supervisor' && d.status === 'selesai';
-    const lebarStruk = runtime.TOKO.ukuran_struk_mm === 58 ? 58 : 80;
-    runtime.openModal(`<div class="struk struk-${lebarStruk}">
-      <div class="center"><b>${runtime.esc(runtime.TOKO.nama_toko)}</b>
-        <div class="muted small">${runtime.esc(d.no_struk)}</div>
-        <div class="muted small">${runtime.esc(d.waktu)} · ${runtime.esc(d.kasir)}</div>
-        ${d.pelanggan ? `<div class="muted small">Pelanggan: ${runtime.esc(d.pelanggan)}</div>` : ''}
-      </div>
-      ${d.status === 'void' ? `<div class="center bad fw">VOID: ${runtime.esc(d.alasan_void)} (oleh ${runtime.esc(d.void_oleh)})</div>` : ''}
-      <div style="margin-top:8px">
-        ${d.items.map(i => `<div style="padding:4px 0">
-          <div>${runtime.esc(i.nama)}</div>
-          <div class="row"><span class="muted small">${runtime.fmtQty(i.qty)} ${runtime.esc(i.satuan)} × ${i.diskon_item ? `<s>Rp${runtime.fmt(i.harga_jual)}</s> <span class="ok-text">Rp${runtime.fmt(i.harga_promo)}</span>` : runtime.fmt(i.harga_jual)}</span><span>${runtime.fmt(i.subtotal)}</span></div>
-        </div>`).join('')}
-      </div>
-      <div class="row"><span>Subtotal</span><span>Rp${runtime.fmt(d.subtotal)}</span></div>
-      ${d.diskon ? `<div class="row"><span>Diskon kasir</span><span>−Rp${runtime.fmt(d.diskon)}</span></div>` : ''}
-      ${d.diskon_promo ? `<div class="row"><span>Promo ${runtime.esc(d.kode_promo)}</span><span>−Rp${runtime.fmt(d.diskon_promo)}</span></div>` : ''}
-      ${d.poin_potongan ? `<div class="row"><span>Tukar poin (${runtime.fmt(d.poin_dipakai)})</span><span>−Rp${runtime.fmt(d.poin_potongan)}</span></div>` : ''}
-      <div class="row"><b>Total</b><b>Rp${runtime.fmt(d.total)}</b></div>
-      <div class="row"><span>Metode</span><span>${runtime.esc(d.metode)}</span></div>
-      <div class="row"><span>Bayar</span><span>Rp${runtime.fmt(d.bayar)}</span></div>
-      <div class="row"><span>Kembali</span><span>Rp${runtime.fmt(d.kembali)}</span></div>
-      ${d.poin_didapat ? `<div class="row"><span>Poin didapat</span><span>+${runtime.fmt(d.poin_didapat)}</span></div>` : ''}
-      <div class="row-end" style="margin-top:12px">
-        ${bisaVoid ? `<button class="btn" style="color:var(--bad)" ${actionAttributes("click", [["formVoid",[d.no_struk]]])}>Void</button>` : ''}
-        <button class="btn" ${actionAttributes("click", [["closeModal",[]]])}>Tutup</button>
-        <button class="btn pri" ${actionAttributes("click", [["print",[]]])}>${runtime.svg(runtime.IKON_STRUK, 16)} Cetak ulang</button>
-      </div>
-    </div>`);
-  } catch (e) { runtime.toast(e.message); }
+
+    const html = buatHtmlStruk({
+      no_struk: d.no_struk,
+      waktu: d.waktu,
+      kasir: d.kasir,
+      pelanggan: d.pelanggan,
+
+      status: d.status,
+      alasanVoid: d.alasan_void,
+      voidOleh: d.void_oleh,
+
+      items: d.items.map(i => ({
+        nama: i.nama,
+        qty: i.qty,
+        satuan: i.satuan,
+        hargaAwal: i.harga_jual,
+        hargaAkhir: i.harga_promo,
+        diskon: Boolean(i.diskon_item),
+        subtotal: i.subtotal
+      })),
+
+      subtotal: d.subtotal,
+
+      diskon: [
+        {
+          label: 'Diskon Struk',
+          nilai: d.diskon_promo
+        }
+      ],
+
+      poinDipakai: d.poin_dipakai,
+      poinPotongan: d.poin_potongan,
+
+      total: d.total,
+      metode: d.metode,
+      bayar: d.bayar,
+      kembali: d.kembali,
+
+      poinDidapat: d.poin_didapat,
+
+      bisaVoid,
+      labelCetak: 'Cetak ulang'
+    });
+
+    runtime.openModal(html);
+  } catch (e) {
+    runtime.toast(e.message);
+  }
 }
+
 
 export function formVoid(no) {
   runtime.openModal(`<h3 style="margin:0 0 10px">Void transaksi ${runtime.esc(no)}?</h3>

@@ -1,5 +1,6 @@
 import { runtime } from '../core/runtime.js';
 import { actionAttributes } from '../core/action-dispatcher.js';
+import { buatHtmlStruk } from '../core/receipt.js';
 
 let cart = [];
 let pelangganKasir = null;
@@ -646,35 +647,48 @@ export function sinkronKeranjang(terbaru) {
   return berubah;
 }
 
+
 export function tampilkanStruk(r, metode, rincian) {
-  const potong = n => (n ? '−Rp' + runtime.fmt(n) : '');
-  const lebarStruk = runtime.TOKO.ukuran_struk_mm === 58 ? 58 : 80;
-  runtime.openModal(`<div class="struk struk-${lebarStruk}">
-    <div class="center"><b>${runtime.esc(runtime.TOKO.nama_toko)}</b>
-      <div class="muted small">${runtime.esc(r.no_struk)}</div>
-      ${rincian.pelanggan ? `<div class="muted small">Pelanggan: ${runtime.esc(rincian.pelanggan)}</div>` : ''}
-    </div>
-    <div style="margin-top:8px">
-      ${rincian.items.map(i => `<div style="padding:4px 0">
-        <div>${runtime.esc(i.nama)}</div>
-        <div class="row"><span class="muted small">${runtime.fmtQty(i.qty)} ${runtime.esc(i.satuan)} × ${i.diskonItem ? `<s>Rp${runtime.fmt(i.harga)}</s> <span class="ok-text">Rp${runtime.fmt(i.hargaPromo)}</span>` : `Rp${runtime.fmt(i.harga)}`}</span><span>${runtime.fmt(i.subtotal)}</span></div>
-      </div>`).join('')}
-    </div>
-    <div class="row"><span>Subtotal</span><span>Rp${runtime.fmt(rincian.subtotal)}</span></div>
-    ${rincian.diskonPromo ? `<div class="row"><span>Promo ${runtime.esc(rincian.namaPromo || 'Otomatis')}</span><span>${potong(rincian.diskonPromo)}</span></div>` : ''}
-    ${rincian.potonganPoin ? `<div class="row"><span>Tukar poin (${runtime.fmt(rincian.poinDipakai)})</span><span>${potong(rincian.potonganPoin)}</span></div>` : ''}
-    <div class="row"><b>Total</b><b>Rp${runtime.fmt(r.total)}</b></div>
-    <div class="row"><span>Metode</span><span>${runtime.esc(metode)}</span></div>
-    <div class="row"><span>Bayar</span><span>Rp${runtime.fmt(r.total + r.kembali)}</span></div>
-    <div class="row"><span>Kembali</span><span>Rp${runtime.fmt(r.kembali)}</span></div>
-    ${r.poin_didapat ? `<div class="row"><span>Poin didapat</span><span>+${runtime.fmt(r.poin_didapat)}</span></div>
-      <div class="row"><span>Saldo poin</span><span>${runtime.fmt(r.poin_saldo)}</span></div>` : ''}
-    <div class="row-end" style="margin-top:12px">
-      <button class="btn" ${actionAttributes("click", [["closeModal",[]]])}>Tutup</button>
-      <button class="btn pri" ${actionAttributes("click", [["print",[]]])}>${runtime.svg(runtime.IKON_STRUK, 16)} Cetak</button>
-    </div>
-  </div>`);
+  const html = buatHtmlStruk({
+    no_struk: r.no_struk,
+    pelanggan: rincian.pelanggan,
+
+    items: rincian.items.map(i => ({
+      nama: i.nama,
+      qty: i.qty,
+      satuan: i.satuan,
+      hargaAwal: i.harga,
+      hargaAkhir: i.hargaPromo,
+      diskon: i.diskonItem > 0,
+      subtotal: i.subtotal
+    })),
+
+    subtotal: rincian.subtotal,
+
+    diskon: [
+      {
+        label: 'Diskon Struk',
+        nilai: rincian.diskonPromo
+      }
+    ],
+
+    poinDipakai: rincian.poinDipakai,
+    poinPotongan: rincian.potonganPoin,
+
+    total: r.total,
+    metode,
+    bayar: r.total + r.kembali,
+    kembali: r.kembali,
+
+    poinDidapat: r.poin_didapat,
+    poinSaldo: r.poin_saldo,
+
+    labelCetak: 'Cetak'
+  });
+
+  runtime.openModal(html);
 }
+
 
 export async function bukaShiftUI() {
   try {
