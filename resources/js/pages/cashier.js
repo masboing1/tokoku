@@ -651,6 +651,8 @@ export function sinkronKeranjang(terbaru) {
 export function tampilkanStruk(r, metode, rincian) {
   const html = buatHtmlStruk({
     no_struk: r.no_struk,
+    waktu: r.waktu,
+    kasir: r.kasir,
     pelanggan: rincian.pelanggan,
 
     items: rincian.items.map(i => ({

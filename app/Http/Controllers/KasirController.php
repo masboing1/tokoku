@@ -456,6 +456,8 @@ class KasirController extends Controller
 
             return [
                 'no_struk' => $noStruk,
+                'waktu' => $waktu->format('Y-m-d H:i'),
+                'kasir' => (string) $s->nama,
                 'subtotal' => $subtotal,
                 'total' => $total,
                 'kembali' => $kembali,

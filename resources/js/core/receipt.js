@@ -7,12 +7,7 @@ export function buatHtmlStruk(data) {
   const lebar = toko.ukuran_struk_mm === 58 ? 58 : 80;
   const potong = n => `−Rp${runtime.fmt(n)}`;
 
-  const logo = toko.logo_url
-    ? `<img class="struk-logo" src="${runtime.esc(toko.logo_url)}" alt="Logo toko">`
-    : '';
-
   const identitas = `
-    ${logo}
     <b>${runtime.esc(toko.nama_toko || 'Toko')}</b>
     ${toko.alamat_toko
       ? `<div class="muted small">${runtime.esc(toko.alamat_toko)}</div>`
@@ -21,8 +16,8 @@ export function buatHtmlStruk(data) {
       ? `<div class="muted small">${runtime.esc(toko.telepon_toko)}</div>`
       : ''}
     <div class="muted small">${runtime.esc(data.no_struk || '')}</div>
-    ${data.waktu
-      ? `<div class="muted small">${runtime.esc(data.waktu)}${data.kasir ? ` · ${runtime.esc(data.kasir)}` : ''}</div>`
+    ${data.waktu || data.kasir
+      ? `<div class="muted small">${[data.waktu, data.kasir].filter(Boolean).map(value => runtime.esc(value)).join(' · ')}</div>`
       : ''}
     ${data.pelanggan
       ? `<div class="muted small">Pelanggan: ${runtime.esc(data.pelanggan)}</div>`

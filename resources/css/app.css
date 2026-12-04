@@ -145,8 +145,8 @@ tbody tr:hover{background:var(--surface-low)}
 .qty .qty-input:focus{outline:none;box-shadow:none}
 .cart-table{table-layout:fixed}
 .cart-table .c-produk{width:auto}
-.cart-table .c-qty{width:160px}
-.cart-table .c-subtotal{width:150px}
+.cart-table .c-qty{width:120px}
+.cart-table .c-subtotal{width:120px}
 .cart-table .c-aksi{width:56px}
 .cart-table .qty{white-space:nowrap}
 .cart-table td{padding:8px 10px}
@@ -378,8 +378,11 @@ table{font-size:13px}
   .kasir-grid:has(#gridProduk) .cart-table td{padding-inline:6px}
   .kasir-grid:has(#gridProduk) .cart-table .c-produk .fw{overflow-wrap:anywhere}
 }
-@media (min-width:1025px) and (max-height:820px){
-  .kasir-grid:has(#gridProduk) .grid-produk-list{max-height:clamp(140px,calc(100vh - 475px),320px);overflow-y:auto;padding-right:4px}
+@media (min-width:1025px){
+  .kasir-grid:has(#gridProduk){align-items:stretch}
+  .kasir-grid:has(#gridProduk)>.col:first-child{display:flex;min-height:0}
+  .kasir-grid:has(#gridProduk)>.col:first-child>.card{display:grid;flex:1;grid-template-rows:auto auto auto auto minmax(0,1fr) auto;min-height:0}
+  .kasir-grid:has(#gridProduk) .grid-produk-list{contain:size;min-height:0;overflow-y:auto;padding-right:4px}
 }
 @media (max-width:900px){
   #app aside#sidebar{display:flex;position:fixed;top:0;left:0;z-index:7;width:min(280px,calc(100vw - 56px));height:100vh;height:100dvh;padding:22px 14px;transform:translateX(-105%);transition:transform 200ms cubic-bezier(.2,0,0,1)}
