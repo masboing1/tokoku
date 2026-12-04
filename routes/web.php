@@ -19,4 +19,4 @@ Route::get('/storage/{folder}/{filename}', function (string $folder, string $fil
     abort_unless(Storage::disk('public')->exists($path), 404);
 
     return Storage::disk('public')->response($path);
-});
+})->name('storage.show');

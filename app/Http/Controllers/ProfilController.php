@@ -50,12 +50,12 @@ class ProfilController extends Controller
             }
         }
 
-        $url = $this->simpanGambar($base64, $mime, 'foto', 'foto-'.$target->id_user);
+        $path = $this->simpanGambar($base64, $mime, 'foto', 'foto-'.$target->id_user);
 
-        $target->forceFill(['foto_url' => $url])->save();
+        $target->forceFill(['foto_url' => $path])->save();
         $this->catat($user->id_user, 'ubah_foto', 'Users', $target->username);
 
-        return $url;
+        return $this->urlGambarPublik($path);
     }
 
     // Password lama dicek dengan bcrypt, atau SHA-256 lama jika akun belum pernah diganti sejak migrasi

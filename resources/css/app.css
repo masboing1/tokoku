@@ -64,7 +64,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column}
 header.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;min-height:72px;padding:12px 24px;background:#0057C2;color:#fff;box-shadow:0 2px 8px rgba(11,25,44,.25)}
 header.top h1{font-size:20px;margin:0;font-weight:700;color:#fff}
 header.top small{color:rgba(255,255,255,.75);font-size:13px}
-.content{padding:24px;display:flex;flex-direction:column;gap:20px}
+.content{padding:24px;display:flex;flex-direction:column;gap:20px;min-width:0}
 
 @keyframes page-card-rise{
   from{opacity:0;transform:translateY(12px)}
@@ -88,7 +88,8 @@ header.top small{color:rgba(255,255,255,.75);font-size:13px}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:start}
-.kasir-grid{display:grid;grid-template-columns:7fr 5fr;gap:20px;align-items:start}
+.kasir-grid{display:grid;width:100%;min-width:0;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px;align-items:start}
+.kasir-grid>.col{min-width:0}
 .kpi .l{color:var(--mute);font-size:13px}.kpi .v{font-size:26px;font-weight:700;margin-top:6px}
 .shift-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
 .chip{display:inline-flex;padding:2px 10px;border-radius:9999px;font-size:12px;font-weight:600}
@@ -131,7 +132,7 @@ input[type=checkbox]{width:auto;accent-color:var(--accent)}
 .badge-num{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 6px;border-radius:9999px;background:#BA1A1A;color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;pointer-events:none}
 
 /* Tabel */
-.table-wrap{overflow-x:auto}
+.table-wrap{overflow-x:auto;max-width:100%;min-width:0}
 table{width:100%;border-collapse:collapse}
 th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 th{color:var(--mute);font-size:12px;font-weight:600;background:var(--surface-low)}
@@ -244,7 +245,7 @@ tbody tr:hover{background:var(--surface-low)}
   #modal .struk-80{width:80mm;max-width:100%;margin-inline:auto;box-sizing:border-box}
   #modal .row-end{display:none}
 }
-@media (max-width:1024px){.kasir-grid,.grid2{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:1fr}}
+@media (max-width:1024px){.kasir-grid{grid-template-columns:minmax(0,1fr)}.grid2{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:1fr}}
 @media (max-width:900px){aside{display:none}header.top{padding:12px 16px}.content{padding:16px}}
 
 /* ---------- TOKOKU PREMIUM PROFESSIONAL: visual refresh ---------- */
@@ -349,7 +350,8 @@ table{font-size:13px}
 @media (min-width:1025px){
   .kasir-checkout{gap:7px;padding:12px}
 }
-.kasir-checkout{display:flex;flex-direction:column;gap:9px}
+.kasir-checkout{display:flex;flex-direction:column;gap:9px;max-width:100%;min-width:0}
+.kasir-checkout>*{max-width:100%;min-width:0}
 .checkout-head{min-height:30px}
 .checkout-summary{display:flex;flex-direction:column;gap:3px}
 .checkout-summary .row{min-height:22px}
@@ -366,6 +368,19 @@ table{font-size:13px}
   .content{padding:22px}
   header.top{padding-inline:22px}
 }
+@media (min-width:1025px) and (max-width:1200px){
+  .kasir-grid:has(#gridProduk){grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px}
+  .kasir-grid:has(#gridProduk) .cart-table .c-qty{width:116px}
+  .kasir-grid:has(#gridProduk) .cart-table .c-subtotal{width:100px}
+  .kasir-grid:has(#gridProduk) .cart-table .c-aksi{width:44px}
+  .kasir-grid:has(#gridProduk) .cart-table .qty button{width:24px}
+  .kasir-grid:has(#gridProduk) .cart-table .qty .qty-input{width:44px}
+  .kasir-grid:has(#gridProduk) .cart-table td{padding-inline:6px}
+  .kasir-grid:has(#gridProduk) .cart-table .c-produk .fw{overflow-wrap:anywhere}
+}
+@media (min-width:1025px) and (max-height:820px){
+  .kasir-grid:has(#gridProduk) .grid-produk-list{max-height:clamp(140px,calc(100vh - 475px),320px);overflow-y:auto;padding-right:4px}
+}
 @media (max-width:900px){
   #app aside#sidebar{display:flex;position:fixed;top:0;left:0;z-index:7;width:min(280px,calc(100vw - 56px));height:100vh;height:100dvh;padding:22px 14px;transform:translateX(-105%);transition:transform 200ms cubic-bezier(.2,0,0,1)}
   #app.mobile-nav-open aside#sidebar{transform:translateX(0)}
@@ -374,6 +389,10 @@ table{font-size:13px}
   header.top{min-height:68px;padding:12px 16px}
   header.top h1{font-size:19px}
   .content{padding:16px;gap:16px}
+  .content{min-width:0}
+  .kasir-grid{width:100%;min-width:0;grid-template-columns:minmax(0,1fr)}
+  .kasir-grid>.col{width:100%;min-width:0}
+  .kasir-grid .card,.kasir-checkout{width:100%;max-width:100%;min-width:0}
   .grid4{gap:12px}
   .card{padding:15px}
   .card.flush{padding:0}
@@ -386,7 +405,36 @@ table{font-size:13px}
   header.top small{font-size:11px}
   header.top #aksi{gap:5px!important;flex-wrap:wrap;justify-content:flex-end}
   .grid4{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-  .grid3,.grid2,.kasir-grid,.set-grid{grid-template-columns:1fr}
+  .grid-produk{width:100%;min-width:0;grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr))}
+  .kartu-produk{width:100%;min-width:0;min-height:88px;padding:8px}
+  .kp-nama,.kp-harga{width:100%;min-width:0;overflow-wrap:anywhere}
+  .kp-nama{font-size:12px;line-height:16px}
+  .kp-harga{font-size:13px}
+  .cart-table{width:100%;min-width:0;table-layout:auto}
+  .cart-table thead{display:none}
+  .cart-table tbody tr{display:grid;width:100%;grid-template-columns:minmax(78px,.9fr) minmax(0,1.1fr) 32px;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .cart-table tbody td{width:auto;padding:0;border-bottom:0}
+  .cart-table .c-produk{grid-column:1/-1;max-width:none;overflow-wrap:anywhere}
+  .cart-table .c-produk .mono{overflow-wrap:anywhere}
+  .cart-table .c-qty::before,.cart-table .c-subtotal::before{display:block;margin-bottom:4px;color:var(--mute);font-size:11px;font-weight:500}
+  .cart-table .c-qty::before{content:"Qty"}
+  .cart-table .c-subtotal::before{content:"Subtotal"}
+  .cart-table .qty button{width:20px;height:28px}
+  .cart-table .qty .qty-input{width:36px;min-width:0}
+  .cart-table .c-subtotal{white-space:normal;font-size:12px}
+  .cart-table .c-subtotal::before{text-align:right}
+  .cart-table .c-aksi{align-self:end;justify-self:end}
+  .cart-table tbody tr:has(td[colspan]){display:block;padding:0}
+  .cart-table tbody tr:has(td[colspan]) td{width:100%;padding:24px 12px;text-align:center}
+  .table-wrap{overflow-x:hidden}
+  .kasir-checkout .row{min-width:0;flex-wrap:wrap}
+  .kasir-checkout .checkout-summary .row>*{min-width:0;overflow-wrap:anywhere}
+  .kasir-checkout .total{font-size:20px;overflow-wrap:anywhere}
+  .kasir-checkout .kembali{min-width:0;gap:8px}
+  .kasir-checkout .kembali>div,.kasir-checkout .kembali-nilai{min-width:0;overflow-wrap:anywhere}
+  .kasir-checkout .kembali-nilai{font-size:16px}
+  .kasir-checkout .big-btn{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+  .grid3,.grid2,.kasir-grid,.set-grid{grid-template-columns:minmax(0,1fr)}
   .kpi .v{font-size:22px}
   .card{border-radius:12px;padding:13px}
   .card.flush{padding:0}
@@ -396,6 +444,14 @@ table{font-size:13px}
   th,td{padding:10px 9px}
   .set-foot{flex-wrap:wrap}
   .set-save-status{flex:1 1 100%}
+}
+@media (min-width:601px) and (max-width:900px){
+  #app:not(.mobile-nav-open) .kasir-grid:has(#gridProduk) .grid-produk{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #app.mobile-nav-open .kasir-grid:has(#gridProduk) .grid-produk{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:901px) and (max-width:1200px){
+  #app:not(.sidebar-hidden) .kasir-grid:has(#gridProduk) .grid-produk{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #app.sidebar-hidden .kasir-grid:has(#gridProduk) .grid-produk{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}

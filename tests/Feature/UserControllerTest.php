@@ -12,6 +12,19 @@ class UserControllerTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_user_list_uses_the_current_request_host_for_legacy_photo_urls(): void
+    {
+        $admin = $this->createUser('admin1', 'admin');
+        $admin->forceFill([
+            'foto_url' => 'http://localhost/tokoku/storage/foto/foto-admin.png',
+        ])->save();
+
+        $this->actingAs($admin)
+            ->postJson('http://tokoku.test/api/rpc/listUsers', ['args' => []])
+            ->assertOk()
+            ->assertJsonPath('result.0.foto_url', 'http://tokoku.test/storage/foto/foto-admin.png');
+    }
+
     public function test_admin_can_delete_user_without_activity_history(): void
     {
         $admin = $this->createUser('admin1', 'admin');

@@ -44,7 +44,7 @@ class PengaturanController extends Controller
 
             if (mb_strlen($nilai) > 255) {
                 throw new \RuntimeException(
-                    ucfirst(str_replace('_', ' ', $kunci)) . ' maksimal 255 karakter.'
+                    ucfirst(str_replace('_', ' ', $kunci)).' maksimal 255 karakter.'
                 );
             }
 
@@ -74,7 +74,7 @@ class PengaturanController extends Controller
             $ukuranStruk = (string) $data['ukuran_struk_mm'];
         }
 
-        return DB::transaction(function () use ($user, $data, $teksIdentitas,$angka, $ukuranStruk) {
+        return DB::transaction(function () use ($user, $data, $teksIdentitas, $angka, $ukuranStruk) {
             if (array_key_exists('nama_toko', $data)) {
                 $this->setPengaturan('nama_toko', trim((string) $data['nama_toko']));
             }
@@ -102,11 +102,11 @@ class PengaturanController extends Controller
     {
         $user = $this->wajibRole(['admin']);
 
-        $url = $this->simpanGambar($base64, $mime, 'logo', 'logo');
+        $path = $this->simpanGambar($base64, $mime, 'logo', 'logo');
 
-        return DB::transaction(function () use ($user, $url) {
-            $this->setPengaturan('logo_url', $url);
-            $this->catat($user->id_user, 'ubah_logo', 'Pengaturan', $url);
+        return DB::transaction(function () use ($user, $path) {
+            $this->setPengaturan('logo_url', $path);
+            $this->catat($user->id_user, 'ubah_logo', 'Pengaturan', $path);
 
             return $this->bacaPengaturan();
         });
@@ -128,7 +128,7 @@ class PengaturanController extends Controller
 
         return [
             'nama_toko' => ($p['nama_toko'] ?? '') ?: 'Tokoku',
-            'logo_url' => (string) ($p['logo_url'] ?? ''),
+            'logo_url' => $this->urlGambarPublik((string) ($p['logo_url'] ?? '')),
             'alamat_toko' => (string) ($p['alamat_toko'] ?? ''),
             'telepon_toko' => (string) ($p['telepon_toko'] ?? ''),
             'gaya_kasir' => ($p['gaya_kasir'] ?? 'form') === 'grid' ? 'grid' : 'form',

@@ -24,7 +24,7 @@ class UserController extends Controller
                 'nama' => $u->nama,
                 'role' => $u->role,
                 'status' => $u->status,
-                'foto_url' => (string) $u->foto_url,
+                'foto_url' => $this->urlGambarPublik($u->foto_url),
                 'dibuat_pada' => $u->created_at?->format('Y-m-d H:i:s') ?? '',
                 'wajib_ganti' => (bool) $u->wajib_ganti_password,
             ])

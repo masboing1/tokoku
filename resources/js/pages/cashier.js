@@ -77,7 +77,7 @@ export async function halKasir() {
           <div id="infoPelanggan"></div>
           <div class="checkout-summary">
             <div class="row"><span class="muted">Subtotal</span><b id="rSub">Rp0</b></div>
-            <div class="row"><span class="muted">Diskon Promo Struk</span><span class="ok-text" id="rPromo">Rp0</span></div>
+            <div class="row"><span class="muted">Diskon Tambahan</span><span class="ok-text" id="rPromo">Rp0</span></div>
             <div class="row"><span class="muted">Tukar Poin</span><span class="ok-text" id="rPoin">Rp0</span></div>
             <div class="row total-row"><b>Total Bayar</b><span class="total" id="rTotal">Rp0</span></div>
           </div>
@@ -370,7 +370,7 @@ function tampilkanPromoOtomatis() {
         ? `<s>Rp${runtime.fmt(produk.harga_jual)}</s> <span class="ok-text">Rp${runtime.fmt(Math.max(0, Math.round((produk.qty * produk.harga_jual - diskon) / produk.qty)))}</span>`
         : `Rp${runtime.fmt(produk.harga_jual)}`;
       subtotal.innerHTML = diskon
-        ? `<s class="muted small">Rp${runtime.fmt(Math.round(produk.qty * produk.harga_jual))}</s> <span class="ok-text">Rp${runtime.fmt(Math.round(produk.qty * produk.harga_jual) - diskon)}</span>`
+        ? `<span class="ok-text">Rp${runtime.fmt(Math.round(produk.qty * produk.harga_jual) - diskon)}</span>`
         : `Rp${runtime.fmt(Math.round(produk.qty * produk.harga_jual))}`;
     }
   });
@@ -667,7 +667,7 @@ export function tampilkanStruk(r, metode, rincian) {
 
     diskon: [
       {
-        label: 'Diskon Struk',
+        label: 'Diskon Tambahan',
         nilai: rincian.diskonPromo
       }
     ],

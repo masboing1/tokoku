@@ -59,7 +59,7 @@ class AuthController extends Controller
             return false;
         }
 
-        $cocok = hash_equals($user->hash_password, hash('sha256', $user->salt . $password));
+        $cocok = hash_equals($user->hash_password, hash('sha256', $user->salt.$password));
 
         if ($cocok) {
             $user->forceFill([
@@ -89,7 +89,7 @@ class AuthController extends Controller
             'username' => $user->username,
             'nama' => $user->nama,
             'role' => $user->role,
-            'foto_url' => $user->foto_url,
+            'foto_url' => $this->urlGambarPublik($user->foto_url),
             'wajib_ganti' => (bool) $user->wajib_ganti_password,
         ];
     }
