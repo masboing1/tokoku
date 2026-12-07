@@ -23,13 +23,12 @@ export function createNavigation({ $, views, titles, icons, escapeHtml, closeMob
                 return `<button class="menu-item" data-id="${menu.id}" title="${escapeHtml(menu.label)}" ${actionAttributes('click', [['go', [menu.id]]])}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[menu.ikon]}</svg><span class="lbl">${escapeHtml(menu.label)}</span></button>`;
             }
 
-            const isOpen = index === 1;
             const submenuId = `menu-submenu-${index}`;
             const groupIcon = icons[section.menus[0].ikon] || icons.dashboard;
             const itemsHtml = section.menus.map((menu) => `<button class="menu-item" data-id="${menu.id}" title="${escapeHtml(menu.label)}" ${actionAttributes('click', [['go', [menu.id]]])}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[menu.ikon]}</svg><span class="lbl">${escapeHtml(menu.label)}</span></button>`).join('');
 
-            return `<section class="menu-group${isOpen ? ' open' : ''}">
-      <button class="menu-group-toggle" type="button" ${actionAttributes('click', [['toggleMenuGroup', ['@element']]])} aria-expanded="${isOpen}" aria-controls="${submenuId}" title="${escapeHtml(section.nama)}">
+            return `<section class="menu-group">
+      <button class="menu-group-toggle" type="button" ${actionAttributes('click', [['toggleMenuGroup', ['@element']]])} aria-expanded="false" aria-controls="${submenuId}" title="${escapeHtml(section.nama)}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${groupIcon}</svg>
         <span class="group-title">${escapeHtml(section.nama)}</span>
         <svg class="group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
@@ -43,14 +42,7 @@ export function createNavigation({ $, views, titles, icons, escapeHtml, closeMob
         closeMobileMenu();
         document.querySelectorAll('.menu-item').forEach((button) => button.classList.toggle('on', button.dataset.id === id));
         const activeItem = document.querySelector(`.menu-item[data-id="${id}"]`);
-
-        if (activeItem) {
-            const group = activeItem.closest('.menu-group');
-            if (group) {
-                group.classList.add('open');
-                group.querySelector('.menu-group-toggle').setAttribute('aria-expanded', 'true');
-            }
-        }
+        const activeGroup = activeItem ? activeItem.closest('.menu-group') : null;
 
         $('#judul').textContent = titles[id];
         $('#sub').textContent = '';
@@ -73,6 +65,11 @@ export function createNavigation({ $, views, titles, icons, escapeHtml, closeMob
                 aksi.classList.remove('page-loading');
                 view.classList.add('page-enter');
                 aksi.classList.add('page-enter');
+                document.querySelectorAll('.menu-group').forEach((group) => {
+                    const isActive = group === activeGroup;
+                    group.classList.toggle('open', isActive);
+                    group.querySelector('.menu-group-toggle').setAttribute('aria-expanded', String(isActive));
+                });
             });
 
         if (waitForRender) {
