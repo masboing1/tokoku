@@ -173,6 +173,9 @@ export function bukaGantiPassword(paksa) {
         <button type="button" class="eye" ${actionAttributes("click", [["lihatSandi",[id, '@element']]])} aria-label="Tampilkan password" title="Tampilkan password">${runtime.svg(runtime.IKON_MATA, 18)}</button>
       </span>
     </label>`;
+  const tombolBatal = paksa
+    ? ''
+    : `<button class="btn" ${actionAttributes("click", [["closeModal",[]]])}>Batal</button>`;
 
   runtime.openModal(`
     <h3 style="margin:0 0 4px">${paksa ? 'Ganti password sementara' : 'Ganti password'}</h3>
@@ -184,7 +187,7 @@ export function bukaGantiPassword(paksa) {
       ${kolom('Password baru (minimal 6 karakter)', 'gpBaru', 'new-password')}
     </div>
     <div class="row-end" style="margin-top:18px">
-      ${paksa ? '' : '<button class="btn" ${actionAttributes("click", [["closeModal",[]]])}>Batal</button>'}
+      ${tombolBatal}
       <button class="btn pri" ${actionAttributes("click", [["simpanGantiPassword",[paksa]]])}>Simpan password</button>
     </div>`);
 
@@ -240,9 +243,12 @@ export function terapkanIdentitas(t) {
 }
 
 export function terapkanAvatar() {
-  runtime.$('#avatar').innerHTML = runtime.PROFIL.foto_url
+  const avatarHtml = runtime.PROFIL.foto_url
     ? `<img src="${runtime.esc(runtime.PROFIL.foto_url)}" alt="">`
     : runtime.esc(runtime.inisial(runtime.PROFIL.nama));
+
+  runtime.$('#avatar').innerHTML = avatarHtml;
+  runtime.$('#sidebarAvatar').innerHTML = avatarHtml;
 }
 
 export function pilihBerkas(el, jenis) {

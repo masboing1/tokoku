@@ -89,7 +89,8 @@ const session = createSession({
     if (Object.hasOwn(state, 'sid')) SID = state.sid;
     if (Object.hasOwn(state, 'me')) ME = state.me;
   },
-  start: mulai
+  start: mulai,
+  beforeLogout: transisiSidebarKeLogin
 });
 sessionActions = session;
 const { masuk, paksaKeluar, keluar } = session;
@@ -124,6 +125,8 @@ function mulai(opsi = {}) {
     terapkanIdentitas(TOKO);
     $('#namaMe').textContent = PROFIL.nama;
     $('#roleMe').textContent = ROLE[PROFIL.role] || PROFIL.role;
+    $('#sidebarUserName').textContent = PROFIL.nama;
+    $('#sidebarUserRole').textContent = ROLE[PROFIL.role] || PROFIL.role;
     terapkanAvatar();
     const boleh = MENU.filter(m => m.roles.includes(PROFIL.role));
     renderMenu(boleh);
@@ -198,6 +201,88 @@ async function transisiWelcomeKeSidebar() {
     if (animasiApp) animasiApp.cancel();
     login.classList.add('hidden');
     app.classList.remove('auth-enter-pending');
+  }
+}
+
+async function transisiSidebarKeLogin() {
+  const login = $('#login');
+  const app = $('#app');
+  const panel = login && login.querySelector('.login-visual');
+  const sidebar = $('#sidebar');
+  const bisaTransisi = window.matchMedia
+    && window.matchMedia('(min-width:901px) and (prefers-reduced-motion: no-preference)').matches
+    && typeof Element.prototype.animate === 'function';
+
+  if (!panel || !sidebar || app.classList.contains('hidden') || !bisaTransisi) {
+    return false;
+  }
+
+  let salinan = null;
+  let animasiPanel = null;
+  let animasiApp = null;
+  let animasiLogin = null;
+
+  try {
+    login.classList.remove('hidden');
+    login.classList.add('auth-exit-pending');
+    app.classList.add('auth-exit-pending');
+
+    const awal = sidebar.getBoundingClientRect();
+    const tujuan = panel.getBoundingClientRect();
+    if (!awal.width || !awal.height || !tujuan.width || !tujuan.height) {
+      return false;
+    }
+
+    salinan = panel.cloneNode(true);
+    salinan.classList.add('auth-welcome-flight', 'auth-sidebar-return-flight');
+    salinan.removeAttribute('id');
+    salinan.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'));
+    salinan.setAttribute('aria-hidden', 'true');
+    Object.assign(salinan.style, {
+      left: `${awal.left}px`,
+      top: `${awal.top}px`,
+      width: `${awal.width}px`,
+      height: `${awal.height}px`,
+      zIndex: '120'
+    });
+    document.body.appendChild(salinan);
+
+    animasiPanel = salinan.animate([
+      {
+        left: `${awal.left}px`,
+        top: `${awal.top}px`,
+        width: `${awal.width}px`,
+        height: `${awal.height}px`,
+        borderRadius: '0px'
+      },
+      {
+        left: `${tujuan.left}px`,
+        top: `${tujuan.top}px`,
+        width: `${tujuan.width}px`,
+        height: `${tujuan.height}px`,
+        borderRadius: '20px 0px 0px 20px'
+      }
+    ], { duration: 420, easing: 'cubic-bezier(.22,.8,.25,1)', fill: 'both' });
+    animasiApp = app.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 420,
+      easing: 'ease-in',
+      fill: 'both'
+    });
+    animasiLogin = login.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 420,
+      easing: 'ease-out',
+      fill: 'both'
+    });
+
+    await Promise.all([animasiPanel.finished, animasiApp.finished, animasiLogin.finished]);
+    return true;
+  } finally {
+    if (salinan) salinan.remove();
+    if (animasiPanel) animasiPanel.cancel();
+    if (animasiApp) animasiApp.cancel();
+    if (animasiLogin) animasiLogin.cancel();
+    login.classList.remove('auth-exit-pending');
+    app.classList.remove('auth-exit-pending');
   }
 }
 
@@ -894,27 +979,51 @@ Object.defineProperties(runtime, {
 window.addEventListener('DOMContentLoaded', () => {
   terapkanTampilan();
   sinkronkanTombolMenu(!window.matchMedia('(max-width:900px)').matches);
+  const menuSearch = $('#menuSearch');
+  if (menuSearch) {
+    menuSearch.addEventListener('input', () => navigation.filterMenu(menuSearch.value));
+    menuSearch.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        const firstMatch = $('#menu .menu-item:not([hidden])');
+        if (firstMatch) firstMatch.click();
+      }
+      if (event.key === 'Escape' && menuSearch.value) {
+        menuSearch.value = '';
+        navigation.filterMenu('');
+        event.stopPropagation();
+      }
+    });
+  }
   window.addEventListener('resize', () => {
     const modeMobile = window.matchMedia('(max-width:900px)').matches;
     if (modeMobile) {
-      $('#app').classList.remove('sidebar-hidden');
+      $('#app').classList.remove('sidebar-collapsed');
       $('#app').classList.remove('mobile-nav-open');
+      $('#sidebar').classList.remove('open');
+      document.body.classList.remove('sidebar-open');
       $('.mobile-nav-overlay').hidden = true;
       sinkronkanTombolMenu(false);
     } else {
       $('#app').classList.remove('mobile-nav-open');
+      $('#sidebar').classList.remove('open');
+      document.body.classList.remove('sidebar-open');
       $('.mobile-nav-overlay').hidden = true;
-      sinkronkanTombolMenu(!$('#app').classList.contains('sidebar-hidden'));
+      sinkronkanTombolMenu(!$('#app').classList.contains('sidebar-collapsed'));
     }
   });
   document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (menuSearch) menuSearch.focus();
+      return;
+    }
     if (e.key === 'Escape') {
       tutupMenuMobile();
       tutupUserMenu();
     }
   });
   document.addEventListener('click', e => {
-    if (!e.target.closest('#userMenu')) tutupUserMenu();
+    if (!e.target.closest('.user-menu')) tutupUserMenu();
   });
   call('getIdentitasPublik').then(terapkanIdentitas).catch(() => {});
   $('#p').addEventListener('keydown', e => { if (e.key === 'Enter') masuk(); });

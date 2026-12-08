@@ -1,28 +1,49 @@
 import { $ } from './format.js';
 
-export function toggleUserMenu() {
-  const menu = $('#userMenu');
-  const terbuka = menu.classList.toggle('open');
-  $('#userDropdown').hidden = !terbuka;
-  $('.user-trigger').setAttribute('aria-expanded', String(terbuka));
+export function toggleUserMenu(trigger) {
+  const menu = trigger.closest('.user-menu');
+  if (!menu) {
+    return;
+  }
+
+  const terbuka = !menu.classList.contains('open');
+  tutupUserMenu();
+  if (!terbuka) {
+    return;
+  }
+
+  menu.classList.add('open');
+  menu.querySelector('.user-dropdown').hidden = false;
+  trigger.setAttribute('aria-expanded', 'true');
 }
 
 export function tutupUserMenu() {
-  $('#userMenu').classList.remove('open');
-  $('#userDropdown').hidden = true;
-  $('.user-trigger').setAttribute('aria-expanded', 'false');
+  document.querySelectorAll('.user-menu').forEach((menu) => {
+    menu.classList.remove('open');
+    menu.querySelector('.user-dropdown').hidden = true;
+    menu.querySelector('.user-trigger').setAttribute('aria-expanded', 'false');
+  });
 }
 
 export function terapkanTampilan() {
   const gelap = localStorage.getItem('tokoku_tema') === 'gelap';
   document.documentElement.dataset.theme = gelap ? 'dark' : 'light';
-  $('#lblTema').textContent = gelap ? 'Mode terang' : 'Mode gelap';
+  const tombolTema = $('.theme-toggle');
+  if (tombolTema) {
+    const label = gelap ? 'Aktifkan mode terang' : 'Aktifkan mode gelap';
+    tombolTema.setAttribute('aria-label', label);
+    tombolTema.setAttribute('title', label);
+    tombolTema.setAttribute('aria-pressed', String(gelap));
+  }
 }
 
 export function sinkronkanTombolMenu(buka) {
   const tombol = $('.mobile-nav-toggle');
   if (!tombol) return;
-  const label = buka ? 'Tutup menu navigasi' : 'Buka menu navigasi';
+  const isMobile = window.matchMedia('(max-width:900px)').matches;
+  const label = isMobile
+    ? (buka ? 'Tutup menu navigasi' : 'Buka menu navigasi')
+    : (buka ? 'Ciutkan navigasi' : 'Perluas navigasi');
   tombol.setAttribute('aria-expanded', String(buka));
   tombol.setAttribute('aria-label', label);
   tombol.title = label;
@@ -32,21 +53,25 @@ export function toggleMenuMobile() {
   const app = $('#app');
   if (window.matchMedia('(max-width:900px)').matches) {
     const buka = app.classList.toggle('mobile-nav-open');
+    $('#sidebar').classList.toggle('open', buka);
+    document.body.classList.toggle('sidebar-open', buka);
     $('.mobile-nav-overlay').hidden = !buka;
     sinkronkanTombolMenu(buka);
     return;
   }
 
-  const tersembunyi = app.classList.toggle('sidebar-hidden');
-  sinkronkanTombolMenu(!tersembunyi);
+  const ciut = app.classList.toggle('sidebar-collapsed');
+  sinkronkanTombolMenu(!ciut);
 }
 
 export function tutupMenuMobile() {
   $('#app').classList.remove('mobile-nav-open');
+  $('#sidebar').classList.remove('open');
+  document.body.classList.remove('sidebar-open');
   $('.mobile-nav-overlay').hidden = true;
   const sidebarTampil = window.matchMedia('(max-width:900px)').matches
     ? false
-    : !$('#app').classList.contains('sidebar-hidden');
+    : !$('#app').classList.contains('sidebar-collapsed');
   sinkronkanTombolMenu(sidebarTampil);
 }
 

@@ -1,4 +1,4 @@
-export function createSession({ call, $, getState, setState, start }) {
+export function createSession({ call, $, getState, setState, start, beforeLogout = () => {} }) {
     async function masuk() {
         if (getState().loginSedang) {
             return;
@@ -39,7 +39,13 @@ export function createSession({ call, $, getState, setState, start }) {
             // Local logout must still complete when the server session has expired.
         }
 
-        paksaKeluar();
+        try {
+            await beforeLogout();
+        } catch (error) {
+            console.error('Transisi keluar gagal; sesi tetap ditutup.', error);
+        } finally {
+            paksaKeluar();
+        }
     }
 
     return { masuk, paksaKeluar, keluar };
