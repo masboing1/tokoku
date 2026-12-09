@@ -230,11 +230,20 @@
   font: inherit;
   text-align: start;
 }
+#menu .menu-item:hover,
+#menu .menu-item:focus-visible {
+  background: var(--sidebar-hover);
+}
 
 #menu button.nav-link,
 #menu button.nav-sublink {
   background: transparent;
   cursor: pointer;
+}
+#menu .nav-toggle:hover,
+#menu .nav-link:hover,
+#menu .nav-sublink:hover {
+  background: var(--sidebar-hover);
 }
 
 #menu .nav-link.active {
@@ -249,6 +258,7 @@
 #menu .nav-link.active,
 #menu .nav-sublink.active {
   color: var(--sidebar-text-active);
+  background: var(--sidebar-active);
 }
 
 #menu .nav-sublink {

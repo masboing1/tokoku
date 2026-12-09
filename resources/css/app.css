@@ -1,6 +1,6 @@
 
 body{margin:0;font-family:var(--font,system-ui,sans-serif);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;letter-spacing:.005em;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
-.total,.kpi .v,.brand,.kembali-nilai{font-family:'Red Hat Text',sans-serif}
+.total,.kpi .v,.brand,.kembali-nilai{font-family:var(--font)}
 .mono{font-family:'Red Hat Mono',monospace}
 .hidden{display:none!important}
 .muted{color:var(--mute)}.bad{color:var(--bad)}.ok-text{color:var(--ok)}
@@ -64,7 +64,7 @@ input[type=checkbox]{width:auto;accent-color:var(--accent)}
 .scan-input input{padding-left:40px}
 .scan-row .btn{height:44px}
 .pct{width:72px;text-align:right;padding:6px 8px}
-.bayar{font-family:'Red Hat Text',sans-serif;font-size:18px;font-weight:600;text-align:right;height:44px}
+.bayar{font-family:var(--font);font-size:18px;font-weight:600;text-align:right;height:44px}
 .cell{padding:6px 8px;width:auto;min-width:96px}
 .cell.r{text-align:right;width:120px}
 .cell.tgl{width:150px}
@@ -163,7 +163,7 @@ tbody tr:hover{background:var(--accent-soft)}
 .kartu-produk:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent);transform:translateY(-2px);box-shadow:0 7px 18px rgba(36,87,197,.09)}
 .kartu-produk:disabled{opacity:.5;cursor:not-allowed}
 .kp-nama{font-weight:600;font-size:13px;line-height:18px}
-.kp-harga{font-family:'Red Hat Text',sans-serif;font-weight:700;font-size:15px;color:var(--accent-text);margin-top:auto}
+.kp-harga{font-family:var(--font);font-weight:700;font-size:15px;color:var(--accent-text);margin-top:auto}
 /* Halaman Pengaturan */
 .set-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
 .set-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0;transition:border-color .18s ease,box-shadow .18s ease}
@@ -350,7 +350,7 @@ html[data-theme=dark] .delete-confirm:hover{background:color-mix(in srgb,var(--b
 .dash-kpi-icon.warn{background:var(--warn-bg);color:var(--warn)}
 .dash-kpi-icon.danger{background:var(--bad-bg);color:var(--bad)}
 .dash-kpi-label{font-size:12px;color:var(--mute);font-weight:600}
-.dash-kpi-value{font-family:'Red Hat Text',sans-serif;font-size:26px;font-weight:700;letter-spacing:-.04em;line-height:1.15;overflow-wrap:anywhere}
+.dash-kpi-value{font-family:var(--font);font-size:26px;font-weight:700;letter-spacing:-.04em;line-height:1.15;overflow-wrap:anywhere}
 .dash-kpi-note{font-size:11px;color:var(--mute)}
 .dash-section-title{font-size:15px;font-weight:700;letter-spacing:-.02em}
 .dash-method{display:grid;grid-template-columns:minmax(75px,1fr) 2fr auto;align-items:center;gap:12px;margin-top:17px;font-size:12px}
