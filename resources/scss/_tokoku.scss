@@ -24,7 +24,6 @@
   --sidebar: var(--sidebar-bg);
   --toast-bg: var(--text);
   --toast-ink: var(--bg-surface);
-  --shadow: var(--shadow-card);
   color-scheme: light;
 }
 
@@ -207,6 +206,13 @@
   justify-content: flex-start;
   padding: 0 16px;
 }
+#app .sidebar-brand .brand-name {
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: var(--sidebar-text-active);
+}
 
 #app .sidebar-brand .brand-icon {
   flex: none;
@@ -237,7 +243,7 @@
 
 #menu .nav-link,
 #menu .nav-sublink {
-  color: var(--sidebar-text-hover);
+  color: var(--sidebar-text);
 }
 
 #menu .nav-link.active,
@@ -486,7 +492,7 @@
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow);
 }
 
 #app .card {
@@ -579,10 +585,7 @@
 }
 
 #app .scan-input input {
-  height: 44px;
-  min-height: 44px;
-  border-color: var(--primary);
-  font-size: 15px;
+  padding-inline-start: 40px;
 }
 
 #app .qty .qty-input {
@@ -736,7 +739,7 @@
   padding: 18px;
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow);
 }
 
 #app .dash-title {
@@ -793,6 +796,7 @@
 }
 
 #modal {
+  z-index: 1200;
   background: rgba(15, 23, 42, 0.4);
   backdrop-filter: none;
 }

@@ -72,7 +72,6 @@ export async function halKasir() {
               <input id="hp" class="mono" inputmode="tel" autocomplete="off" placeholder="Cari nomor HP atau nama">
               <div id="dropHp" class="dropdown" hidden></div>
             </div>
-            <button class="btn" ${actionAttributes("click", [["cariPelangganUI",[]]])}>Cari</button>
           </div>
           <div id="infoPelanggan"></div>
           <div class="checkout-summary">
@@ -146,7 +145,6 @@ export function bagianProdukKasir() {
     <label class="f" for="scan">Scan Barcode atau Cari Produk</label>
     <div class="scan-row" style="margin-top:6px">
       <div class="scan-input">${runtime.svg(runtime.IKON_SCAN, 20)}<input id="scan" autocomplete="off" placeholder="Scan barcode USB atau ketik nama / kode TK..."></div>
-      <button class="btn" ${actionAttributes("click", [["toast",["Scan kamera belum tersedia. Gunakan scanner USB."]]])}>${runtime.svg(runtime.IKON_KAMERA)} Kamera</button>
     </div>
     <div id="hasilCari" class="gap-top"></div>
     <div id="peringatan" class="gap-top"></div>
