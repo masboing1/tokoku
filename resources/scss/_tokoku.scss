@@ -1203,7 +1203,9 @@
 .auth-sidebar-return-flight .login-visual-content {
   visibility: hidden;
 }
-
+.auth-welcome-flight .login-brand {
+  visibility: hidden;
+}
 @media (max-width: 900px) {
   #login .auth-card {
     width: min(520px, 100%);
