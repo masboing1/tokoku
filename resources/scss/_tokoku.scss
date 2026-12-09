@@ -22,8 +22,6 @@
   --info: var(--blue);
   --info-bg: var(--blue-lt);
   --sidebar: var(--sidebar-bg);
-  --toast-bg: var(--text);
-  --toast-ink: var(--bg-surface);
   color-scheme: light;
 }
 
@@ -909,10 +907,8 @@
   color: #fff;
 }
 
-#toast {
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+.toast-host {
+  z-index: 1300;
 }
 
 #login.auth-page {

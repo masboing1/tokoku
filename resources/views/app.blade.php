@@ -178,7 +178,7 @@
 </div>
 
 <div id="modal" class="modal"><div class="box" id="modalBox"></div></div>
-<div id="toast" class="toast"></div>
+<div class="toast-host" aria-live="polite"><div id="toast" class="toast" role="status"></div></div>
 
 
 </body>

@@ -5,9 +5,9 @@ let toastTimeout;
 export function toast(message) {
     const element = $('#toast');
     element.textContent = message;
-    element.style.display = 'block';
+    element.classList.add('show');
     clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => element.style.display = 'none', 3200);
+    toastTimeout = setTimeout(() => element.classList.remove('show'), 3200);
 }
 
 export function openModal(html) {

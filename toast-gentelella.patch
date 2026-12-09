@@ -1,0 +1,67 @@
+diff --git a/resources/css/app.css b/resources/css/app.css
+index 7f23d4f..deeb1e9 100644
+--- a/resources/css/app.css
++++ b/resources/css/app.css
+@@ -139,7 +139,6 @@ .login .btn{width:100%;min-height:44px}
+ .err{color:var(--bad);font-size:13px;min-height:18px}
+ 
+ /* Toast & modal */
+-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--toast-bg);color:var(--toast-ink);padding:12px 16px;border-radius:11px;z-index:9;display:none;box-shadow:0 8px 28px rgba(15,23,42,.22)}
+ .modal{position:fixed;inset:0;background:rgba(9,19,33,.48);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;z-index:8}
+ .modal .box{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(600px,92vw);max-height:90vh;overflow:auto;box-shadow:0 24px 70px rgba(9,19,33,.24)}
+ .struk{display:flex;flex-direction:column;gap:8px;font-family:'Red Hat Mono',monospace;font-size:13px}
+diff --git a/resources/js/core/ui.js b/resources/js/core/ui.js
+index 6416efb..c08e05a 100644
+--- a/resources/js/core/ui.js
++++ b/resources/js/core/ui.js
+@@ -5,9 +5,9 @@ let toastTimeout;
+ export function toast(message) {
+     const element = $('#toast');
+     element.textContent = message;
+-    element.style.display = 'block';
++    element.classList.add('show');
+     clearTimeout(toastTimeout);
+-    toastTimeout = setTimeout(() => element.style.display = 'none', 3200);
++    toastTimeout = setTimeout(() => element.classList.remove('show'), 3200);
+ }
+ 
+ export function openModal(html) {
+diff --git a/resources/scss/_tokoku.scss b/resources/scss/_tokoku.scss
+index 60c27f9..d2b5662 100644
+--- a/resources/scss/_tokoku.scss
++++ b/resources/scss/_tokoku.scss
+@@ -22,8 +22,6 @@
+   --info: var(--blue);
+   --info-bg: var(--blue-lt);
+   --sidebar: var(--sidebar-bg);
+-  --toast-bg: var(--text);
+-  --toast-ink: var(--bg-surface);
+   color-scheme: light;
+ }
+ 
+@@ -909,10 +907,8 @@
+   color: #fff;
+ }
+ 
+-#toast {
+-  border: 1px solid var(--border-color);
+-  border-radius: var(--radius);
+-  box-shadow: var(--shadow-card);
++.toast-host {
++  z-index: 1300;
+ }
+ 
+ #login.auth-page {
+diff --git a/resources/views/app.blade.php b/resources/views/app.blade.php
+index 04ec473..0e1d9ce 100644
+--- a/resources/views/app.blade.php
++++ b/resources/views/app.blade.php
+@@ -178,7 +178,7 @@ class="login-password-toggle"
+ </div>
+ 
+ <div id="modal" class="modal"><div class="box" id="modalBox"></div></div>
+-<div id="toast" class="toast"></div>
++<div class="toast-host" aria-live="polite"><div id="toast" class="toast" role="status"></div></div>
+ 
+ 
+ </body>
