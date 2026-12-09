@@ -613,7 +613,13 @@
   outline: none;
   box-shadow: none;
 }
-
+#app input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+#app select:focus,
+#app textarea:focus {
+  outline: 0;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-lt);
+}
 #app input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 #app select,
 #app textarea {
