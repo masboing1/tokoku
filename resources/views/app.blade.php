@@ -68,7 +68,7 @@
         </div>
 
         <div id="err" class="err" aria-live="polite"></div>
-        <button class="btn btn-primary login-submit" data-action-click='[["masuk",[]]]'>
+        <button class="btn pri big-btn login-submit" data-action-click='[["masuk",[]]]'>
           Masuk ke Tokoku
         </button>
 
