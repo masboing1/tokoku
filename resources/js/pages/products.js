@@ -22,7 +22,7 @@ export async function isiProduk() {
   const bisaUbah = ['admin', 'supervisor'].includes(runtime.ME.role);
   runtime.$('#aksi').innerHTML = bisaUbah ? `<button class="btn pri" ${actionAttributes("click", [["formProduk",[null]]])}>+ Tambah produk</button>` : '';
   runtime.$('#isiProduk').innerHTML = `<div class="card">
-    <div id="tabsProduk" class="tabs" style="margin-bottom:12px"></div>
+    <div id="tabsProduk" class="tabs-pill" role="tablist" aria-label="Filter status produk" style="margin-bottom:12px"></div>
     <div style="overflow:auto"><table id="tblProduk"></table></div></div>`;
   gambarProduk();
 }
@@ -36,9 +36,9 @@ export function filterProduk(p) {
 
 export function gambarProduk() {
   const tabs = [['semua', 'Semua', runtime.PRODUK.length], ['aktif', 'Aktif', runtime.PRODUK.filter(p => p.status === 'aktif').length],
-    ['draft', 'Draft', runtime.PRODUK.filter(p => p.status === 'draft').length], ['menipis', 'Stok menipis', runtime.PRODUK.filter(p => p.stok < p.stok_minimum).length]];
+    ['draft', 'Draf', runtime.PRODUK.filter(p => p.status === 'draft').length], ['menipis', 'Stok menipis', runtime.PRODUK.filter(p => p.stok < p.stok_minimum).length]];
   runtime.$('#tabsProduk').innerHTML = tabs.map(([k, l, n]) =>
-    `<button class="btn sm ${runtime.FILTER_PRODUK === k ? 'pri' : ''}" ${actionAttributes("click", [["setFilterProduk",[k]]])}>${l} (${n})</button>`).join('');
+    `<button type="button" class="tab ${runtime.FILTER_PRODUK === k ? 'active' : ''}" role="tab" aria-selected="${runtime.FILTER_PRODUK === k}" ${actionAttributes("click", [["setFilterProduk",[k]]])}>${l} (${n})</button>`).join('');
   const list = runtime.PRODUK.filter(filterProduk);
   const bisaHapus = runtime.ME.role === 'admin';
   const pillStatus = s => `<span class="pill ${s === 'aktif' ? 'p-ok' : s === 'draft' ? 'p-warn' : 'p-mute'}">${runtime.esc(s)}</span>`;
