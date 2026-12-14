@@ -69,7 +69,8 @@
 
         <div id="err" class="err" aria-live="polite"></div>
         <button class="btn btn-primary login-submit" data-action-click='[["masuk",[]]]'>
-          Masuk ke Tokoku
+          <span class="btn-spinner login-spinner" aria-hidden="true" hidden></span>
+          <span class="login-submit-label">Masuk ke Tokoku</span>
         </button>
 
         <div class="auth-footer login-security">Akses aman untuk pengelolaan tokomu</div>

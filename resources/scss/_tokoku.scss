@@ -1,3 +1,66 @@
+/* Utility bersama */
+.hidden {
+  display: none !important;
+}
+
+.mono {
+  font-family: "Red Hat Mono", monospace;
+}
+
+.muted {
+  color: var(--mute);
+}
+
+.bad {
+  color: var(--bad);
+}
+
+.ok-text {
+  color: var(--ok);
+}
+
+.small {
+  font-size: 12px;
+}
+
+.fw {
+  font-weight: 600;
+}
+
+.r {
+  text-align: right;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.gap-top {
+  margin-top: 12px;
+}
+
+.row-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.row-end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 :root {
   --bg: var(--body-bg);
   --surface: var(--bg-surface);

@@ -6,8 +6,12 @@ export function createSession({ call, $, getState, setState, start, beforeLogout
 
         setState({ loginSedang: true });
         const button = $('#login .login-submit');
+        const spinner = button.querySelector('.login-spinner');
+        const label = button.querySelector('.login-submit-label');
         button.disabled = true;
         button.setAttribute('aria-busy', 'true');
+        spinner.hidden = false;
+        label.textContent = 'Sedang masuk...';
         $('#err').textContent = '';
 
         try {
@@ -21,6 +25,8 @@ export function createSession({ call, $, getState, setState, start, beforeLogout
             setState({ loginSedang: false });
             button.disabled = false;
             button.removeAttribute('aria-busy');
+            spinner.hidden = true;
+            label.textContent = 'Masuk ke Tokoku';
         }
     }
 

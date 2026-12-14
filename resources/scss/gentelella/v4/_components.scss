@@ -735,6 +735,9 @@ body.modal-open { overflow: hidden; }
   border-radius: 50%;
   animation: btn-spin 700ms linear infinite;
 }
+.btn-spinner[hidden] {
+  display: none !important;
+}
 @keyframes btn-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .btn-spinner { animation-duration: 1.6s; } }
 
