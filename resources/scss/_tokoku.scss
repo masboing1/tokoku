@@ -884,6 +884,13 @@
   box-shadow: 0 12px 32px rgba(30, 38, 51, 0.14);
 }
 
+#modal .struk-garis {
+  height: 1px;
+  margin: 8px 0;
+  border-top: 1px dashed currentColor;
+  opacity: 0.55;
+}
+
 #modal input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 #modal select,
 #modal textarea {

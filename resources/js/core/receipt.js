@@ -15,6 +15,7 @@ export function buatHtmlStruk(data) {
     ${toko.telepon_toko
       ? `<div class="muted small">${runtime.esc(toko.telepon_toko)}</div>`
       : ''}
+    <div class="struk-garis"></div>
     <div class="muted small">${runtime.esc(data.no_struk || '')}</div>
     ${data.waktu || data.kasir
       ? `<div class="muted small">${[data.waktu, data.kasir].filter(Boolean).map(value => runtime.esc(value)).join(' · ')}</div>`
